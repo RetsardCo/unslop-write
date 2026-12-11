@@ -44,7 +44,6 @@ def test_scripts_have_zero_network_imports_and_py39_compat() -> None:
                     top = node.module.split(".")[0]
                     assert top not in FORBIDDEN_NETWORK_MODULES, f"Forbidden network import {node.module} in {py_path.name}"
             elif isinstance(node, ast.Call):
-                # Ensure isinstance(x, A | B) runtime Python 3.10+ union syntax is never used
                 if isinstance(node.func, ast.Name) and node.func.id in ("isinstance", "issubclass"):
                     for arg in node.args[1:]:
                         assert not isinstance(arg, ast.BinOp) or not isinstance(arg.op, ast.BitOr), (
@@ -66,3 +65,17 @@ def test_repo_has_no_hardcoded_user_home_paths() -> None:
             text = fpath.read_text(encoding="utf-8", errors="ignore")
             assert forbidden_user not in text, f"Found hardcoded username in {fpath.relative_to(REPO_ROOT)}"
             assert forbidden_private_dir not in text, f"Found private folder reference in {fpath.relative_to(REPO_ROOT)}"
+
+
+def test_tools_scripts_have_zero_network_imports_if_present() -> None:
+    tools_dir = REPO_ROOT / "tools"
+    if not tools_dir.is_dir():
+        return
+    for py_path in sorted(tools_dir.glob("*.py")):
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert alias.name.split(".")[0] not in FORBIDDEN_NETWORK_MODULES
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                assert node.module.split(".")[0] not in FORBIDDEN_NETWORK_MODULES

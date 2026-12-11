@@ -1,0 +1,88 @@
+{
+  "python_version": "3.13.16",
+  "platform": "win32",
+  "iterations_per_cell": 15,
+  "cells": [
+    {
+      "format": ".md",
+      "target_words": 500,
+      "actual_words": 538,
+      "iterations": 15,
+      "median_ms": 11.731,
+      "p95_ms": 12.924,
+      "words_per_sec": 45861.4
+    },
+    {
+      "format": ".md",
+      "target_words": 2000,
+      "actual_words": 2014,
+      "iterations": 15,
+      "median_ms": 40.792,
+      "p95_ms": 47.064,
+      "words_per_sec": 49372.4
+    },
+    {
+      "format": ".md",
+      "target_words": 10000,
+      "actual_words": 10004,
+      "iterations": 15,
+      "median_ms": 381.859,
+      "p95_ms": 415.766,
+      "words_per_sec": 26198.2
+    },
+    {
+      "format": ".tex",
+      "target_words": 500,
+      "actual_words": 501,
+      "iterations": 15,
+      "median_ms": 23.274,
+      "p95_ms": 26.417,
+      "words_per_sec": 21526.2
+    },
+    {
+      "format": ".tex",
+      "target_words": 2000,
+      "actual_words": 2006,
+      "iterations": 15,
+      "median_ms": 93.358,
+      "p95_ms": 104.033,
+      "words_per_sec": 21487.2
+    },
+    {
+      "format": ".tex",
+      "target_words": 10000,
+      "actual_words": 10000,
+      "iterations": 15,
+      "median_ms": 463.158,
+      "p95_ms": 492.137,
+      "words_per_sec": 21590.9
+    },
+    {
+      "format": ".docx",
+      "target_words": 500,
+      "actual_words": 538,
+      "iterations": 15,
+      "median_ms": 24.737,
+      "p95_ms": 25.066,
+      "words_per_sec": 21748.8
+    },
+    {
+      "format": ".docx",
+      "target_words": 2000,
+      "actual_words": 2014,
+      "iterations": 15,
+      "median_ms": 83.699,
+      "p95_ms": 86.479,
+      "words_per_sec": 24062.4
+    },
+    {
+      "format": ".docx",
+      "target_words": 10000,
+      "actual_words": 10004,
+      "iterations": 15,
+      "median_ms": 410.123,
+      "p95_ms": 428.871,
+      "words_per_sec": 24392.7
+    }
+  ]
+}

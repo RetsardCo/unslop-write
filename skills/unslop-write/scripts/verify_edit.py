@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -21,49 +22,55 @@ PLACEHOLDER_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Citations: BibTeX, natbib, BibLaTeX (including multi-group \cites{a}{b})
 TEX_CITE_RE = re.compile(
-    r"\\(?:cite|citep|citet|citeauthor|citeyear|autocite|textcite)\*?(?:\[[^\]]*\])*\{([^}]+)\}"
+    r"\\(?:cite|citep|citet|citeauthor|citeyear|autocite|textcite|parencite|citealp|citealt|footcite|fullcite|cites)\*?"
+    r"(?:\[[^\]]*\])*(?:\{[^}]+\})+"
 )
+TEX_BRACED_GROUP_RE = re.compile(r"\{([^}]+)\}")
+
+# Markdown footnotes [^1] (excluding definitions [^1]: ...)
+MD_FOOTNOTE_RE = re.compile(r"\[\^([A-Za-z0-9_-]+)\](?!:)")
+
+# Bracket author-year: [Smith, 2024] or [Smith et al., 2024]
+BRACKET_AY_CITE_RE = re.compile(
+    r"\[([A-Z][A-Za-z'’\-]+(?:\s+(?:et\s+al\.|&\s*[A-Z][A-Za-z'’\-]+|and\s+[A-Z][A-Za-z'’\-]+))?,\s*(?:19|20)\d{2}[a-z]?)\](?![\(\[:])"
+)
+
+# Numeric bracket citations: [1], [2, 3], [1-4] (ignore markdown links [text](url))
 NUMERIC_BRACKET_CITE_RE = re.compile(
     r"(?<!\!)\[(\d+(?:\s*[-\u2013\u2014]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-\u2013\u2014]\s*\d+)?)*)\](?![\(\[:])"
 )
+
+SURNAME_PARTICLE_RE = r"(?:(?:van|von|de|del|della|der|di|du|la|le|st\.?)\s+)*[A-Z][A-Za-z'’\-]+"
 PAREN_CITE_BLOCK_RE = re.compile(
-    r"\(([A-Z][A-Za-z'’\-]+(?:\s+(?:et\s+al\.|&\s*[A-Z][A-Za-z'’\-]+|and\s+[A-Z][A-Za-z'’\-]+))?(?:,\s*[A-Z][A-Za-z'’\-]+)*,?\s+(?:19|20)\d{2}[a-z]?(?:[^)]*))\)"
+    r"\(("
+    r"(?:(?:see|e\.g\.|i\.e\.|cf\.|compare|also|especially),?\s+)*"
+    rf"{SURNAME_PARTICLE_RE}"
+    r"(?:\s+(?:et\s+al\.|&\s*"
+    rf"{SURNAME_PARTICLE_RE}"
+    r"|and\s+"
+    rf"{SURNAME_PARTICLE_RE}"
+    r"))?"
+    rf"(?:,\s*(?:&\s*|and\s+)?{SURNAME_PARTICLE_RE})*"
+    r",?\s+(?:19|20)\d{2}[a-z]?(?:[^)]*))\)"
 )
 NARRATIVE_CITE_RE = re.compile(
-    r"\b([A-Z][A-Za-z'’\-]+)(?:\s+(?:et\s+al\.|&\s*[A-Z][A-Za-z'’\-]+|and\s+[A-Z][A-Za-z'’\-]+))?\s+\(((?:19|20)\d{2}[a-z]?)\)"
+    rf"\b({SURNAME_PARTICLE_RE})"
+    r"(?:"
+    r"\s+et\s+al\."
+    rf"|\s+(?:&|and)\s+{SURNAME_PARTICLE_RE}"
+    rf"|,\s*{SURNAME_PARTICLE_RE}(?:,\s*(?:&|and)\s+{SURNAME_PARTICLE_RE})+"
+    rf"|,\s*(?:&|and)\s+{SURNAME_PARTICLE_RE}"
+    r")?"
+    r"\s+\(((?:19|20)\d{2}[a-z]?)\)"
 )
 
 NON_AUTHOR_WORDS = {
-    "in",
-    "on",
-    "at",
-    "by",
-    "for",
-    "from",
-    "since",
-    "until",
-    "after",
-    "before",
-    "during",
-    "between",
-    "figure",
-    "table",
-    "section",
-    "chapter",
-    "equation",
-    "january",
-    "february",
-    "march",
-    "april",
-    "may",
-    "june",
-    "july",
-    "august",
-    "september",
-    "october",
-    "november",
-    "december",
+    "in", "on", "at", "by", "for", "from", "since", "until", "after", "before",
+    "during", "between", "figure", "table", "section", "chapter", "equation",
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "see", "also", "compare",
 }
 
 FENCED_CODE_RE = re.compile(r"```[\s\S]*?```|~~~[\s\S]*?~~~")
@@ -78,18 +85,22 @@ URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
 DEFINED_ACRONYM_RE = re.compile(r"\b[A-Za-z][A-Za-z\-]{2,}\s+\(([A-Z][A-Z0-9\-]{1,10})\)")
 ROMAN_NUMERALS = {"II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII"}
 
-TEMPORAL_FABRICATION_RE = re.compile(
+TEMPORAL_PHRASE_RE = re.compile(
     r"\b(?:"
     r"yesterday"
-    r"|last\s+(?:week|month|year|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
-    r"|this\s+(?:morning|afternoon|evening)"
+    r"|last\s+(?:week|month|quarter|year|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+    r"|this\s+(?:morning|afternoon|evening|week|month|quarter|year)"
     r"|earlier\s+today"
     r"|the\s+other\s+day"
-    r"|a\s+few\s+days\s+ago"
-    r"|two\s+weeks\s+ago"
+    r"|\d+\s+(?:days?|weeks?|months?|years?)\s+ago"
+    r"|(?:a\s+few|two|three|four|five|six)\s+(?:days?|weeks?|months?|years?)\s+ago"
     r"|monday|tuesday|wednesday|thursday|friday|saturday|sunday"
     r")\b",
     re.IGNORECASE,
+)
+MONTH_RE = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b"
+    r"|\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\."
 )
 
 EMOTION_FABRICATION_RE = re.compile(
@@ -107,105 +118,105 @@ EMOTION_FABRICATION_RE = re.compile(
 )
 
 PROPER_ENTITY_RE = re.compile(r"\b([A-Z][a-z]{1,24}(?:\s+[A-Z][a-z]{1,24})+)\b")
+MID_SENTENCE_PROPER_RE = re.compile(r"(?<=[a-z,;])\s+([A-Z][a-z]{2,24})\b")
+ALL_CAPS_ACRONYM_RE = re.compile(r"\b([A-Z]{2,6})\b")
+
 ENTITY_LEAD_STOPWORDS = {
-    "The",
-    "An",
-    "In",
-    "On",
-    "At",
-    "For",
-    "To",
-    "By",
-    "With",
-    "From",
-    "As",
-    "It",
-    "This",
-    "That",
-    "These",
-    "Those",
-    "We",
-    "Our",
-    "You",
-    "Your",
-    "They",
-    "Their",
-    "When",
-    "While",
-    "If",
-    "But",
-    "And",
-    "Or",
-    "However",
-    "Therefore",
-    "Moreover",
-    "Furthermore",
-    "Additionally",
-    "After",
-    "Before",
-    "During",
-    "Since",
-    "Although",
-    "Because",
-    "Table",
-    "Figure",
-    "Section",
-    "Chapter",
-    "Equation",
-    "Appendix",
-    "Note",
-    "See",
-    "Here",
-    "There",
+    "The", "A", "An", "In", "On", "At", "For", "To", "By", "With", "From", "As",
+    "It", "This", "That", "These", "Those", "We", "Our", "You", "Your", "They", "Their",
+    "When", "While", "If", "But", "And", "Or", "However", "Therefore", "Moreover",
+    "Furthermore", "Additionally", "After", "Before", "During", "Since", "Although",
+    "Because", "Table", "Figure", "Section", "Chapter", "Equation", "Appendix",
+    "Note", "See", "Here", "There", "Now", "Then", "First", "Second", "Third",
+    "Next", "Finally", "Using", "Running", "Testing", "Building", "Creating",
+    "Writing", "Reading", "Parsing", "Checking", "Loading", "Saving", "Adding",
+    "Removing", "Fixing", "Updating", "Comparing", "Measuring", "Evaluating",
+    "Configuring", "Installing", "Deploying", "Enabling", "Disabling", "Following",
+    "Given", "Unlike", "Without", "Across", "Within", "Through", "Every", "Each",
+    "Some", "Many", "Most", "Both", "All", "No", "Not", "Only", "Even", "Still", "Just",
 }
 
+STANDARD_ACRONYMS = ROMAN_NUMERALS | {
+    "CI", "SD", "IQR", "OR", "HR", "RR", "ANOVA", "MB", "GB", "KB", "TB", "MS",
+    "HZ", "CLI", "API", "URL", "JSON", "PDF", "AI", "US", "UK", "EU", "OK",
+    "AM", "PM", "PASS", "FAIL", "RFC", "PEP", "SDK", "ADR", "ML", "NLP", "UI",
+}
+
+SMALL_SPELLED = {
+    "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
 ONES_11_19 = {
-    "eleven": 11,
-    "twelve": 12,
-    "thirteen": 13,
-    "fourteen": 14,
-    "fifteen": 15,
-    "sixteen": 16,
-    "seventeen": 17,
-    "eighteen": 18,
-    "nineteen": 19,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
 }
 TENS = {
-    "twenty": 20,
-    "thirty": 30,
-    "forty": 40,
-    "fifty": 50,
-    "sixty": 60,
-    "seventy": 70,
-    "eighty": 80,
-    "ninety": 90,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
 }
-SMALL_ONES = {
-    "one": 1,
-    "two": 2,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "six": 6,
-    "seven": 7,
-    "eight": 8,
-    "nine": 9,
-}
+UNIT_ONE_TO_NINE = {"one": 1, **SMALL_SPELLED}
 
 SPELLED_NUMBER_RE = re.compile(
     r"\b("
-    r"(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)"
+    r"(?:two|three|four|five|six|seven|eight|nine|ten)"
+    r"|(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)"
     r"|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[-\s]+(?:one|two|three|four|five|six|seven|eight|nine))?"
     r"|(?:one|two|three|four|five|six|seven|eight|nine)\s+(?:hundred|thousand)"
     r")\b",
     re.IGNORECASE,
 )
 
+UNIT_ALIASES = {
+    "%": "%",
+    "percent": "%",
+    "ms": "ms",
+    "millisecond": "ms",
+    "milliseconds": "ms",
+    "s": "s",
+    "sec": "s",
+    "secs": "s",
+    "second": "s",
+    "seconds": "s",
+    "min": "min",
+    "mins": "min",
+    "minute": "min",
+    "minutes": "min",
+    "h": "h",
+    "hr": "h",
+    "hrs": "h",
+    "hour": "h",
+    "hours": "h",
+    "kb": "kb",
+    "mb": "mb",
+    "gb": "gb",
+    "tb": "tb",
+    "hz": "hz",
+    "khz": "khz",
+    "mhz": "mhz",
+    "ghz": "ghz",
+    "mm": "mm",
+    "cm": "cm",
+    "km": "km",
+    "mg": "mg",
+    "kg": "kg",
+    "ml": "ml",
+    "ppm": "ppm",
+    "ppb": "ppb",
+    "bps": "bps",
+    "kbps": "kbps",
+    "mbps": "mbps",
+}
+UNIT_PATTERN = "|".join(sorted((re.escape(k) for k in UNIT_ALIASES if k != "%"), key=len, reverse=True))
+
 STAT_P_RE = re.compile(r"\bp\s*([<>≤≥=]{1,2})\s*(0?\.\d+)\b", re.IGNORECASE)
-STAT_PARAM_RE = re.compile(r"\b(n|df|SD|IQR|R\^2|R²|r|d|z)\s*=\s*([-+]?\d+(?:\.\d+)?)\b")
+STAT_PARAM_RE = re.compile(r"\b(n|N|df|SD|IQR|R\^2|R²|r|d|z)\s*=\s*([-+]?\d+(?:\.\d+)?)\b")
 STAT_TF_RE = re.compile(r"\b([tF])\s*\(([^)]+)\)\s*=\s*([-+]?\d+(?:\.\d+)?)\b")
-STAT_CI_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*%\s*CI\b", re.IGNORECASE)
-DIGIT_NUM_RE = re.compile(r"(?<![A-Za-z0-9_.])(\d+(?:,\d{3})*(?:\.\d+)?)(?:\s*(%|\bpercent\b))?", re.IGNORECASE)
+STAT_CI_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:\\?%|percent)\s*CI\b", re.IGNORECASE)
+SCI_NUM_RE = re.compile(r"(?<![A-Za-z0-9_.\-\u2013])([-+]?\d+(?:\.\d+)?[eE][-+]?\d+)\b")
+DIGIT_NUM_RE = re.compile(
+    rf"(?<![A-Za-z0-9_.\-\u2013])([-+])?(\d+(?:,\d{{3}})*(?:\.\d+)?)(?:\s*(\\?%|\b(?:{UNIT_PATTERN})\b))?",
+    re.IGNORECASE,
+)
 
 
 def _norm_ws(s: str) -> str:
@@ -220,6 +231,34 @@ def _mask_spans(text: str, patterns: Sequence[re.Pattern[str]]) -> str:
                 if chars[i] != "\n":
                     chars[i] = " "
     return "".join(chars)
+
+
+def strip_non_content_for_verify(text: str, is_tex: bool) -> str:
+    """Strip YAML frontmatter, ignore directives, and LaTeX % comments before invariant extraction."""
+    lines = text.splitlines()
+    start_idx = 0
+    if lines and lines[0].strip() == "---" and not is_tex:
+        for j in range(1, min(len(lines), 80)):
+            if lines[j].strip() in ("---", "..."):
+                start_idx = j + 1
+                break
+
+    out_lines: List[str] = []
+    in_ignore = False
+    for idx in range(start_idx, len(lines)):
+        line = lines[idx]
+        if audit.IGNORE_START_HTML_RE.search(line) or audit.IGNORE_START_TEX_RE.search(line):
+            in_ignore = True
+            continue
+        if audit.IGNORE_END_HTML_RE.search(line) or audit.IGNORE_END_TEX_RE.search(line):
+            in_ignore = False
+            continue
+        if in_ignore:
+            continue
+        if is_tex or line.lstrip().startswith("%"):
+            line = audit._strip_tex_comment(line)
+        out_lines.append(line)
+    return "\n".join(out_lines)
 
 
 def _strip_code_delimiters(span: str) -> str:
@@ -282,10 +321,21 @@ def extract_citations(text: str) -> Dict[str, str]:
     citations: Dict[str, str] = {}
 
     for m in TEX_CITE_RE.finditer(clean_text):
-        for key in m.group(1).split(","):
-            k = key.strip()
-            if k:
-                citations[f"tex:{k}"] = f"\\cite{{{k}}}"
+        for grp in TEX_BRACED_GROUP_RE.finditer(m.group(0)):
+            for key in grp.group(1).split(","):
+                k = key.strip()
+                if k:
+                    citations[f"tex:{k}"] = f"\\cite{{{k}}}"
+
+    for m in MD_FOOTNOTE_RE.finditer(clean_text):
+        fn = m.group(1)
+        citations[f"fn:{fn}"] = f"[^{fn}]"
+
+    for m in BRACKET_AY_CITE_RE.finditer(clean_text):
+        inner = m.group(1).strip()
+        seg_m = re.match(r"^([A-Z][A-Za-z'’\-]+).*?((?:19|20)\d{2}[a-z]?)\b", inner)
+        if seg_m and seg_m.group(1).lower() not in NON_AUTHOR_WORDS:
+            citations[f"ay:{seg_m.group(1).lower()}:{seg_m.group(2)}"] = f"[{inner}]"
 
     for m in NUMERIC_BRACKET_CITE_RE.finditer(clean_text):
         inner = m.group(1)
@@ -306,50 +356,59 @@ def extract_citations(text: str) -> Dict[str, str]:
     for m in PAREN_CITE_BLOCK_RE.finditer(clean_text):
         block = m.group(1)
         for seg in block.split(";"):
-            seg = seg.strip()
-            seg_m = re.match(r"^([A-Z][A-Za-z'’\-]+).*?((?:19|20)\d{2}[a-z]?)\b", seg)
+            seg = re.sub(r"^(?:see|e\.g\.|i\.e\.|cf\.|compare|also|especially),?\s+", "", seg.strip(), flags=re.IGNORECASE)
+            seg_m = re.match(rf"^({SURNAME_PARTICLE_RE}).*?((?:19|20)\d{{2}}[a-z]?)\b", seg)
             if seg_m:
-                author = seg_m.group(1)
+                author = seg_m.group(1).split()[-1]
                 if author.lower() not in NON_AUTHOR_WORDS:
                     year = seg_m.group(2)
                     citations[f"ay:{author.lower()}:{year}"] = f"({seg})"
 
     for m in NARRATIVE_CITE_RE.finditer(clean_text):
-        author = m.group(1)
+        author = m.group(1).split()[-1]
         if author.lower() not in NON_AUTHOR_WORDS:
             year = m.group(2)
             key = f"ay:{author.lower()}:{year}"
-            citations.setdefault(key, f"{author} ({year})")
+            citations.setdefault(key, f"{m.group(1)} ({year})")
 
     return citations
 
 
 def _parse_spelled_int(phrase: str) -> Optional[int]:
     p = phrase.lower().strip()
+    if p in SMALL_SPELLED:
+        return SMALL_SPELLED[p]
     if p in ONES_11_19:
         return ONES_11_19[p]
     parts = re.split(r"[-\s]+", p)
     if len(parts) == 1 and parts[0] in TENS:
         return TENS[parts[0]]
-    if len(parts) == 2 and parts[0] in TENS and parts[1] in SMALL_ONES:
-        return TENS[parts[0]] + SMALL_ONES[parts[1]]
-    if len(parts) == 2 and parts[0] in SMALL_ONES:
+    if len(parts) == 2 and parts[0] in TENS and parts[1] in UNIT_ONE_TO_NINE:
+        return TENS[parts[0]] + UNIT_ONE_TO_NINE[parts[1]]
+    if len(parts) == 2 and parts[0] in UNIT_ONE_TO_NINE:
         if parts[1] == "hundred":
-            return SMALL_ONES[parts[0]] * 100
+            return UNIT_ONE_TO_NINE[parts[0]] * 100
         if parts[1] == "thousand":
-            return SMALL_ONES[parts[0]] * 1000
+            return UNIT_ONE_TO_NINE[parts[0]] * 1000
     return None
 
 
-def _normalize_num_str(raw: str) -> str:
+def _normalize_num_str(raw: str, strict_sigfigs: bool) -> str:
     cleaned = raw.replace(",", "")
+    sign = ""
+    if cleaned.startswith(("+", "-")):
+        sign = cleaned[0]
+        cleaned = cleaned[1:]
     if cleaned.startswith("."):
         cleaned = "0" + cleaned
-    return cleaned
+    if not strict_sigfigs and "." in cleaned:
+        cleaned = cleaned.rstrip("0").rstrip(".") or "0"
+    return f"{sign}{cleaned}"
 
 
-def extract_numbers_and_stats(text: str) -> Dict[str, str]:
-    """Return mapping canonical_token -> display_label for numbers and stats."""
+def extract_numbers_and_stats(text: str, mode: str = "research") -> Tuple[Counter[str], Dict[str, str]]:
+    """Return (Counter of canonical tokens, canonical -> display_label)."""
+    strict_sigfigs = mode in ("research", "technical")
     masked = _mask_spans(
         text,
         [
@@ -359,12 +418,13 @@ def extract_numbers_and_stats(text: str) -> Dict[str, str]:
             URL_RE,
             PLACEHOLDER_RE,
             TEX_CITE_RE,
+            MD_FOOTNOTE_RE,
+            BRACKET_AY_CITE_RE,
             NUMERIC_BRACKET_CITE_RE,
             PAREN_CITE_BLOCK_RE,
             NARRATIVE_CITE_RE,
         ],
     )
-    # Remove markdown headings and leading numbered list markers
     lines_cleaned: List[str] = []
     for line in masked.splitlines():
         if re.match(r"^\s*#{1,6}\s+", line):
@@ -373,45 +433,75 @@ def extract_numbers_and_stats(text: str) -> Dict[str, str]:
         lines_cleaned.append(line)
     prose = "\n".join(lines_cleaned)
 
-    tokens: Dict[str, str] = {}
+    counts: Counter[str] = Counter()
+    labels: Dict[str, str] = {}
 
+    def add_tok(key: str, display: str) -> None:
+        counts[key] += 1
+        labels.setdefault(key, display)
+
+    # Track stat spans so DIGIT_NUM_RE doesn't double-count the exact stat numbers differently
     for m in STAT_P_RE.finditer(prose):
         op = m.group(1)
-        val = _normalize_num_str(m.group(2))
-        tokens[f"stat:p{op}{val}"] = m.group(0).strip()
+        val = _normalize_num_str(m.group(2), strict_sigfigs)
+        add_tok(f"stat:p{op}{val}", m.group(0).strip())
 
     for m in STAT_PARAM_RE.finditer(prose):
         var = m.group(1)
-        val = _normalize_num_str(m.group(2))
-        tokens[f"stat:{var}={val}"] = m.group(0).strip()
+        val = _normalize_num_str(m.group(2), strict_sigfigs)
+        add_tok(f"stat:{var}={val}", m.group(0).strip())
 
     for m in STAT_TF_RE.finditer(prose):
         fn = m.group(1)
         args = re.sub(r"\s+", "", m.group(2))
-        val = _normalize_num_str(m.group(3))
-        tokens[f"stat:{fn}({args})={val}"] = m.group(0).strip()
+        val = _normalize_num_str(m.group(3), strict_sigfigs)
+        add_tok(f"stat:{fn}({args})={val}", m.group(0).strip())
 
     for m in STAT_CI_RE.finditer(prose):
-        val = _normalize_num_str(m.group(1))
-        tokens[f"stat:{val}%CI"] = m.group(0).strip()
+        val = _normalize_num_str(m.group(1), strict_sigfigs)
+        add_tok(f"stat:{val}%CI", m.group(0).strip().replace(r"\%", "%"))
 
-    for m in DIGIT_NUM_RE.finditer(prose):
-        val = _normalize_num_str(m.group(1))
-        pct = "%" if m.group(2) else ""
-        key = f"num:{val}{pct}"
-        display = f"{val}%" if pct else val
-        tokens[key] = display
+    # Mask statistical expressions before general number extraction so stat numbers aren't double-counted
+    prose_non_stat = _mask_spans(prose, [STAT_P_RE, STAT_PARAM_RE, STAT_TF_RE, STAT_CI_RE])
 
-    for m in SPELLED_NUMBER_RE.finditer(prose):
+    for m in SCI_NUM_RE.finditer(prose_non_stat):
+        raw_sci = m.group(1).lower()
+        add_tok(f"sci:{raw_sci}", m.group(1))
+
+    prose_non_sci = _mask_spans(prose_non_stat, [SCI_NUM_RE])
+
+    for m in DIGIT_NUM_RE.finditer(prose_non_sci):
+        sign = m.group(1) or ""
+        val = _normalize_num_str(sign + m.group(2), strict_sigfigs)
+        raw_unit = m.group(3)
+        if raw_unit:
+            u_clean = raw_unit.replace("\\", "").lower()
+            unit = UNIT_ALIASES.get(u_clean, u_clean)
+            if unit == "%":
+                add_tok(f"num:{val}%", f"{val}%")
+            else:
+                add_tok(f"unit:{val}:{unit}", f"{val} {unit}")
+        else:
+            add_tok(f"num:{val}", val)
+
+    for m in SPELLED_NUMBER_RE.finditer(prose_non_sci):
         parsed = _parse_spelled_int(m.group(1))
-        if parsed is not None and parsed >= 11:
-            tokens[f"num:{parsed}"] = str(parsed)
+        if parsed is not None:
+            add_tok(f"num:{parsed}", str(parsed))
 
-    return tokens
+    return counts, labels
+
+
+def _counter_diff_list(a: Counter[str], b: Counter[str], labels: Dict[str, str]) -> List[str]:
+    diff = a - b
+    out: List[str] = []
+    for k in sorted(diff):
+        out.extend([labels.get(k, k)] * diff[k])
+    return out
 
 
 def extract_fabrications(before_text: str, after_text: str) -> Dict[str, List[str]]:
-    """Detect newly introduced temporal markers, proper-noun entities, and emotions."""
+    """Detect newly introduced temporal markers, proper-noun entities/acronyms, and emotions."""
     before_prose = _mask_spans(
         before_text,
         [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE],
@@ -421,15 +511,18 @@ def extract_fabrications(before_text: str, after_text: str) -> Dict[str, List[st
         [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE, PLACEHOLDER_RE],
     )
     before_lower = before_prose.lower()
+    before_words_lower = set(re.findall(r"[a-z]+", before_lower))
+    before_acronyms = set(ALL_CAPS_ACRONYM_RE.findall(before_prose))
 
     temporal: List[str] = []
     seen_temp: Set[str] = set()
-    for m in TEMPORAL_FABRICATION_RE.finditer(after_prose):
-        phrase = _norm_ws(m.group(0))
-        low = phrase.lower()
-        if not re.search(rf"\b{re.escape(low)}\b", before_lower) and low not in seen_temp:
-            seen_temp.add(low)
-            temporal.append(phrase)
+    for pat in (TEMPORAL_PHRASE_RE, MONTH_RE):
+        for m in pat.finditer(after_prose):
+            phrase = _norm_ws(m.group(0))
+            low = phrase.lower()
+            if not re.search(rf"\b{re.escape(low)}\b", before_lower) and low not in seen_temp:
+                seen_temp.add(low)
+                temporal.append(phrase)
 
     emotions: List[str] = []
     seen_emo: Set[str] = set()
@@ -445,6 +538,7 @@ def extract_fabrications(before_text: str, after_text: str) -> Dict[str, List[st
     for line in after_prose.splitlines():
         if re.match(r"^\s*#{1,6}\s+", line):
             continue
+        # Multi-word proper nouns
         for m in PROPER_ENTITY_RE.finditer(line):
             words = m.group(1).split()
             while words and words[0] in ENTITY_LEAD_STOPWORDS:
@@ -456,12 +550,69 @@ def extract_fabrications(before_text: str, after_text: str) -> Dict[str, List[st
             if low not in before_lower and low not in seen_ent:
                 seen_ent.add(low)
                 entities.append(cand)
+        # Mid-sentence single proper nouns (skip months/weekdays already checked under temporal)
+        for m in MID_SENTENCE_PROPER_RE.finditer(line):
+            word = m.group(1)
+            low = word.lower()
+            if (
+                word not in ENTITY_LEAD_STOPWORDS
+                and not MONTH_RE.fullmatch(word)
+                and not TEMPORAL_PHRASE_RE.fullmatch(word)
+                and low not in before_words_lower
+                and low not in seen_ent
+            ):
+                # Avoid double-reporting if part of an already caught multi-word entity
+                if not any(low in e.lower().split() for e in entities):
+                    seen_ent.add(low)
+                    entities.append(word)
+
+    # Newly introduced ALL-CAPS acronyms absent from before
+    for m in ALL_CAPS_ACRONYM_RE.finditer(after_prose):
+        acr = m.group(1)
+        if acr in STANDARD_ACRONYMS or acr in before_acronyms:
+            continue
+        if acr.lower() not in seen_ent:
+            seen_ent.add(acr.lower())
+            entities.append(acr)
 
     return {
         "temporal": sorted(temporal),
         "entities": sorted(entities),
         "emotions": sorted(emotions),
     }
+
+
+def _check_profile_drift(after_audit: Dict[str, Any], profile: Dict[str, Any]) -> List[str]:
+    warnings: List[str] = []
+    sents = after_audit["sentences"]
+    words = after_audit["words"]
+    if sents > 0 and words > 0 and profile.get("median_sentence_words", 0) > 0:
+        mean_sw = words / sents
+        target_sw = float(profile["median_sentence_words"])
+        if mean_sw < target_sw * 0.5 or mean_sw > target_sw * 1.6:
+            warnings.append(
+                f"Profile drift: mean sentence length {mean_sw:.1f}w diverges from profile median {target_sw:.1f}w"
+            )
+    s_range = profile.get("sentence_cv_range")
+    if isinstance(s_range, list) and len(s_range) == 2 and sents >= 4:
+        scv = float(after_audit["sentence_length_cv"])
+        if scv < float(s_range[0]) * 0.8 or scv > float(s_range[1]) * 1.25:
+            warnings.append(
+                f"Profile drift: sentence CV {scv:.3f} outside calibrated range [{s_range[0]}, {s_range[1]}]"
+            )
+    p_range = profile.get("paragraph_cv_range")
+    if isinstance(p_range, list) and len(p_range) == 2 and after_audit["paragraphs"] >= 3:
+        pcv = float(after_audit["paragraph_length_cv"])
+        if pcv < float(p_range[0]) * 0.8 or pcv > float(p_range[1]) * 1.25:
+            warnings.append(
+                f"Profile drift: paragraph CV {pcv:.3f} outside calibrated range [{p_range[0]}, {p_range[1]}]"
+            )
+    med_em = float(profile.get("median_em_dash_per_1k", 0.0))
+    if float(after_audit["em_dash_per_1k"]) > med_em + 4.0:
+        warnings.append(
+            f"Profile drift: em-dash/1k {after_audit['em_dash_per_1k']:.2f} exceeds profile median {med_em:.2f} + 4.0"
+        )
+    return warnings
 
 
 def verify_texts(
@@ -471,29 +622,35 @@ def verify_texts(
     ext: str = ".txt",
     max_after: Optional[float] = None,
     allow_placeholders: bool = False,
+    ignore_word_ratio: bool = False,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compare before/after texts and return structured verification report."""
+    is_tex = ext == ".tex"
     resolved_mode = audit.detect_mode(before_text, ext) if mode == "auto" else mode
     before_audit = audit.audit_text(before_text, mode=resolved_mode, source="<before>", ext=ext)
     after_audit = audit.audit_text(after_text, mode=resolved_mode, source="<after>", ext=ext)
+
+    before_clean = strip_non_content_for_verify(before_text, is_tex)
+    after_clean = strip_non_content_for_verify(after_text, is_tex)
 
     before_idx = before_audit["slop_index"]
     after_idx = after_audit["slop_index"]
     delta = round(after_idx - before_idx, 2)
     reduction_pct = round(((before_idx - after_idx) / before_idx) * 100.0, 1) if before_idx > 0 else 0.0
 
-    before_cites = extract_citations(before_text)
-    after_cites = extract_citations(after_text)
+    before_cites = extract_citations(before_clean)
+    after_cites = extract_citations(after_clean)
     dropped_citations = sorted(before_cites[k] for k in before_cites if k not in after_cites)
     invented_citations = sorted(after_cites[k] for k in after_cites if k not in before_cites)
 
-    before_nums = extract_numbers_and_stats(before_text)
-    after_nums = extract_numbers_and_stats(after_text)
-    dropped_numbers = sorted(before_nums[k] for k in before_nums if k not in after_nums)
-    invented_numbers = sorted(after_nums[k] for k in after_nums if k not in before_nums)
+    before_nums, before_num_labels = extract_numbers_and_stats(before_clean, mode=resolved_mode)
+    after_nums, after_num_labels = extract_numbers_and_stats(after_clean, mode=resolved_mode)
+    dropped_numbers = _counter_diff_list(before_nums, after_nums, before_num_labels)
+    invented_numbers = _counter_diff_list(after_nums, before_nums, after_num_labels)
 
-    before_spans = extract_protected_spans(before_text)
-    after_spans = extract_protected_spans(after_text)
+    before_spans = extract_protected_spans(before_clean)
+    after_spans = extract_protected_spans(after_clean)
     after_code_blob = "\n".join(after_spans["code_bodies"])
     dropped_code_or_math = sorted(
         span
@@ -508,20 +665,30 @@ def verify_texts(
     dropped_acronyms = sorted(
         acr
         for acr in before_spans["acronyms"]
-        if not re.search(rf"\b{re.escape(acr)}\b", after_text)
+        if not re.search(rf"\b{re.escape(acr)}\b", after_clean)
     )
 
-    fabrications = extract_fabrications(before_text, after_text)
-    placeholders_found = sorted({m.group(0) for m in PLACEHOLDER_RE.finditer(after_text)})
+    fabrications = extract_fabrications(before_clean, after_clean)
+
+    before_ph = Counter(m.group(0) for m in PLACEHOLDER_RE.finditer(before_clean))
+    after_ph = Counter(m.group(0) for m in PLACEHOLDER_RE.finditer(after_clean))
+    placeholders_found = sorted(after_ph.keys())
+    new_placeholders = sorted((after_ph - before_ph).elements())
+    disallowed_placeholders = [] if allow_placeholders else new_placeholders
 
     before_words = before_audit["words"]
     after_words = after_audit["words"]
     word_ratio = round(after_words / before_words, 3) if before_words > 0 else 0.0
     warnings: List[str] = []
+    word_ratio_violation = False
     if before_words > 0 and (word_ratio < 0.35 or word_ratio > 1.25):
-        warnings.append(
-            f"Word ratio {word_ratio:.2f} outside normal range [0.35, 1.25] ({before_words} -> {after_words} words)"
-        )
+        msg = f"Word ratio {word_ratio:.2f} outside normal range [0.35, 1.25] ({before_words} -> {after_words} words)"
+        warnings.append(msg)
+        if before_words >= 30 and not ignore_word_ratio:
+            word_ratio_violation = True
+
+    if profile:
+        warnings.extend(_check_profile_drift(after_audit, profile))
 
     max_after_exceeded = max_after is not None and after_idx > max_after
     has_failures = any(
@@ -536,6 +703,8 @@ def verify_texts(
             fabrications["temporal"],
             fabrications["entities"],
             fabrications["emotions"],
+            disallowed_placeholders,
+            word_ratio_violation,
             max_after_exceeded,
         ]
     )
@@ -551,6 +720,7 @@ def verify_texts(
         "before_words": before_words,
         "after_words": after_words,
         "word_ratio": word_ratio,
+        "word_ratio_violation": word_ratio_violation,
         "dropped_citations": dropped_citations,
         "invented_citations": invented_citations,
         "dropped_numbers": dropped_numbers,
@@ -562,7 +732,9 @@ def verify_texts(
         "fabricated_entities": fabrications["entities"],
         "fabricated_emotions": fabrications["emotions"],
         "placeholders_found": placeholders_found,
+        "disallowed_placeholders": disallowed_placeholders,
         "allow_placeholders": allow_placeholders,
+        "ignore_word_ratio": ignore_word_ratio,
         "max_after": max_after,
         "max_after_exceeded": max_after_exceeded,
         "warnings": warnings,
@@ -589,6 +761,8 @@ def format_human_summary(res: Dict[str, Any]) -> str:
     ]
     if res["max_after_exceeded"]:
         lines.append(f"Threshold: FAIL (after_index {res['after_index']:.2f} > max_after {res['max_after']:.2f})")
+    if res["word_ratio_violation"]:
+        lines.append(f"Word ratio: FAIL (ratio {res['word_ratio']:.2f} outside [0.35, 1.25])")
     for label, key in (
         ("Dropped citations", "dropped_citations"),
         ("Invented citations", "invented_citations"),
@@ -600,6 +774,7 @@ def format_human_summary(res: Dict[str, Any]) -> str:
         ("Fabricated temporal", "fabricated_temporal"),
         ("Fabricated entities", "fabricated_entities"),
         ("Fabricated emotions", "fabricated_emotions"),
+        ("Disallowed placeholders", "disallowed_placeholders"),
     ):
         if res[key]:
             lines.append(f"  {label}: {', '.join(res[key])}")
@@ -618,12 +793,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--mode", choices=audit.VALID_MODES, default="auto", help="Writing mode")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     parser.add_argument("--max-after", type=float, default=None, help="Fail if after_index > FLOAT")
-    parser.add_argument("--allow-placeholders", action="store_true", help="Allow verification placeholders")
+    parser.add_argument("--allow-placeholders", action="store_true", help="Allow newly inserted verification placeholders")
+    parser.add_argument("--ignore-word-ratio", action="store_true", help="Do not fail on word_ratio outside [0.35, 1.25]")
+    parser.add_argument("--profile", default=None, help="Optional voice-profile.json path for cadence drift warnings")
 
     args = parser.parse_args(argv)
     for p in (args.before_file, args.after_file):
         if not os.path.isfile(p):
             print(f"Error: file not found: {p}", file=sys.stderr)
+            return 2
+
+    profile_data: Optional[Dict[str, Any]] = None
+    if args.profile is not None:
+        if not os.path.isfile(args.profile):
+            print(f"Error: profile not found: {args.profile}", file=sys.stderr)
+            return 2
+        try:
+            with open(args.profile, "r", encoding="utf-8") as pf:
+                profile_data = json.load(pf)
+        except Exception as exc:
+            print(f"Error reading profile {args.profile}: {exc}", file=sys.stderr)
             return 2
 
     try:
@@ -640,6 +829,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ext=before_ext,
         max_after=args.max_after,
         allow_placeholders=args.allow_placeholders,
+        ignore_word_ratio=args.ignore_word_ratio,
+        profile=profile_data,
     )
     res["before_file"] = args.before_file
     res["after_file"] = args.after_file

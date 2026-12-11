@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="unslop-write Offline Pipeline and Verified Metrics">
+  <title>unslop-write Offline Pipeline and Verified Metrics</title>
+  <desc>Three-stage offline prose auditing, mode-aware rewriting, and factual verification metrics.</desc>
+  <rect x="0" y="0" width="880" height="340" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="28" y="38" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0F172A">unslop-write — Offline Audit, Register Rewrite &amp; Verification Gate</text>
+  <text x="28" y="60" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">100% Python 3.9+ stdlib | Zero network calls | Preserves citations, stats, LaTeX math, code &amp; dates</text>
+  <rect x="28" y="80" width="256" height="92" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="28" y="80" width="6" height="92" rx="3" fill="#0072B2"/>
+  <text x="46" y="107" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#0F172A">1. audit.py</text>
+  <text x="46" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0072B2">4-layer ~55+ pattern score</text>
+  <text x="46" y="152" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Slop Index, CV &amp; em-dash density</text>
+  <line x1="289" y1="126" x2="303" y2="126" stroke="#475569" stroke-width="2"/>
+  <polygon points="301,122 307,126 301,130" fill="#475569"/>
+  <rect x="312" y="80" width="256" height="92" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="312" y="80" width="6" height="92" rx="3" fill="#E69F00"/>
+  <text x="330" y="107" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#0F172A">2. Mode Rules</text>
+  <text x="330" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#E69F00">research | technical | everyday | narrative</text>
+  <text x="330" y="152" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Top-down edit, ESL-safe register</text>
+  <line x1="573" y1="126" x2="587" y2="126" stroke="#475569" stroke-width="2"/>
+  <polygon points="585,122 591,126 585,130" fill="#475569"/>
+  <rect x="596" y="80" width="256" height="92" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="596" y="80" width="6" height="92" rx="3" fill="#009E73"/>
+  <text x="614" y="107" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#0F172A">3. verify_edit.py</text>
+  <text x="614" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#009E73">Anti-fabrication &amp; citation gate</text>
+  <text x="614" y="152" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Exits 1 on dropped or invented facts</text>
+  <rect x="28" y="196" width="194" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="42" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569">Pre-LLM Clean Rate</text>
+  <text x="42" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#0072B2">89%–100%</text>
+  <text x="42" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">4 held-out modes | AUROC 0.9752</text>
+  <rect x="238" y="196" width="194" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="252" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569">Verify Gate (n=140)</text>
+  <text x="252" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#009E73">R=100.0% / P=100.0%</text>
+  <text x="252" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">F1=1.0000 | FAR=0.0%</text>
+  <rect x="448" y="196" width="194" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="462" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569">Trigger Routing</text>
+  <text x="462" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#E69F00">40/40 (100%)</text>
+  <text x="462" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">20 positive + 20 near-miss negatives</text>
+  <rect x="658" y="196" width="194" height="118" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="672" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569">Offline Throughput</text>
+  <text x="672" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#CC79A7">40.8 ms / 2k w</text>
+  <text x="672" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">49372 words/sec (.md stdlib)</text>
+</svg>

@@ -4,15 +4,19 @@ All code, scripts, evaluation fixtures, and reference guides in `unslop-write` a
 
 ## Scholarly Foundations
 
-The academic editing heuristics and research-mode guidelines in `skills/unslop-write/references/modes/research.md` draw on established methodological and corpus-linguistic scholarship:
+The academic editing rules and ESL preservation guidelines in `skills/unslop-write/references/` draw on published methodological and corpus-linguistic scholarship:
 
-- **Creswell & Creswell (2018):** Terminology consistency (term locking), four-level thought hierarchy, hook-and-eye paragraph coherence, and the Deficiencies Model for problem statements.
-- **Pandey & Pandey (2015):** Research methodology alignment, SMART objective-to-method-to-data mapping, and transparent limitation reporting.
-- **Kobak et al. (2025):** Empirical identification of LLM-associated excess vocabulary in scientific and biomedical literature.
-- **Russell et al. (2026):** Empirical characterization of AI-generated writing tells across academic and general prose registers.
+| Reference | Venue / Identifier | Contribution applied |
+| --- | --- | --- |
+| Creswell & Creswell (2018) | Research Design (5th ed.) | Terminology lock, four-level thought hierarchy, hook-and-eye coherence, Deficiencies Model |
+| Pandey & Pandey (2015) | Research Methodology | Methodology alignment, SMART objective-to-method-to-data mapping, limitation reporting |
+| Liang et al. (2023) | *Patterns* 4(7), `100779`, DOI `10.1016/j.patter.2023.100779` | Evidence of AI-detector false-positive bias against non-native English writers |
+| Liang et al. (2024) | *ICML 2024*, `arXiv:2403.07183` | Corpus measurement of LLM lexical shifts in scientific publications |
+| Kobak et al. (2025) | *Science Advances* 11(27), eadt3813, DOI `10.1126/sciadv.adt3813` | Empirical identification of post-2022 excess vocabulary in scientific abstracts |
+| Russell, Karpinska, & Iyyer (2025) | *ACL 2025*, `arXiv:2501.15654` | Empirical characterization of AI-generated writing tells across prose registers |
 
 ## Ecosystem and Specification Standards
 
-- **Agent Skills Specification:** Follows the open `SKILL.md` directory convention (`skills/<skill-name>/SKILL.md` and `agents/openai.yaml`) for cross-agent skill portability.
-- **Cross-Agent Plugin Packaging:** Includes native plugin and marketplace manifests for Claude Code (`.claude-plugin/`), OpenAI Codex (`.codex-plugin/`, `.agents/plugins/`), Cursor (`.cursor-plugin/`), and Antigravity (`plugin.json`), plus local installers targeting `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, `.codeium/windsurf`, `.config/opencode`, and `.cline`.
-- **Runtime Environment:** All scripts run exclusively on the Python 3.9+ standard library with zero external runtime packages. `pytest` is used only as an optional development and CI test runner.
+This package follows the open Agent Skills specification (`skills/<skill-name>/SKILL.md` and `agents/openai.yaml`) for cross-agent portability. Native plugin and marketplace manifests target Claude Code (`.claude-plugin/`), OpenAI Codex (`.codex-plugin/`, `.agents/plugins/`), Cursor (`.cursor-plugin/`), and Antigravity (`plugin.json`), paired with local installers for `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, `.codeium/windsurf`, `.config/opencode`, and `.cline`.
+
+All runtime scripts execute on the Python 3.9+ standard library with zero external packages. `pytest` is used only as an optional development and CI test runner.

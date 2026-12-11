@@ -195,5 +195,15 @@ foreach ($targetKey in $selectedTargets) {
         throw "Verification failed for '$installedAudit --help' (exit code $LASTEXITCODE)."
     }
 
-    Write-Host "[OK] $targetKey -> $destDir (verified scripts/audit.py --help)"
+    $installedVerify = Join-Path $destDir 'scripts\verify_edit.py'
+    if (Test-Path -Path $installedVerify -PathType Leaf) {
+        $null = & $pyExe @pyPrefix $installedVerify --help 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            throw "Verification failed for '$installedVerify --help' (exit code $LASTEXITCODE)."
+        }
+        Write-Host "[OK] $targetKey -> $destDir (verified scripts/audit.py & scripts/verify_edit.py --help)"
+    }
+    else {
+        Write-Host "[OK] $targetKey -> $destDir (verified scripts/audit.py --help)"
+    }
 }

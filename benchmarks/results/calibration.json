@@ -1,0 +1,180 @@
+{
+  "fetched_at_utc": "2026-12-11T15:44:13Z",
+  "note": "audit.py is a deterministic lexical/syntactic/rhythm pattern checklist, not an AI detector.",
+  "held_out_clean_rates": {
+    "research": {
+      "n": 100,
+      "clean_count": 89,
+      "clean_rate": 0.89,
+      "clean_rate_ci_95": [
+        0.8137,
+        0.9375
+      ],
+      "mean_slop": 1.54,
+      "median_slop": 0.0,
+      "max_slop": 20.64,
+      "detect_mode_counts": {
+        "research": 96,
+        "everyday": 4
+      }
+    },
+    "technical": {
+      "n": 30,
+      "clean_count": 29,
+      "clean_rate": 0.9667,
+      "clean_rate_ci_95": [
+        0.8333,
+        0.9941
+      ],
+      "mean_slop": 2.22,
+      "median_slop": 0.0,
+      "max_slop": 57.03,
+      "detect_mode_counts": {
+        "technical": 15,
+        "research": 3,
+        "everyday": 12
+      }
+    },
+    "everyday": {
+      "n": 30,
+      "clean_count": 30,
+      "clean_rate": 1.0,
+      "clean_rate_ci_95": [
+        0.8865,
+        1.0
+      ],
+      "mean_slop": 0.0,
+      "median_slop": 0.0,
+      "max_slop": 0.0,
+      "detect_mode_counts": {
+        "technical": 27,
+        "research": 2,
+        "everyday": 1
+      }
+    },
+    "narrative": {
+      "n": 30,
+      "clean_count": 27,
+      "clean_rate": 0.9,
+      "clean_rate_ci_95": [
+        0.7438,
+        0.9654
+      ],
+      "mean_slop": 1.05,
+      "median_slop": 0.0,
+      "max_slop": 10.12,
+      "detect_mode_counts": {
+        "everyday": 19,
+        "narrative": 8,
+        "research": 3
+      }
+    }
+  },
+  "research_dev": {
+    "n": 30,
+    "clean_count": 28,
+    "clean_rate": 0.9333,
+    "clean_rate_ci_95": [
+      0.7868,
+      0.9815
+    ],
+    "mean_slop": 0.59,
+    "median_slop": 0.0,
+    "max_slop": 7.52,
+    "detect_mode_counts": {
+      "research": 30
+    }
+  },
+  "esl_parity": {
+    "anglophone": {
+      "n": 50,
+      "clean_count": 44,
+      "clean_rate": 0.88,
+      "clean_rate_ci_95": [
+        0.762,
+        0.9438
+      ],
+      "mean_slop": 2.13,
+      "median_slop": 0.0,
+      "max_slop": 54.34,
+      "detect_mode_counts": {
+        "research": 50
+      }
+    },
+    "non_anglophone": {
+      "n": 50,
+      "clean_count": 47,
+      "clean_rate": 0.94,
+      "clean_rate_ci_95": [
+        0.8378,
+        0.9794
+      ],
+      "mean_slop": 0.65,
+      "median_slop": 0.0,
+      "max_slop": 10.05,
+      "detect_mode_counts": {
+        "research": 49,
+        "everyday": 1
+      }
+    },
+    "clean_rate_gap_pp": 6.0,
+    "caveat": "Uses OpenAlex institutional country_code (US|GB|CA|AU vs CN|JP|KR|DE|FR|BR) as an institutional proxy rather than verified author L1."
+  },
+  "detect_mode_research": {
+    "correct": 96,
+    "total": 100,
+    "accuracy": 0.96,
+    "ci_95": [
+      0.9016,
+      0.9843
+    ]
+  },
+  "sensitivity_2024_2025_vs_2012_2018": {
+    "n_positive": 50,
+    "n_control": 50,
+    "threshold": 5.0,
+    "tp": 50,
+    "fn": 0,
+    "tn": 45,
+    "fp": 5,
+    "sensitivity": 1.0,
+    "sensitivity_ci_95": [
+      0.9287,
+      1.0
+    ],
+    "specificity": 0.9,
+    "specificity_ci_95": [
+      0.7864,
+      0.9565
+    ],
+    "auroc": 0.9752
+  },
+  "head_to_head": {
+    "unslop_write": {
+      "hard_wrap_detected": true,
+      "hard_wrap_slop_index": 53.0,
+      "uniform_paragraphs_detected": true,
+      "uniform_paragraphs_cv": 0.0,
+      "clean_everyday_email_slop_index": 0.0,
+      "clean_everyday_email_false_positives": 0
+    },
+    "slop_check_baseline_available": true,
+    "slop_check_baseline": {
+      "hard_wrap": {
+        "slop_index": 0.0,
+        "finding_count": 0,
+        "rules": []
+      },
+      "uniform_paragraphs": {
+        "slop_index": 0.0,
+        "finding_count": 0,
+        "rules": []
+      },
+      "clean_everyday_email": {
+        "slop_index": 322.6,
+        "finding_count": 1,
+        "rules": []
+      }
+    }
+  }
+}

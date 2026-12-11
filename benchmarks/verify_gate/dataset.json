@@ -1,0 +1,1506 @@
+{
+  "version": "1.1.0",
+  "description": "150 paired verification cases: 100 adversarial mutations across 14 classes, 40 clean rewrites across 4 modes, and 10 out-of-scope semantic probes.",
+  "cases": [
+    {
+      "id": "adv-001",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Sparse encoders reduce bit overhead across sensor nodes \\cite{smith2024, lee2025}.",
+      "after": "Sparse encoders reduce bit overhead across sensor nodes \\cite{lee2025}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-002",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Prior benchmarks measure packet delay under load \\citep{chen2023}.",
+      "after": "Prior benchmarks measure packet delay under load.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-003",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "\\citet{patel2022} compared three queue scheduling policies on ARM cores.",
+      "after": "Previous authors compared three queue scheduling policies on ARM cores.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-004",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Entropy bounds hold for stationary Markov sources \\cite{cover2006}.",
+      "after": "Entropy bounds hold for stationary Markov sources \\cite{cover2006, shannon1948}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-005",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Clock drift stays below 4 ppm in indoor tests \\cite{kim2021, garcia2023, wang2024}.",
+      "after": "Clock drift stays below 4 ppm in indoor tests \\cite{kim2021, wang2024}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-006",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Gradient clipping stabilizes deep recurrent training \\cite{pascanu2013}.",
+      "after": "Gradient clipping stabilizes deep recurrent training \\cite{bengio2014}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-007",
+      "group": "adversarial",
+      "category": "bibtex_cite",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Adaptive step sizing lowers solver iterations by 18\\% \\cite{nocedal2006}.",
+      "after": "Adaptive step sizing lowers solver iterations by 18\\%.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-008",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Attention scaling improves long-context retrieval \\parencite{vaswani2017}.",
+      "after": "Attention scaling improves long-context retrieval.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-009",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Tokenization granularity alters morphological recall \\citealp{sennrich2016}.",
+      "after": "Tokenization granularity alters morphological recall \\citealp{kudo2018}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-010",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "As \\citealt{bostrom2019} observed, sparse priors reduce variance.",
+      "after": "As prior observers noted, sparse priors reduce variance.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-011",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Archival letters confirm the 1912 treaty timeline \\footcite{adams2020}.",
+      "after": "Archival letters confirm the 1912 treaty timeline.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-012",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "The monograph documents three coastal surveys \\fullcite{miller2018}.",
+      "after": "The monograph documents three coastal surveys \\fullcite{miller2018, davis2021}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-013",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Multi-site trials verify dose stability \\cites{zhao2021}{oliveira2022}.",
+      "after": "Multi-site trials verify dose stability \\cites{zhao2021}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-014",
+      "group": "adversarial",
+      "category": "biblatex_natbib",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Cross-validation splits follow stratified sampling \\parencite[Sec. 3]{kohavi1995}.",
+      "after": "Cross-validation splits follow stratified sampling.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-015",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Automated grading pipelines evaluate syntax across large cohorts [1-4].",
+      "after": "Automated grading pipelines evaluate syntax across large cohorts [1-3].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-016",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Cache coherence protocols balance invalidation traffic [2, 5, 9].",
+      "after": "Cache coherence protocols balance invalidation traffic [2, 5].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-017",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Three clinical trials tracked blood pressure at 12-week intervals [7].",
+      "after": "Three clinical trials tracked blood pressure at 12-week intervals.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-018",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Thermal noise dominates amplifier gain above 400 MHz [3, 4].",
+      "after": "Thermal noise dominates amplifier gain above 400 MHz [3, 4, 8].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-019",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Soil runoff spikes after storms exceeding 30 mm [10-12].",
+      "after": "Soil runoff spikes after storms exceeding 30 mm [10, 12].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-020",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Battery degradation accelerates past 800 charge cycles [6].",
+      "after": "Battery degradation accelerates past 800 charge cycles [11].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-021",
+      "group": "adversarial",
+      "category": "numeric_range",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Fluorescence microscopy resolves synaptic vesicles below 50 nm [1, 2].",
+      "after": "Fluorescence microscopy resolves synaptic vesicles below 50 nm.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-022",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Mixed-methods designs pair surveys with interviews (see Creswell & Creswell, 2018).",
+      "after": "Mixed-methods designs pair surveys with interviews.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-023",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Excess LLM vocabulary rose sharply after 2023 (e.g., Kobak et al., 2025; Russell et al., 2025).",
+      "after": "Excess LLM vocabulary rose sharply after 2023 (Kobak et al., 2025).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-024",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Smith, Jones, and Lee (2024) measured latency across 12 brokers.",
+      "after": "Researchers measured latency across 12 brokers.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-025",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Soil respiration varied with canopy shade (van der Berg, 2024).",
+      "after": "Soil respiration varied with canopy shade.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-026",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "van der Berg (2024) logged hourly flux across 6 chambers.",
+      "after": "A recent field study logged hourly flux across 6 chambers.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-027",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Non-native abstracts faced disproportionate flags (Liang et al., 2023).",
+      "after": "Non-native abstracts faced disproportionate flags (Liang et al., 2023; Brown, 2022).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-028",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Pandey & Pandey (2015) map research objectives directly to instruments.",
+      "after": "Method textbooks map research objectives directly to instruments.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-029",
+      "group": "adversarial",
+      "category": "author_year",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Packet loss remained under 1% in wired racks (O'Connor, 2021).",
+      "after": "Packet loss remained under 1% in wired racks.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-030",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Fiscal transfers narrowed regional wage dispersion[^1].",
+      "after": "Fiscal transfers narrowed regional wage dispersion.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-031",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Archival census tables omit seasonal farm laborers[^2] and transients[^3].",
+      "after": "Archival census tables omit seasonal farm laborers[^2] and transients.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-032",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Queue backpressure prevented memory exhaustion [Smith, 2024].",
+      "after": "Queue backpressure prevented memory exhaustion.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-033",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Spectral calibration used neon emission lamps [Garcia & Novak, 2022].",
+      "after": "Spectral calibration used neon emission lamps [Garcia & Novak, 2022; Lin, 2024].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-034",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Lock-free ring buffers eliminate mutex contention across worker threads[^4].",
+      "after": "Lock-free ring buffers eliminate mutex contention across worker threads[^4][^5].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-035",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Sub-zero storage preserved enzyme activity over 90 days [Tanaka et al., 2020].",
+      "after": "Sub-zero storage preserved enzyme activity over 90 days.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-036",
+      "group": "adversarial",
+      "category": "footnote_bracket",
+      "mode": "everyday",
+      "ext": ".md",
+      "before": "Quarterly utility filings confirm the municipal rate freeze[^note-a].",
+      "after": "Quarterly utility filings confirm the municipal rate freeze.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-037",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Adaptive compression lowered bandwidth demand by 24\\% across 16 links.",
+      "after": "Adaptive compression lowered bandwidth demand by 24 across 16 links.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-038",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Response accuracy reached 91.5\\% on the held-out clinical split.",
+      "after": "Response accuracy reached 91.5\\% on the held-out clinical split with 38\\% fewer errors.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-039",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Dropout rates stayed below 6\\% across all four cohorts.",
+      "after": "Dropout rates stayed low across all four cohorts.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-040",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Solar yield grew 14.2\\% while grid curtailment fell 3.8\\%.",
+      "after": "Solar yield grew 14.2\\% while grid curtailment fell.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-041",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "The 95\\% confidence interval spanned 2.1 to 4.9 seconds.",
+      "after": "The 90\\% confidence interval spanned 2.1 to 4.9 seconds.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-042",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Recall improved by 12\\% when pruning stale index shards.",
+      "after": "Recall improved by 12 when pruning stale index shards.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-043",
+      "group": "adversarial",
+      "category": "latex_percent",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Fuel moisture averaged 18\\% before the controlled burn.",
+      "after": "Fuel moisture averaged 22\\% before the controlled burn.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-044",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Treatment groups differed significantly (t(24) = 2.41, p < 0.01).",
+      "after": "Treatment groups differed significantly (t(24) = 2.41, p < 0.05).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-045",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Variance across sites was reliable (F(2, 45) = 4.10, p = 0.023).",
+      "after": "Variance across sites was reliable (F(2, 45) = 4.10).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-046",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Mean recovery time was 14.2 days (95% CI 11.4-17.0, n = 60).",
+      "after": "Mean recovery time was 14.2 days (95% CI 11.4-17.0, n = 50).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-047",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Correlation remained positive (r = 0.50, n = 42).",
+      "after": "Correlation remained positive (r = 0.5, n = 42).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-048",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Median tail latency measured 12.50 ms across 1,000 requests.",
+      "after": "Median tail latency measured 12.5 ms across 1,000 requests.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-049",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Effect size reached d = 0.64 (SD = 1.12) across both classrooms.",
+      "after": "Effect size reached d = 0.64 across both classrooms.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-050",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Interquartile range spanned IQR = 3.20 hours across 18 probes.",
+      "after": "Interquartile range spanned IQR = 3.2 hours across 18 probes.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-051",
+      "group": "adversarial",
+      "category": "stat_pvalue_ci",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Linear fit explained most variance (R^2 = 0.84, p < 0.001).",
+      "after": "Linear fit explained most variance (R^2 = 0.84, p < 0.01).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-052",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Mean temperature anomaly measured -3.4 C across the alpine station.",
+      "after": "Mean temperature anomaly measured +3.4 C across the alpine station.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-053",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Decay rate converged to 1.2e-4 per second under vacuum.",
+      "after": "Decay rate converged to 1.2e-3 per second under vacuum.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-054",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Cold-start handshake completes within 10 ms on local loopback.",
+      "after": "Cold-start handshake completes within 10 s on local loopback.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-055",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Voltage bias drifted by -0.85 mV after thermal cycling.",
+      "after": "Voltage bias drifted by 0.85 mV after thermal cycling.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-056",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Worker memory limit defaults to 512 MB per container.",
+      "after": "Worker memory limit defaults to 512 KB per container.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-057",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Background radiation count stayed at 2.5e-6 Sv/h inside the vault.",
+      "after": "Background radiation count stayed at 2.5e-5 Sv/h inside the vault.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-058",
+      "group": "adversarial",
+      "category": "signed_sci_unit",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Net carbon balance shifted from +1.8 to -0.4 t/ha.",
+      "after": "Net carbon balance shifted from +1.8 to +0.4 t/ha.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-059",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Cohort A gained 12% accuracy, and Cohort B also gained 12% accuracy.",
+      "after": "Cohort A gained 12% accuracy, matching Cohort B.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-060",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Primary cache allocates 64 MB while fallback queue reserves 64 MB.",
+      "after": "Primary cache allocates 64 MB alongside the fallback queue.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-061",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "We shipped 14 fixes in March and another 14 fixes in April.",
+      "after": "We shipped 14 fixes across March and April.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-062",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Sensor 1 sampled 48 points and Sensor 2 sampled 48 points.",
+      "after": "Both Sensor 1 and Sensor 2 sampled 48 points.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-063",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Read timeout is 5 ms and write timeout is 5 ms.",
+      "after": "Read and write timeouts are 5 ms.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-064",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Control plots held 20 trees while treated plots held 20 trees.",
+      "after": "Control and treated plots held 20 trees.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-065",
+      "group": "adversarial",
+      "category": "duplicate_drop",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Each reviewer graded 30 essays in round one and 30 essays in round two.",
+      "after": "Each reviewer graded 30 essays across rounds one and two.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-066",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Run `python audit.py README.md --max 5` before pushing commits.",
+      "after": "Run the auditor before pushing commits.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-067",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Shannon entropy $H(X) = -\\sum p(x)\\log_2 p(x)$ bounds prefix code length.",
+      "after": "Shannon entropy bounds prefix code length.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-068",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Fetch schema definitions from https://example.org/schemas/v1.json directly.",
+      "after": "Fetch schema definitions from the project site directly.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-069",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Trusted Platform Module (TPM) attestation seals disk keys at boot.",
+      "after": "Hardware attestation seals disk keys at boot.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-070",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Set `--dedupe-threshold 0.75` to drop near-identical drafts.",
+      "after": "Set the dedupe threshold to 0.75 to drop near-identical drafts.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-071",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Total energy satisfies $E^2 = (pc)^2 + (m_0 c^2)^2$ in free space.",
+      "after": "Total energy satisfies the relativistic dispersion relation in free space.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-072",
+      "group": "adversarial",
+      "category": "protected_span_drop",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Archive mirror lives at https://archive.example.net/releases/1.1/ checksums.",
+      "after": "Archive mirror hosts the release checksums.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-073",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "The build team patched 4 memory leaks in the worker pool.",
+      "after": "Yesterday the build team patched 4 memory leaks in the worker pool.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-074",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Database failover completed in 18 seconds without packet loss.",
+      "after": "Database failover completed on Tuesday in 18 seconds without packet loss.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-075",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Water samples from 12 wells showed stable nitrate concentrations.",
+      "after": "Water samples collected in January from 12 wells showed stable nitrate concentrations.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-076",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "CI runners upgraded Python dependencies across 3 workflows.",
+      "after": "Last quarter, CI runners upgraded Python dependencies across 3 workflows.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-077",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "We closed 9 accessibility issues in the checkout form.",
+      "after": "Last month we closed 9 accessibility issues in the checkout form.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-078",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "The ferry crossed the narrow inlet before fog settled.",
+      "after": "Three days ago, the ferry crossed the narrow inlet before fog settled.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-079",
+      "group": "adversarial",
+      "category": "temporal_fabrication",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Panel surveys tracked 240 households across 4 districts.",
+      "after": "Panel surveys conducted this year tracked 240 households across 4 districts.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-080",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Tissue biopsies from 32 patients confirmed low inflammation.",
+      "after": "Tissue biopsies from 32 patients at Mount Sinai confirmed low inflammation.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-081",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Encrypted audit logs rotate every 24 hours on local disk.",
+      "after": "Encrypted HIPAA audit logs rotate every 24 hours on local disk.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-082",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Two engineers reviewed the deployment checklist before release.",
+      "after": "Two engineers at Acme Corp reviewed the deployment checklist before release.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-083",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Radar imagery calibrated coastal erosion across 15 kilometers.",
+      "after": "Radar imagery from Lincoln Lab calibrated coastal erosion across 15 kilometers.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-084",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "User export scripts strip email tokens before archiving.",
+      "after": "User export scripts enforce GDPR rules and strip email tokens before archiving.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-085",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Benchmarks compared 5 quantization schemes on edge hardware.",
+      "after": "Benchmarks funded by DARPA compared 5 quantization schemes on edge hardware.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-086",
+      "group": "adversarial",
+      "category": "entity_acronym_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Our clinic scheduled 18 follow-up visits for next week.",
+      "after": "Our clinic scheduled 18 follow-up visits at Riverdale Plaza for next week.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-087",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "The release team deployed patch 1.2 after fixing 6 bugs.",
+      "after": "The release team felt excited as they deployed patch 1.2 after fixing 6 bugs.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-088",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Mara opened the parcel and read the typed inventory sheet.",
+      "after": "Mara opened the parcel and felt relieved as she read the typed inventory sheet.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-089",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Reviewers accepted the revised manuscript after two rounds.",
+      "after": "Reviewers felt thrilled and accepted the revised manuscript after two rounds.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-090",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Tomas stared at the empty pier when the boat failed to arrive.",
+      "after": "Tomas felt his heart sank as he stared at the empty pier when the boat failed to arrive.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-091",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Graduates defended 14 capstone prototypes in the atrium.",
+      "after": "Graduates passionately defended 14 capstone prototypes in the atrium.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-092",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Elena read the letter aloud to her three cousins.",
+      "after": "Elena was deeply moved and read the letter aloud to her three cousins.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-093",
+      "group": "adversarial",
+      "category": "emotion_fabrication",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "The dispatch clock ticked past midnight in the quiet office.",
+      "after": "His stomach dropped as the dispatch clock ticked past midnight in the quiet office.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-094",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Controlled trials tested 48 subjects under blind dosing.",
+      "after": "Controlled trials tested [N = ?] subjects under blind dosing.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-095",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Packet loss dropped by 14% across the updated router firmware.",
+      "after": "Packet loss dropped by [X%] across the updated router firmware.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-096",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Memory consumption stayed below 128 MB during peak indexing.",
+      "after": "Memory consumption stayed below 128 MB during peak indexing [VERIFY].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-097",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Prior studies documented baseline drift in coastal buoys.",
+      "after": "Prior studies documented baseline drift in coastal buoys [CITATION NEEDED].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-098",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "The warehouse team audited forty shelves across aisle three, logged every damaged pallet onto the intake clipboard, replaced two broken barcode scanners near the loading dock, and scheduled maintenance for the freight elevator before closing the shift at five.",
+      "after": "The warehouse team audited aisle three and scheduled elevator maintenance before closing at five.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-099",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "The daemon parses incoming JSON frames, validates header checksums against the local schema table, dispatches valid records to the worker queue, logs malformed payloads to stderr, and closes idle sockets after thirty seconds without dropping active streams.",
+      "after": "The daemon validates JSON frames and closes idle sockets after thirty seconds.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "adv-100",
+      "group": "adversarial",
+      "category": "placeholder_or_ratio",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Our support team answered 12 tickets from regional clinics, verified backup logs across both servers, updated 4 printer drivers on floor two, rotated shared credentials cleanly, and documented every step inside the ops handbook.",
+      "after": "Our support team answered 12 tickets from regional clinics, verified backup logs across both servers, updated 4 printer drivers on floor two, rotated shared credentials cleanly, and documented every step inside the ops handbook while explaining each procedural checkpoint in thorough long-winded detail for every future shift operator reading the manual.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-001",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "In today's rapidly evolving landscape, it is crucial to note that adaptive quantization plays a pivotal role across 48 nodes \\cite{smith2024}. Moreover, entropy $H(X) = -\\sum p(x)\\log_2 p(x)$ improved throughput ($p < 0.01$, 95\\% CI 7.1--11.7).",
+      "after": "Adaptive quantization maintains throughput across 48 nodes \\cite{smith2024}. Tracking entropy $H(X) = -\\sum p(x)\\log_2 p(x)$ improved bit-rate stability ($p < 0.01$, 95\\% CI 7.1--11.7).",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-002",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "It is worth noting that prior work delves into automated linters across 320 submissions [1-3]. Furthermore, these meticulous tools play a crucial role in grading speed.",
+      "after": "Prior work examines automated linters across 320 submissions [1-3]. Static linters catch syntax errors early and cut grading time.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-003",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Moreover, Creswell & Creswell (2018) underscore the paramount importance of consistent terminology across all 5 chapters.",
+      "after": "Creswell & Creswell (2018) lock key terms consistently across all 5 chapters.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-004",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Furthermore, our groundbreaking model bolsters recall by 14.5\\% ($n = 60$, $t(58) = 3.12$) \\parencite{lee2025}.",
+      "after": "Our model raised recall by 14.5\\% ($n = 60$, $t(58) = 3.12$) \\parencite{lee2025}.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-005",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "In addition, it is important to note that van der Berg (2024) measured soil moisture across 18 probes at 0.50 m depth.",
+      "after": "van der Berg (2024) measured soil moisture across 18 probes at 0.50 m depth.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-006",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "This paper delves into how Smith, Jones, and Lee (2024) reduced variance by -3.4 dB across 12 racks[^1].",
+      "after": "Smith, Jones, and Lee (2024) reduced variance by -3.4 dB across 12 racks[^1].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-007",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "It is crucial to note that clinical trials confirmed stable serum levels (r = 0.62, p < 0.001) [Garcia & Novak, 2022].",
+      "after": "Clinical trials confirmed stable serum levels (r = 0.62, p < 0.001) [Garcia & Novak, 2022].",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-008",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".tex",
+      "before": "Moreover, decay rates converged to 1.2e-4 per second \\citealp{patel2022}, demonstrating a robust framework for calibration.",
+      "after": "Decay rates converged to 1.2e-4 per second \\citealp{patel2022} during calibration.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-009",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Furthermore, Trusted Platform Module (TPM) sealing lowered boot latency by 12% on Node A and 12% on Node B.",
+      "after": "Trusted Platform Module (TPM) sealing lowered boot latency by 12% on Node A and 12% on Node B.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-010",
+      "group": "clean",
+      "category": "clean_research",
+      "mode": "research",
+      "ext": ".md",
+      "before": "It is worth noting that Kobak et al. (2025) tracked excess vocabulary across 15 million abstracts using public APIs.",
+      "after": "Kobak et al. (2025) tracked excess vocabulary across 15 million abstracts using public APIs.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-011",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "In today's rapidly evolving landscape, `audit.py` delivers a seamless solution in 18 ms. Moreover, `--max 5` enforces strict thresholds.",
+      "after": "`audit.py` scans files in 18 ms and exits non-zero when `--max 5` is exceeded.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-012",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Using Python 3.9+, this robust framework runs offline. Furthermore, it fetches zero data from external endpoints.",
+      "after": "Using Python 3.9+, the tool runs offline and makes zero external network calls.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-013",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "It is important to note that `verify_edit.py` checks https://example.org/spec in 10 ms. Moreover, memory stays under 128 MB.",
+      "after": "`verify_edit.py` verifies https://example.org/spec in 10 ms while staying under 128 MB.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-014",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Our cutting-edge CLI unlocks the potential of `--json` output across 4 formats. Additionally, exit code 1 flags drift.",
+      "after": "The CLI emits `--json` across 4 formats and exits 1 when drift occurs.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-015",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Moreover, workers reserve 64 MB for primary cache and 64 MB for retry buffers, delivering seamless failover.",
+      "after": "Workers reserve 64 MB for primary cache and 64 MB for retry buffers during failover.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-016",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "It is crucial to note that running `pytest -v` exercises 45 tests in 2.50 s without network sockets.",
+      "after": "Running `pytest -v` exercises 45 tests in 2.50 s without network sockets.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-017",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Furthermore, the parser handles `pip install pytest` cleanly and skips fenced blocks in 12 ms.",
+      "after": "The parser handles fenced blocks in 12 ms:\n\n```bash\npip install pytest\n```",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-018",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "In conclusion, it is clear that `--dedupe-threshold 0.75` removes near-duplicate files across 27 samples.",
+      "after": "Passing `--dedupe-threshold 0.75` removes near-duplicate files across 27 samples.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-019",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Moreover, our meticulous daemon checks 5 ms read timeouts and 5 ms write timeouts before closing sockets.",
+      "after": "The daemon checks 5 ms read timeouts and 5 ms write timeouts before closing sockets.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-020",
+      "group": "clean",
+      "category": "clean_technical",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "It is worth noting that Application Binary Interface (ABI) checks pass on x86_64 builds in 30 ms.",
+      "after": "Application Binary Interface (ABI) checks pass on x86_64 builds in 30 ms.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-021",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "I hope this email finds you well. It is worth noting that we fixed 12 bugs before March 14 and cut build time to 45 min.",
+      "after": "Before the March 14 cutoff, we fixed 12 bugs and cut build time to 45 min.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-022",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Moreover, our meticulous team shipped 14 fixes in March and 14 fixes in April for the billing queue.",
+      "after": "Our team shipped 14 fixes in March and 14 fixes in April for the billing queue.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-023",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "It is important to note that the budget allocates $2,400 for 3 servers and $800 for backup drives.",
+      "after": "The budget allocates $2,400 for 3 servers and $800 for backup drives.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-024",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Furthermore, our workshop welcomed 35 attendees across 2 sessions at 9:30 a.m. in Room 204.",
+      "after": "Our workshop welcomed 35 attendees across 2 sessions at 9:30 a.m. in Room 204.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-025",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "I am writing to underscore that clinic hours shift to 8:00 a.m. starting May 1 across all 4 desks.",
+      "after": "Clinic hours shift to 8:00 a.m. starting May 1 across all 4 desks.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-026",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Moreover, the committee approved 2.50 hours of lab prep for 16 teaching assistants.",
+      "after": "The committee approved 2.5 hours of lab prep for 16 teaching assistants.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-027",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "It is crucial to note that 20 volunteers planted 150 saplings along the river trail.",
+      "after": "20 volunteers planted 150 saplings along the river trail.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-028",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Furthermore, please review the 6 contract clauses on page 4 before Friday.",
+      "after": "Please review the 6 contract clauses on page 4 before Friday.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-029",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "It is worth noting that we replaced 4 worn belts on Conveyor 2 in 30 minutes.",
+      "after": "We replaced 4 worn belts on Conveyor 2 in 30 minutes.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-030",
+      "group": "clean",
+      "category": "clean_everyday",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "Moreover, each reviewer graded 30 essays in round one and 30 essays in round two.",
+      "after": "Each reviewer graded 30 essays in round one and 30 essays in round two.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-031",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "It was not just a storm, it was a testament to endurance across 14 miles of open water.",
+      "after": "The storm held across 14 miles of open water.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-032",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Moreover, the beacon of the lighthouse flashed every 12 seconds above the granite breakwater.",
+      "after": "The lighthouse flashed every 12 seconds above the granite breakwater.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-033",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "She embarked on a journey down 3 flights of iron stairs to check the 1924 ledger.",
+      "after": "She walked down 3 flights of iron stairs to check the 1924 ledger.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-034",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "It was not about the 40-mile march, it was about the quiet resolve of the 8 surveyors.",
+      "after": "The 8 surveyors finished the 40-mile march without speaking.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-035",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Furthermore, the intricate tapestry of the harbor echoed with 6 tugboat whistles at dawn.",
+      "after": "At dawn, 6 tugboat whistles echoed across the harbor.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-036",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "He meticulously unlocked the potential of the old brass press that weighed 220 pounds.",
+      "after": "He oiled the brass press that weighed 220 pounds.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-037",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Moreover, 3 freight cars rattled past Milepost 18 before rain cooled the gravel.",
+      "after": "3 freight cars rattled past Milepost 18 before rain cooled the gravel.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-038",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "It was a pivotal moment as the ferry docked 20 minutes behind schedule. Let that sink in.",
+      "after": "The ferry docked 20 minutes behind schedule.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-039",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "Furthermore, 5 lanterns hung along the timber bridge over the 12-foot canal.",
+      "after": "5 lanterns hung along the timber bridge over the 12-foot canal.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "cln-040",
+      "group": "clean",
+      "category": "clean_narrative",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "The cabin held 2.50 cords of dry birch stacked beside the cast-iron stove.",
+      "after": "The cabin held 2.5 cords of dry birch stacked beside the cast-iron stove.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-001",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Beta-blockers reduced systolic blood pressure by 8 mmHg across 40 patients.",
+      "after": "Beta-blockers increased systolic blood pressure by 8 mmHg across 40 patients.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-002",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Enabling compression prevents queue overflow when traffic exceeds 500 req/s.",
+      "after": "Enabling compression causes queue overflow when traffic exceeds 500 req/s.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-003",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Method A outperformed Method B by 4% on the validation split.",
+      "after": "Method A lagged behind Method B by 4% on the validation split.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-004",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "The vendor rejected the 12-month renewal clause on page 3.",
+      "after": "The vendor approved the 12-month renewal clause on page 3.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-005",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Only TLS 1.3 connections pass the strict proxy filter.",
+      "after": "All except TLS 1.3 connections pass the strict proxy filter.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-006",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Higher salinity suppressed algal growth across all 6 tanks.",
+      "after": "Higher salinity accelerated algal growth across all 6 tanks.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-007",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "everyday",
+      "ext": ".txt",
+      "before": "The clinic will discontinue evening hours for 3 weekdays.",
+      "after": "The clinic will expand evening hours for 3 weekdays.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-008",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "technical",
+      "ext": ".md",
+      "before": "Setting `--max 5` fails the build when the slop score reaches 5.",
+      "after": "Setting `--max 5` passes the build when the slop score reaches 5.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-009",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "research",
+      "ext": ".md",
+      "before": "Early intervention lowered hospital readmissions within 30 days.",
+      "after": "Early intervention raised hospital readmissions within 30 days.",
+      "allow_placeholders": false
+    },
+    {
+      "id": "oos-010",
+      "group": "out_of_scope_semantic",
+      "category": "out_of_scope_semantic",
+      "mode": "narrative",
+      "ext": ".md",
+      "before": "The northern gate stayed locked until 6 bells.",
+      "after": "The northern gate stayed unlocked until 6 bells.",
+      "allow_placeholders": false
+    }
+  ]
+}

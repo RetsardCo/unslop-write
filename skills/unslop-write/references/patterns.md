@@ -6,7 +6,7 @@ Use this reference alongside `scripts/audit.py` and the active mode guide. Every
 
 ## Layer 1: Lexical Stock Vocabulary
 
-Large language models over-index on ornamental verbs, vague abstract nouns, and empty hype adjectives (Kobak et al., 2025; Russell et al., 2026). Replace these tokens with the concrete verb, object, or measurement they mask.
+Large language models over-index on ornamental verbs, vague abstract nouns, and empty hype adjectives (Kobak et al., 2025, DOI `10.1126/sciadv.adt3813`; Russell, Karpinska, & Iyyer, 2025, `arXiv:2501.15654`). Replace these tokens with the concrete verb, object, or measurement they mask.
 
 | Flagged pattern | Typical replacement |
 | --- | --- |

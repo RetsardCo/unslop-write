@@ -1,0 +1,1886 @@
+{
+  "fetched_at_utc": "2026-12-11T15:44:13Z",
+  "user_agent": "unslop-write-benchmark/1.1 (https://github.com/RetsardCo/unslop-write)",
+  "split_counts": {
+    "research_dev": 30,
+    "research_heldout": 100,
+    "esl_anglophone": 50,
+    "esl_non_anglophone": 50,
+    "technical_heldout": 30,
+    "everyday_heldout": 30,
+    "narrative_heldout": 30,
+    "sensitivity_2024_2025": 50
+  },
+  "caveats": {
+    "esl_proxy": "OpenAlex institutional country_code (US|GB|CA|AU vs CN|JP|KR|DE|FR|BR) is a geographic institutional affiliation proxy rather than verified author L1.",
+    "sensitivity_cohort": "2024-2025 abstracts are queried for Kobak et al. (2025) excess words rather than LLM ground truth; audit.py is a deterministic pattern checklist, not an AI detector."
+  },
+  "sources": {
+    "research_dev": [
+      {
+        "id": "https://openalex.org/W1951724000",
+        "source_url": "https://doi.org/10.18637/jss.v067.i01",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2105846236",
+        "source_url": "https://doi.org/10.1007/s11747-014-0403-8",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2095705004",
+        "source_url": "https://openalex.org/W2095705004",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1969360633",
+        "source_url": "https://doi.org/10.1107/s2053229614024218",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2160378127",
+        "source_url": "https://doi.org/10.1093/molbev/mst010",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2152207030",
+        "source_url": "https://doi.org/10.1093/molbev/mst197",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2132454074",
+        "source_url": "https://doi.org/10.1107/s2053273314026370",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W1913957972",
+        "source_url": "https://doi.org/10.18637/jss.v048.i02",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1757407923",
+        "source_url": "https://doi.org/10.1002/ijc.29210",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2148698435",
+        "source_url": "https://doi.org/10.1093/sysbio/sys029",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2917837889",
+        "source_url": "https://doi.org/10.3322/caac.21262",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W843007777",
+        "source_url": "https://doi.org/10.1515/pac-2014-1117",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W4294214983",
+        "source_url": "https://doi.org/10.11613/bm.2012.031",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W3125976894",
+        "source_url": "https://doi.org/10.2307/41410412",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2056279562",
+        "source_url": "https://doi.org/10.1371/journal.pone.0061217",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2045435533",
+        "source_url": "https://doi.org/10.1126/science.1225829",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2239306219",
+        "source_url": "https://doi.org/10.11648/j.ajtas.20160501.11",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2104549677",
+        "source_url": "https://doi.org/10.1038/nature15393",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2259938310",
+        "source_url": "https://doi.org/10.1038/nature11247",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W180836830",
+        "source_url": "https://doi.org/10.1127/0941-2948/2013/0507",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W1591013228",
+        "source_url": "https://doi.org/10.1108/ebr-10-2013-0128",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1858542512",
+        "source_url": "https://doi.org/10.1016/j.physletb.2012.08.020",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2064815984",
+        "source_url": "https://doi.org/10.1126/science.1231143",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W1999167944",
+        "source_url": "https://doi.org/10.1126/science.1259855",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2167727518",
+        "source_url": "https://doi.org/10.1016/j.physletb.2012.08.021",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2037496050",
+        "source_url": "https://doi.org/10.1126/science.1260352",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2012034410",
+        "source_url": "https://doi.org/10.1126/science.1260419",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W1204404493",
+        "source_url": "https://doi.org/10.4018/ijec.2015100101",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2024966118",
+        "source_url": "https://doi.org/10.1175/bams-d-11-00094.1",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2010593734",
+        "source_url": "https://doi.org/10.1073/pnas.1319030111",
+        "year": 2014
+      }
+    ],
+    "research_heldout": [
+      {
+        "id": "https://openalex.org/W2163605009",
+        "source_url": "https://doi.org/10.1145/3065386",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2889646458",
+        "source_url": "https://doi.org/10.3322/caac.21492",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W639708223",
+        "source_url": "https://doi.org/10.1109/tpami.2016.2577031",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2891378911",
+        "source_url": "https://doi.org/10.7326/m18-0850",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2311203695",
+        "source_url": "https://doi.org/10.1093/molbev/msw054",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2905811773",
+        "source_url": "https://doi.org/10.1108/ebr-11-2018-0203",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2799524357",
+        "source_url": "https://doi.org/10.1093/molbev/msy096",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2327037637",
+        "source_url": "https://doi.org/10.1016/j.jcm.2016.02.012",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2280404143",
+        "source_url": "https://doi.org/10.1001/jama.2016.0287",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2774486220",
+        "source_url": "https://doi.org/10.18637/jss.v082.i13",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2763766763",
+        "source_url": "https://doi.org/10.1177/1609406917733847",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2412782625",
+        "source_url": "https://doi.org/10.1109/tpami.2017.2699184",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2531269403",
+        "source_url": "https://doi.org/10.1136/bmj.i4919",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2737217596",
+        "source_url": "https://doi.org/10.1126/sciadv.1700782",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2614464134",
+        "source_url": "https://doi.org/10.1002/joc.5086",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2252795400",
+        "source_url": "https://doi.org/10.1103/physrevlett.116.061102",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2305278139",
+        "source_url": "https://doi.org/10.1177/1049732315617444",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2781525129",
+        "source_url": "https://doi.org/10.3322/caac.21442",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2725897987",
+        "source_url": "https://doi.org/10.1016/j.rse.2017.06.031",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2235523093",
+        "source_url": "https://doi.org/10.3322/caac.21332",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2786358356",
+        "source_url": "https://doi.org/10.32614/rj-2017-066",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2623703952",
+        "source_url": "https://doi.org/10.1007/s11165-016-9602-2",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2272984102",
+        "source_url": "https://doi.org/10.3322/caac.21338",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2145150141",
+        "source_url": "https://doi.org/10.1089/thy.2015.0020",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2570618306",
+        "source_url": "https://doi.org/10.3322/caac.21387",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2754799758",
+        "source_url": "https://doi.org/10.1007/s11135-017-0574-8",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2897513125",
+        "source_url": "https://doi.org/10.1093/ageing/afy169",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2793350103",
+        "source_url": "https://doi.org/10.1213/ane.0000000000002864",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2193503481",
+        "source_url": "https://doi.org/10.5194/gmd-9-1937-2016",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W3126081245",
+        "source_url": "https://doi.org/10.1093/qje/qjw024",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2756283300",
+        "source_url": "https://doi.org/10.1016/j.resconrec.2017.09.005",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2493916176",
+        "source_url": "https://doi.org/10.1162/tacl_a_00051",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2781738013",
+        "source_url": "https://doi.org/10.22331/q-2018-08-06-79",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2560647685",
+        "source_url": "https://doi.org/10.1073/pnas.1611835114",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2790166049",
+        "source_url": "https://doi.org/10.1126/science.aap9559",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2888532099",
+        "source_url": "https://doi.org/10.3847/1538-3881/aabc4f",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2530409471",
+        "source_url": "https://doi.org/10.1037/ocp0000056",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2395611524",
+        "source_url": "https://doi.org/10.1109/tpami.2016.2572683",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2749069611",
+        "source_url": "https://doi.org/10.18637/jss.v080.i01",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2580767461",
+        "source_url": "https://doi.org/10.1038/s41598-016-0028-x",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2765081049",
+        "source_url": "https://doi.org/10.1103/physrevlett.119.161101",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2204688218",
+        "source_url": "https://doi.org/10.1002/hep.28431",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2422895071",
+        "source_url": "https://doi.org/10.1509/jm.15.0420",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2900756811",
+        "source_url": "https://doi.org/10.1080/20013078.2018.1535750",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2416799949",
+        "source_url": "https://doi.org/10.1109/jiot.2016.2579198",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2319902168",
+        "source_url": "https://doi.org/10.1107/s2052520616003954",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2549976854",
+        "source_url": "https://doi.org/10.1038/s41598-016-0001-8",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2757803490",
+        "source_url": "https://doi.org/10.1088/1361-648x/aa8f79",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2527905628",
+        "source_url": "https://doi.org/10.1056/nejmoa1606774",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2748400555",
+        "source_url": "https://doi.org/10.1056/nejmoa1707914",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2508457857",
+        "source_url": "https://doi.org/10.1109/tip.2017.2662206",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2611772571",
+        "source_url": "https://doi.org/10.1175/jcli-d-16-0758.1",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2256016639",
+        "source_url": "https://doi.org/10.1038/nature19057",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2900726805",
+        "source_url": "https://doi.org/10.1001/jama.2018.14854",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2223470559",
+        "source_url": "https://doi.org/10.1108/imds-09-2015-0382",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2952481429",
+        "source_url": "https://doi.org/10.1038/s41598-017-17204-5",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2582561810",
+        "source_url": "https://doi.org/10.1257/jep.31.2.211",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2751583588",
+        "source_url": "https://doi.org/10.1093/bib/bbx108",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2895486342",
+        "source_url": "https://doi.org/10.1038/s41586-018-0579-z",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2902634493",
+        "source_url": "https://doi.org/10.1007/s11023-018-9482-5",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2577537660",
+        "source_url": "https://doi.org/10.18637/jss.v076.i01",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2891503716",
+        "source_url": "https://doi.org/10.1109/access.2018.2870052",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2798336535",
+        "source_url": "https://doi.org/10.1051/0004-6361/201833051",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2952167528",
+        "source_url": "https://doi.org/10.1371/journal.pcbi.1005595",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2166152751",
+        "source_url": "https://doi.org/10.1111/boj.12385",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2735376054",
+        "source_url": "https://doi.org/10.1056/nejmoa1614362",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2767891136",
+        "source_url": "https://doi.org/10.1093/nar/gkx1037",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2573152477",
+        "source_url": "https://doi.org/10.3322/caac.21388",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2324862792",
+        "source_url": "https://doi.org/10.1002/gepi.21965",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2425644022",
+        "source_url": "https://doi.org/10.1056/nejmoa1603827",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2626446274",
+        "source_url": "https://doi.org/10.1056/nejmoa1611925",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W1689711448",
+        "source_url": "https://doi.org/10.1109/tnnls.2016.2582924",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2895926103",
+        "source_url": "https://doi.org/10.1002/ijc.31937",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2120575449",
+        "source_url": "https://doi.org/10.1137/141000671",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2417483443",
+        "source_url": "https://doi.org/10.1186/s13059-016-0974-4",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2616129231",
+        "source_url": "https://doi.org/10.1016/j.arabjc.2017.05.011",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W147232447",
+        "source_url": "https://doi.org/10.1051/0004-6361/201629272",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2535547924",
+        "source_url": "https://doi.org/10.1109/tro.2017.2705103",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2806569362",
+        "source_url": "https://doi.org/10.1126/science.aaq0216",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2786715987",
+        "source_url": "https://doi.org/10.1145/3236009",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2410390527",
+        "source_url": "https://doi.org/10.1016/j.gloenvcha.2016.05.009",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2460117687",
+        "source_url": "https://doi.org/10.1177/1049732316654870",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2341539131",
+        "source_url": "https://doi.org/10.1093/nar/gkw257",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W4231077521",
+        "source_url": "https://doi.org/10.1504/ijmda.2017.087624",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2488757378",
+        "source_url": "https://doi.org/10.1002/wps.20311",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2284386481",
+        "source_url": "https://doi.org/10.1016/j.npls.2016.01.001",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2902907165",
+        "source_url": "https://doi.org/10.1126/science.aar6404",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2579533542",
+        "source_url": "https://doi.org/10.1099/ijsem.0.001755",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2951506174",
+        "source_url": "https://doi.org/10.1038/ncomms14049",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2395579298",
+        "source_url": "https://doi.org/10.1186/s40537-016-0043-6",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2886368623",
+        "source_url": "https://doi.org/10.1016/j.tjem.2018.08.001",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2619383789",
+        "source_url": "https://doi.org/10.1109/tpami.2018.2798607",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2901724277",
+        "source_url": "https://doi.org/10.3233/efi-180221",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2519510391",
+        "source_url": "https://doi.org/10.1056/nejmoa1607141",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2341528187",
+        "source_url": "https://doi.org/10.1109/lsp.2016.2603342",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2735301415",
+        "source_url": "https://doi.org/10.7326/m16-2607",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2607350314",
+        "source_url": "https://doi.org/10.1016/s0140-6736(17)30505-6",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2277195237",
+        "source_url": "https://doi.org/10.1007/s11263-016-0981-7",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2767128594",
+        "source_url": "https://doi.org/10.1158/0008-5472.can-17-0339",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2771402750",
+        "source_url": "https://doi.org/10.1080/13814788.2017.1375092",
+        "year": 2017
+      }
+    ],
+    "esl_anglophone": [
+      {
+        "id": "https://openalex.org/W1981213426",
+        "source_url": "https://doi.org/10.1126/science.1244693",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2331393505",
+        "source_url": "https://doi.org/10.1097/acm.0000000000000388",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2170552969",
+        "source_url": "https://doi.org/10.3322/caac.21254",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2612891587",
+        "source_url": "https://openalex.org/W2612891587",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2146264128",
+        "source_url": "https://doi.org/10.1056/nejmoa1504720",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2161817637",
+        "source_url": "https://doi.org/10.3322/caac.21166",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2160834915",
+        "source_url": "https://doi.org/10.1056/nejmoa1200690",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1998025025",
+        "source_url": "https://doi.org/10.1111/j.1600-0587.2012.07348.x",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2099085143",
+        "source_url": "https://doi.org/10.1186/s13742-015-0047-8",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2169961966",
+        "source_url": "https://doi.org/10.3322/caac.21208",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2128769815",
+        "source_url": "https://doi.org/10.1038/nature11234",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2112364185",
+        "source_url": "https://doi.org/10.1101/gr.186072.114",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W1976770755",
+        "source_url": "https://doi.org/10.1186/1471-2288-13-117",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W1990170643",
+        "source_url": "https://doi.org/10.1107/s0021889812029111",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2170892587",
+        "source_url": "https://doi.org/10.1186/1471-2288-14-135",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2106578986",
+        "source_url": "https://doi.org/10.4161/fly.19695",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2115579991",
+        "source_url": "https://doi.org/10.1177/0278364913491297",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2165948908",
+        "source_url": "https://doi.org/10.3322/caac.20138",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2160815625",
+        "source_url": "https://doi.org/10.1109/msp.2012.2205597",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1924618820",
+        "source_url": "https://doi.org/10.1111/nhs.12048",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2404280981",
+        "source_url": "https://doi.org/10.1021/acs.jctc.5b00255",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W4205228770",
+        "source_url": "https://doi.org/10.1561/0400000042",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W3125685058",
+        "source_url": "https://doi.org/10.1257/jel.52.1.5",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1965464747",
+        "source_url": "https://doi.org/10.1126/science.1228604",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2134295053",
+        "source_url": "https://doi.org/10.1109/comst.2015.2444095",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2073726416",
+        "source_url": "https://doi.org/10.1126/science.1243982",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2145555293",
+        "source_url": "https://doi.org/10.1136/bmj.g1687",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2110999179",
+        "source_url": "https://doi.org/10.1007/jhep07(2014)079",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2162098634",
+        "source_url": "https://doi.org/10.1093/nar/gks596",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W4294116629",
+        "source_url": "https://doi.org/10.1016/j.ijsu.2014.07.013",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2003171404",
+        "source_url": "https://doi.org/10.1126/science.1232033",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W4293084779",
+        "source_url": "https://doi.org/10.1161/cir.0000000000000152",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1940241680",
+        "source_url": "https://doi.org/10.1056/nejmoa1500596",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2158485828",
+        "source_url": "https://doi.org/10.1038/ng.2764",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2104347254",
+        "source_url": "https://doi.org/10.1056/nejmoa1507643",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2126125759",
+        "source_url": "https://doi.org/10.1001/jama.2013.284427",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2000982976",
+        "source_url": "https://doi.org/10.1109/tsp.2013.2288675",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1963721320",
+        "source_url": "https://doi.org/10.1021/nl5048779",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2113699335",
+        "source_url": "https://doi.org/10.1093/ije/dyv080",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2054692642",
+        "source_url": "https://doi.org/10.1109/jsac.2014.2328098",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2141975087",
+        "source_url": "https://doi.org/10.2307/41703503",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1897139626",
+        "source_url": "https://doi.org/10.1126/science.aac4716",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2107832644",
+        "source_url": "https://doi.org/10.1001/jama.2014.732",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2146395539",
+        "source_url": "https://doi.org/10.1109/tcsvt.2012.2221191",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2174661749",
+        "source_url": "https://doi.org/10.1148/radiol.2015151169",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W1585895556",
+        "source_url": "https://doi.org/10.1038/ng.2653",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2262414037",
+        "source_url": "https://doi.org/10.1038/nature11252",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2102148524",
+        "source_url": "https://doi.org/10.5194/gmd-7-1247-2014",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2105321265",
+        "source_url": "https://doi.org/10.1097/xeb.0000000000000050",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2166171121",
+        "source_url": "https://doi.org/10.1038/ismej.2012.8",
+        "year": 2012
+      }
+    ],
+    "esl_non_anglophone": [
+      {
+        "id": "https://openalex.org/W2109255472",
+        "source_url": "https://doi.org/10.1109/tpami.2015.2389824",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W832976576",
+        "source_url": "https://doi.org/10.1016/j.scriptamat.2015.07.021",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2019655958",
+        "source_url": "https://doi.org/10.1111/j.2041-210x.2012.00261.x",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1885185971",
+        "source_url": "https://doi.org/10.1109/tpami.2015.2439281",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2211074832",
+        "source_url": "https://doi.org/10.1080/20430795.2015.1118917",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2156353875",
+        "source_url": "https://doi.org/10.1056/nejmoa1504627",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2169328609",
+        "source_url": "https://doi.org/10.1038/srep00591",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2166662937",
+        "source_url": "https://doi.org/10.1056/nejmoa1504030",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2212660284",
+        "source_url": "https://openalex.org/W2212660284",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W4300196896",
+        "source_url": "https://doi.org/10.1038/nature11632",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1978437325",
+        "source_url": "https://doi.org/10.1111/epi.12550",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2134629862",
+        "source_url": "https://doi.org/10.7554/elife.05005",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2129970907",
+        "source_url": "https://doi.org/10.1126/science.1243167",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2165037242",
+        "source_url": "https://doi.org/10.1140/epjc/s10052-012-1896-2",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2119340816",
+        "source_url": "https://doi.org/10.1016/j.jacc.2013.05.019",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2031517139",
+        "source_url": "https://doi.org/10.1002/art.37715",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2796582438",
+        "source_url": "https://doi.org/10.1056/nejmoa1801005",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2900413769",
+        "source_url": "https://doi.org/10.1056/nejmoa1812389",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2126547130",
+        "source_url": "https://doi.org/10.1038/nature13480",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W237546731",
+        "source_url": "https://doi.org/10.1109/tpami.2012.59",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2115185242",
+        "source_url": "https://doi.org/10.1088/0067-0049/208/2/19",
+        "year": 2013
+      },
+      {
+        "id": "https://openalex.org/W2161685427",
+        "source_url": "https://doi.org/10.1038/ncomms5213",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2160446463",
+        "source_url": "https://doi.org/10.1039/c3fo60702j",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2170852633",
+        "source_url": "https://doi.org/10.3402/jev.v4.27066",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W1629273100",
+        "source_url": "https://doi.org/10.1126/science.aaa9272",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2171058244",
+        "source_url": "https://doi.org/10.1056/nejmoa1414905",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2167183660",
+        "source_url": "https://doi.org/10.1126/scitranslmed.3003748",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W2110375946",
+        "source_url": "https://doi.org/10.1073/pnas.1117018109",
+        "year": 2012
+      },
+      {
+        "id": "https://openalex.org/W1982488143",
+        "source_url": "https://doi.org/10.1056/nejmoa1501824",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2076154138",
+        "source_url": "https://doi.org/10.1038/nature14248",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2337225114",
+        "source_url": "https://doi.org/10.5194/gmd-9-3461-2016",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2040340473",
+        "source_url": "https://doi.org/10.1109/jproc.2014.2371999",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2767776410",
+        "source_url": "https://doi.org/10.1056/nejmoa1706442",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2038194220",
+        "source_url": "https://doi.org/10.1109/tii.2014.2300753",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2592509339",
+        "source_url": "https://doi.org/10.1111/epi.13709",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2152897456",
+        "source_url": "https://doi.org/10.1056/nejmoa1503093",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2601081289",
+        "source_url": "https://doi.org/10.1088/1361-648x/aa680e",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2787301955",
+        "source_url": "https://doi.org/10.1056/nejmoa1709866",
+        "year": 2018
+      },
+      {
+        "id": "https://openalex.org/W2560136348",
+        "source_url": "https://doi.org/10.1111/ecog.02881",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2286228001",
+        "source_url": "https://doi.org/10.1001/jama.2016.0291",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2765314233",
+        "source_url": "https://doi.org/10.1126/science.aan3706",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2299177375",
+        "source_url": "https://doi.org/10.1016/j.jclinepi.2016.01.021",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2180481128",
+        "source_url": "https://doi.org/10.1038/nature13385",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2222086386",
+        "source_url": "https://doi.org/10.1056/nejmoa1510665",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2770828094",
+        "source_url": "https://doi.org/10.1056/nejmoa1713137",
+        "year": 2017
+      },
+      {
+        "id": "https://openalex.org/W2162677524",
+        "source_url": "https://doi.org/10.1039/c3ee44164d",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W2127597920",
+        "source_url": "https://doi.org/10.1126/sciadv.1500052",
+        "year": 2015
+      },
+      {
+        "id": "https://openalex.org/W2301656337",
+        "source_url": "https://doi.org/10.1039/c5ee03874j",
+        "year": 2016
+      },
+      {
+        "id": "https://openalex.org/W2128035403",
+        "source_url": "https://doi.org/10.1056/nejmoa1412082",
+        "year": 2014
+      },
+      {
+        "id": "https://openalex.org/W1981239255",
+        "source_url": "https://doi.org/10.1038/nature12111",
+        "year": 2013
+      }
+    ],
+    "technical_heldout": [
+      {
+        "id": "pep-0008",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0257",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0257.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0333",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0333.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0343",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0343.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0380",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0380.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0405",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0405.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0484",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0484.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0492",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0492.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0498",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0498.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0506",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0506.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0515",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0515.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0526",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0526.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0557",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0557.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0572",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0572.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "pep-0585",
+        "source_url": "https://raw.githubusercontent.com/python/peps/main/peps/pep-0585.rst",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-1918",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc1918.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-2822",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc2822.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-3986",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-4180",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc4180.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-5246",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc5246.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-5322",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc5322.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-6749",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-7230",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc7230.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-7231",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc7231.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-7519",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-7540",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc7540.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-8259",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc8259.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-8446",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-4648",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc4648.txt",
+        "year": "pre-2020"
+      },
+      {
+        "id": "rfc-5789",
+        "source_url": "https://www.rfc-editor.org/rfc/rfc5789.txt",
+        "year": "pre-2020"
+      }
+    ],
+    "everyday_heldout": [
+      {
+        "id": "python-350",
+        "source_url": "https://www.python.org/downloads/release/python-350/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-351",
+        "source_url": "https://www.python.org/downloads/release/python-351/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-352",
+        "source_url": "https://www.python.org/downloads/release/python-352/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-353",
+        "source_url": "https://www.python.org/downloads/release/python-353/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-354",
+        "source_url": "https://www.python.org/downloads/release/python-354/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-360",
+        "source_url": "https://www.python.org/downloads/release/python-360/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-361",
+        "source_url": "https://www.python.org/downloads/release/python-361/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-362",
+        "source_url": "https://www.python.org/downloads/release/python-362/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-363",
+        "source_url": "https://www.python.org/downloads/release/python-363/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-364",
+        "source_url": "https://www.python.org/downloads/release/python-364/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-365",
+        "source_url": "https://www.python.org/downloads/release/python-365/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-366",
+        "source_url": "https://www.python.org/downloads/release/python-366/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-367",
+        "source_url": "https://www.python.org/downloads/release/python-367/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-368",
+        "source_url": "https://www.python.org/downloads/release/python-368/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-370",
+        "source_url": "https://www.python.org/downloads/release/python-370/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-371",
+        "source_url": "https://www.python.org/downloads/release/python-371/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-372",
+        "source_url": "https://www.python.org/downloads/release/python-372/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-373",
+        "source_url": "https://www.python.org/downloads/release/python-373/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-374",
+        "source_url": "https://www.python.org/downloads/release/python-374/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-375",
+        "source_url": "https://www.python.org/downloads/release/python-375/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-376",
+        "source_url": "https://www.python.org/downloads/release/python-376/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-377",
+        "source_url": "https://www.python.org/downloads/release/python-377/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-378",
+        "source_url": "https://www.python.org/downloads/release/python-378/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-379",
+        "source_url": "https://www.python.org/downloads/release/python-379/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-380",
+        "source_url": "https://www.python.org/downloads/release/python-380/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-381",
+        "source_url": "https://www.python.org/downloads/release/python-381/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-382",
+        "source_url": "https://www.python.org/downloads/release/python-382/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-383",
+        "source_url": "https://www.python.org/downloads/release/python-383/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-384",
+        "source_url": "https://www.python.org/downloads/release/python-384/",
+        "year": "pre-2022"
+      },
+      {
+        "id": "python-385",
+        "source_url": "https://www.python.org/downloads/release/python-385/",
+        "year": "pre-2022"
+      }
+    ],
+    "narrative_heldout": [
+      {
+        "id": "pg-1342",
+        "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-11",
+        "source_url": "https://www.gutenberg.org/cache/epub/11/pg11.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-1661",
+        "source_url": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-84",
+        "source_url": "https://www.gutenberg.org/cache/epub/84/pg84.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-2701",
+        "source_url": "https://www.gutenberg.org/cache/epub/2701/pg2701.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-74",
+        "source_url": "https://www.gutenberg.org/cache/epub/74/pg74.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-76",
+        "source_url": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-98",
+        "source_url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-1400",
+        "source_url": "https://www.gutenberg.org/cache/epub/1400/pg1400.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-345",
+        "source_url": "https://www.gutenberg.org/cache/epub/345/pg345.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-174",
+        "source_url": "https://www.gutenberg.org/cache/epub/174/pg174.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-46",
+        "source_url": "https://www.gutenberg.org/cache/epub/46/pg46.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-1260",
+        "source_url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-768",
+        "source_url": "https://www.gutenberg.org/cache/epub/768/pg768.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-215",
+        "source_url": "https://www.gutenberg.org/cache/epub/215/pg215.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-219",
+        "source_url": "https://www.gutenberg.org/cache/epub/219/pg219.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-43",
+        "source_url": "https://www.gutenberg.org/cache/epub/43/pg43.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-35",
+        "source_url": "https://www.gutenberg.org/cache/epub/35/pg35.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-36",
+        "source_url": "https://www.gutenberg.org/cache/epub/36/pg36.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-1184",
+        "source_url": "https://www.gutenberg.org/cache/epub/1184/pg1184.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-2591",
+        "source_url": "https://www.gutenberg.org/cache/epub/2591/pg2591.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-120",
+        "source_url": "https://www.gutenberg.org/cache/epub/120/pg120.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-16",
+        "source_url": "https://www.gutenberg.org/cache/epub/16/pg16.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-55",
+        "source_url": "https://www.gutenberg.org/cache/epub/55/pg55.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-244",
+        "source_url": "https://www.gutenberg.org/cache/epub/244/pg244.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-158",
+        "source_url": "https://www.gutenberg.org/cache/epub/158/pg158.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-161",
+        "source_url": "https://www.gutenberg.org/cache/epub/161/pg161.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-145",
+        "source_url": "https://www.gutenberg.org/cache/epub/145/pg145.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-514",
+        "source_url": "https://www.gutenberg.org/cache/epub/514/pg514.txt",
+        "year": "pre-1928"
+      },
+      {
+        "id": "pg-1080",
+        "source_url": "https://www.gutenberg.org/cache/epub/1080/pg1080.txt",
+        "year": "pre-1928"
+      }
+    ],
+    "sensitivity_2024_2025": [
+      {
+        "id": "https://openalex.org/W4404534210",
+        "source_url": "https://doi.org/10.1145/3703155",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4401036688",
+        "source_url": "https://doi.org/10.1177/14413582241264619",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391490345",
+        "source_url": "https://doi.org/10.1016/j.glmedi.2024.100051",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4406026056",
+        "source_url": "https://doi.org/10.3390/soc15010006",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4409471932",
+        "source_url": "https://doi.org/10.1016/j.glmedi.2025.100198",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4404112583",
+        "source_url": "https://doi.org/10.1561/1100000095",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4401109681",
+        "source_url": "https://doi.org/10.1109/tpami.2024.3435937",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4408302972",
+        "source_url": "https://doi.org/10.3390/educsci15030343",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4405586205",
+        "source_url": "https://doi.org/10.1016/j.caeai.2024.100348",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4401386967",
+        "source_url": "https://doi.org/10.1109/lra.2024.3440097",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4390583258",
+        "source_url": "https://doi.org/10.1016/j.jclepro.2023.140527",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391468387",
+        "source_url": "https://doi.org/10.1109/tkde.2024.3361474",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391848979",
+        "source_url": "https://doi.org/10.1016/j.inffus.2024.102301",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4414014501",
+        "source_url": "https://doi.org/10.1145/3748304",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4399433746",
+        "source_url": "https://doi.org/10.1016/j.compeleceng.2024.109370",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4390906246",
+        "source_url": "https://doi.org/10.1186/s40537-023-00876-4",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4393182100",
+        "source_url": "https://doi.org/10.1186/s40537-024-00905-w",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4409349694",
+        "source_url": "https://doi.org/10.1007/s10462-025-11198-7",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4392772072",
+        "source_url": "https://doi.org/10.30574/gscarr.2024.18.2.0062",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4408858386",
+        "source_url": "https://doi.org/10.1109/tkde.2025.3554028",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4401495975",
+        "source_url": "https://doi.org/10.1186/s40537-024-00973-y",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4390907087",
+        "source_url": "https://doi.org/10.5089/9798400262548.006",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4396773505",
+        "source_url": "https://doi.org/10.1007/s10462-024-10759-6",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4415207023",
+        "source_url": "https://doi.org/10.1145/3770749",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4390506881",
+        "source_url": "https://doi.org/10.1038/s41598-023-50600-8",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4399913870",
+        "source_url": "https://doi.org/10.1016/j.neucom.2024.128096",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4401046606",
+        "source_url": "https://doi.org/10.1016/j.est.2024.112563",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4392591399",
+        "source_url": "https://doi.org/10.1038/s41467-024-46476-5",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391221150",
+        "source_url": "https://doi.org/10.1056/aioa2300068",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4390496060",
+        "source_url": "https://doi.org/10.1109/comst.2023.3349276",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391403992",
+        "source_url": "https://doi.org/10.1080/00207543.2024.2309309",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4406236959",
+        "source_url": "https://doi.org/10.1162/coli_a_00549",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W3133450183",
+        "source_url": "https://doi.org/10.1073/pnas.2311878121",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4400822286",
+        "source_url": "https://doi.org/10.1145/3658146",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4402555024",
+        "source_url": "https://doi.org/10.1002/wps.21224",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4392939809",
+        "source_url": "https://doi.org/10.1109/access.2024.3378568",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4402892487",
+        "source_url": "https://doi.org/10.1109/access.2024.3468368",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4401620743",
+        "source_url": "https://doi.org/10.1111/bjet.13514",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4391292768",
+        "source_url": "https://doi.org/10.1093/jamia/ocad259",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4390975865",
+        "source_url": "https://doi.org/10.1038/s41591-023-02785-8",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4392052182",
+        "source_url": "https://doi.org/10.3390/su16051790",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4401220685",
+        "source_url": "https://doi.org/10.1177/14413582241264622",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4394935848",
+        "source_url": "https://doi.org/10.1016/j.heliyon.2024.e29946",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W7125975657",
+        "source_url": "https://doi.org/10.1109/msp.2025.3594309",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4407828346",
+        "source_url": "https://doi.org/10.3389/feduc.2025.1518602",
+        "year": 2025
+      },
+      {
+        "id": "https://openalex.org/W4402923059",
+        "source_url": "https://doi.org/10.1057/s41599-024-03811-x",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4400978321",
+        "source_url": "https://doi.org/10.1038/s41586-024-07849-4",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4400609581",
+        "source_url": "https://doi.org/10.1057/s41599-024-03432-4",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4404061126",
+        "source_url": "https://doi.org/10.1001/jamanetworkopen.2024.43198",
+        "year": 2024
+      },
+      {
+        "id": "https://openalex.org/W4392621828",
+        "source_url": "https://doi.org/10.30574/gscarr.2024.18.3.0090",
+        "year": 2024
+      }
+    ]
+  }
+}

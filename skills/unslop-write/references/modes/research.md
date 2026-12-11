@@ -1,6 +1,6 @@
 # Research Mode Guide
 
-Use `research` mode for journal articles, capstone chapters, theses, abstracts, systematic reviews, and peer-review rebuttals. Recent bibliometric analyses show sharp post-2022 spikes in stylistic excess vocabulary across scientific abstracts (Kobak et al., 2025) and recognizable LLM phrasal cadences that readers associate with unverified drafting (Russell et al., 2026). Clean scholarly prose lets readers check evidence without fighting ornament.
+Use `research` mode for journal articles, capstone chapters, theses, abstracts, systematic reviews, and peer-review rebuttals. Recent bibliometric analyses show sharp post-2022 spikes in stylistic excess vocabulary across scientific abstracts (Kobak et al., 2025, *Science Advances* 11(27), eadt3813, DOI `10.1126/sciadv.adt3813`; Liang et al., 2024, *ICML 2024*, `arXiv:2403.07183`) and recognizable LLM phrasal cadences that readers associate with unverified drafting (Russell, Karpinska, & Iyyer, 2025, *ACL 2025*, `arXiv:2501.15654`). Clean scholarly prose lets readers check evidence without fighting ornament.
 
 ---
 
@@ -50,11 +50,13 @@ Avoid serial "Author A did X. Author B did Y." summaries. Group prior studies by
 
 ## IMRaD Section Rules
 
-- **Abstract:** Compress into four direct beats: problem and gap, design and sample (`N`), primary quantitative result, and bounded implication. Zero framing sentences.
-- **Introduction:** Follow the Deficiencies Model and close with explicit research questions or testable hypotheses.
-- **Methods:** Write in reproducible chronological order with exact sample sizes, parameters, software versions, and statistical tests.
-- **Results:** Lead with primary outcomes and exact metrics (`p`, `CI`, effect sizes, `SD`, `IQR`). Use `significant` or `significantly` only when backed by a statistical test result in the same or adjacent sentence.
-- **Discussion:** Answer each research question first, compare results against cited prior work, state study limitations directly, and avoid extrapolated policy claims.
+| Section | Focus | Constraints |
+| --- | --- | --- |
+| Abstract | Problem and gap, design and sample (`N`), primary result, bounded implication | Zero framing or warmup sentences |
+| Introduction | Deficiencies Model leading to explicit research questions or hypotheses | One construct term locked throughout |
+| Methods | Reproducible chronological order with sample sizes, parameters, and tests | Honest sampling and validity limits |
+| Results | Primary outcomes with exact `p`, `CI`, effect sizes, `SD`, and `IQR` | Use `significant` only with statistical test context |
+| Discussion | Answer research questions first, compare prior work, state limitations | Avoid extrapolated policy claims |
 
 ---
 
@@ -69,7 +71,7 @@ Answer reviewers directly without flattery or defensiveness. Skip generic praise
 
 ## Exact Preservation Rules
 
-- **Citations:** Keep `\cite{...}`, `\citep{...}`, `\citet{...}`, `[1]`, `[2-4]`, and `(Author, Year)` keys and spelling exact.
-- **Quantitative spans:** Preserve every number, unit, percentage, sample count, `p`-value, confidence interval, and `$...$` / `\[...\]` equation verbatim.
-- **Calibrated hedging:** Replace stacked hedges (`may potentially suggest`) with a single accurate hedge (`suggests`, `indicates`, `is consistent with`).
-- **Missing data:** Never invent numbers or citations to fill a thin claim; insert `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]`.
+1. Keep `\cite{...}`, `\citep{...}`, `\citet{...}`, `\parencite{...}`, `[1]`, `[2-4]`, and `(Author, Year)` keys and spelling exact.
+2. Preserve every number, unit, percentage, sample count, `p`-value, confidence interval, and `$...$` / `\[...\]` equation verbatim (including trailing significant figures).
+3. Replace stacked hedges (`may potentially suggest`) with a single accurate hedge (`suggests`, `indicates`, `is consistent with`).
+4. Never invent numbers or citations to fill a thin claim; insert `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]` and verify with `--allow-placeholders`.

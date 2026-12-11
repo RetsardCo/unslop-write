@@ -192,5 +192,10 @@ for target_key in ${TARGETS}; do
   fi
 
   "${PYTHON_BIN}" "${dest_dir}/scripts/audit.py" --help >/dev/null
-  echo "[OK] ${target_key} -> ${dest_dir} (verified scripts/audit.py --help)"
+  if [ -f "${dest_dir}/scripts/verify_edit.py" ]; then
+    "${PYTHON_BIN}" "${dest_dir}/scripts/verify_edit.py" --help >/dev/null
+    echo "[OK] ${target_key} -> ${dest_dir} (verified scripts/audit.py & scripts/verify_edit.py --help)"
+  else
+    echo "[OK] ${target_key} -> ${dest_dir} (verified scripts/audit.py --help)"
+  fi
 done

@@ -1,5 +1,5 @@
 Hi team,
 
-I hope this update finds you well as we continue to navigate our rapidly evolving sprint goals. It is worth noting that the engineering group has been working diligently to delve into the release queue before March 14. Moreover, our QA pass underscored a plethora of edge cases, and we successfully resolved 12 bugs while cutting the nightly build duration to 45 min. Furthermore, these meticulous improvements play a pivotal role in fostering a seamless handoff for the upcoming release cycle.
+I hope this update finds you well as we finalize our release checklist ahead of March 14. The engineering group took time to delve into the staging queue and resolve a plethora of edge cases discovered during QA testing. Across those fixes, we closed 12 bugs in the worker scheduler and reduced the nightly build duration to 45 min on the main runner. Completing these items plays a pivotal role in keeping the release branch stable before freeze.
 
-Let me know if you need a comprehensive overview of the remaining tickets.
+Please review the remaining ticket list if anything looks incomplete.

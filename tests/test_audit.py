@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import zipfile
@@ -15,9 +14,7 @@ import audit  # noqa: E402
 
 
 def _create_docx(path: Path, paragraphs: list[str]) -> None:
-    p_xml = "".join(
-        f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs
-    )
+    p_xml = "".join(f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs)
     doc_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
@@ -51,7 +48,6 @@ def test_lexical_and_syntactic_detection_and_line_mapping() -> None:
     assert res["slop_index"] >= 30.0
     assert res["band"] == "severe"
 
-    # Exact 1-based line check for wrapped match starting on line 3 ("comprehensive overview")
     comp_finding = next(f for f in res["findings"] if f["rule_id"] == "comprehensive-overview")
     assert comp_finding["line"] == 3
 
@@ -105,7 +101,6 @@ def test_academic_abbreviations_in_sentence_splitting() -> None:
 
 
 def test_em_dash_distinction_and_spikes() -> None:
-    # ASCII -- in CLI flags and LaTeX ranges must not count as Unicode em-dashes
     clean = (
         "Run `--max 5` and `--mode research` across 7.1--11.7 intervals for 50 samples. "
         "All measurements stayed within expected bounds across every cohort and test run. "
@@ -115,7 +110,6 @@ def test_em_dash_distinction_and_spikes() -> None:
     assert res_clean["em_dash_count"] == 0
     assert res_clean["em_dash_per_1k"] == 0.0
 
-    # Unicode em-dash pileup + high rate
     sloppy = (
         "The system\u2014built in two days\u2014runs fast. "
         "Another clause\u2014with extra punctuation\u2014adds clutter across forty words total here today now."
@@ -126,9 +120,59 @@ def test_em_dash_distinction_and_spikes() -> None:
     assert "em-dash-spike" in rule_ids
 
 
+def test_latex_textemdash_and_prose_triple_hyphen() -> None:
+    tex = (
+        "First clause\\textemdash{}second clause\\textemdash third\\textemdash fourth in a single sentence. "
+        "Another clause---with triple hyphen---adds em-dashes across a short sample paragraph."
+    )
+    res_tex = audit.audit_text(tex, mode="research", source="p.tex")
+    assert res_tex["em_dash_count"] == 5
+    rids = {f["rule_id"] for f in res_tex["findings"]}
+    assert "em-dash-pileup" in rids
+    assert "em-dash-spike" in rids
+
+
+def test_markdown_pipe_table_skipped_and_list_items_excluded_from_uniform_paragraphs() -> None:
+    md = (
+        "| Metric | Value |\n"
+        "| --- | --- |\n"
+        "| delve | pivotal |\n\n"
+        "- " + " ".join(["item"] * 22) + ".\n"
+        "- " + " ".join(["item"] * 22) + ".\n"
+        "- " + " ".join(["item"] * 22) + ".\n"
+        "- " + " ".join(["item"] * 22) + ".\n"
+        "- " + " ".join(["item"] * 22) + ".\n"
+    )
+    res = audit.audit_text(md, mode="technical", source="t.md")
+    rids = {f["rule_id"] for f in res["findings"]}
+    assert "delve" not in rids
+    assert "pivotal" not in rids
+    assert "uniform-paragraphs" not in rids
+
+
+def test_em_dash_pileup_mode_thresholds() -> None:
+    paired_sentence = (
+        "The watchmaker\u2014who worked alone in winter\u2014checked every gear twice before closing. "
+        "He walked home through quiet streets as snow settled along the cobblestones and fences. "
+        "By midnight the lantern in the workshop window went dark."
+    )
+    res_narr = audit.audit_text(paired_sentence, mode="narrative", source="story.md")
+    assert not any(f["rule_id"] == "em-dash-pileup" for f in res_narr["findings"])
+
+    res_tech = audit.audit_text(paired_sentence, mode="technical", source="tech.md")
+    assert any(f["rule_id"] == "em-dash-pileup" for f in res_tech["findings"])
+
+    triple_sentence = (
+        "She paused\u2014listening\u2014waiting\u2014before opening the gate."
+    )
+    res_narr_3 = audit.audit_text(triple_sentence, mode="narrative", source="story.md")
+    assert any(f["rule_id"] == "em-dash-pileup" for f in res_narr_3["findings"])
+
+
 def test_context_aware_unsupported_significance() -> None:
-    unsupported = "The intervention produced a significant improvement in recall across trials."
+    unsupported = "The intervention produced a significant improvement in recall across trials or tests."
     res_unsup = audit.audit_text(unsupported, mode="research", source="paper.tex")
+    # Lowercase "or" must NOT suppress unsupported-significance
     assert any(f["rule_id"] == "unsupported-significance" for f in res_unsup["findings"])
 
     supported_same = "The intervention produced a significant improvement in recall (p < 0.01, ANOVA)."
@@ -142,22 +186,162 @@ def test_context_aware_unsupported_significance() -> None:
     res_sup2 = audit.audit_text(supported_adj, mode="research", source="paper.tex")
     assert not any(f["rule_id"] == "unsupported-significance" for f in res_sup2["findings"])
 
+    for ctx in (
+        "adjusted odds ratio 1.82 (aOR = 1.82).",
+        "hazard ratio (HR = 0.74, confidence interval 0.61--0.90).",
+        "relative risk (RR = 1.35) from logistic regression.",
+        "statistical effect size with z = 2.41 and alpha < 0.05.",
+        "p-value = 0.003 with F = 9.12 and t = 3.04 (12\\% change).",
+    ):
+        txt = f"The difference was significant. Results showed {ctx}"
+        res = audit.audit_text(txt, mode="research", source="paper.tex")
+        assert not any(f["rule_id"] == "unsupported-significance" for f in res["findings"]), ctx
 
-def test_formatting_and_discourse_layers_and_tiebreak() -> None:
-    para = " ".join(["word"] * 25) + "."
+
+def test_domain_exclusions_elevated_harness_synergy_unprecedented_and_the_of() -> None:
+    clean_research = (
+        "Patients showed elevated cortisol levels and elevated blood pressure at baseline. "
+        "Our evaluation harness measured safety harness compliance and agent harness throughput. "
+        "Drug synergy improved survival in the field of view of the detector and state of the art benchmarks."
+    )
+    res = audit.audit_text(clean_research, mode="research", source="paper.txt")
+    assert res["findings"] == []
+
+    # Unprecedented in research is down-weighted to 0.6
+    res_unp = audit.audit_text(
+        "The telescope achieved unprecedented angular resolution across forty calibration frames in orbit.",
+        mode="research",
+        source="astro.txt",
+    )
+    unp = [f for f in res_unp["findings"] if f["rule_id"] == "unprecedented"]
+    assert len(unp) == 1
+    assert unp[0]["weight"] == 0.6
+
+
+def test_rule_of_three_gated_by_count_and_rate() -> None:
+    # 3 triples -> not flagged (requires >=4 AND >8.0/1k)
+    three_triples = (
+        "We tested speed, accuracy, and latency. "
+        "Teams checked logs, alerts, and traces. "
+        "Users read docs, notes, and guides."
+    )
+    res_3 = audit.audit_text(three_triples, mode="technical", source="a.md")
+    assert not any(f["rule_id"] == "rule-of-three-spam" for f in res_3["findings"])
+
+    # 4 triples in short text -> >8.0/1k -> flagged
+    four_triples = three_triples + " Tools track reads, writes, and locks."
+    res_4 = audit.audit_text(four_triples, mode="technical", source="a.md")
+    assert any(f["rule_id"] == "rule-of-three-spam" for f in res_4["findings"])
+
+
+def test_overlap_dedupe_keeps_higher_weight_across_layers() -> None:
+    text = "The scheduler plays a pivotal role in balancing queue latency."
+    res = audit.audit_text(text, mode="technical", source="q.md")
+    rids = [f["rule_id"] for f in res["findings"]]
+    assert "nominalization-role" in rids
+    assert "pivotal" not in rids
+
+
+def test_mode_scoping_llm_residue_and_polite_closings() -> None:
+    email = "Hi team, I fixed the invoice parser today. Let me know if you need the updated CSV. I hope this helps."
+    res_everyday = audit.audit_text(email, mode="everyday", source="email.txt")
+    assert res_everyday["slop_index"] == 0.0
+
+    res_tech = audit.audit_text(email, mode="technical", source="doc.md")
+    assert any(f["rule_id"] == "polite-closing" for f in res_tech["findings"])
+
+    residue = "Certainly! Here is a revised version. As an AI language model, I updated your draft."
+    res_res = audit.audit_text(residue, mode="everyday", source="out.txt")
+    assert sum(1 for f in res_res["findings"] if f["rule_id"] == "llm-chat-residue") >= 2
+
+
+def test_repeated_openers_2word_bigrams_ignore_articles_and_short_docs() -> None:
+    # PEP/RFC-style "The client ..." / "The server ..." or fiction "He ..." must NOT fire
+    pep_lines = [
+        f"The client sends packet {i} with a twenty-byte header and waits for confirmation from the relay node today."
+        for i in range(12)
+    ]
+    res_pep = audit.audit_text(" ".join(pep_lines), mode="technical", source="pep.txt")
+    assert not any(f["rule_id"] == "repeated-openers" for f in res_pep["findings"])
+
+    # Non-article 2-word bigram repeating >=3 consecutive in >=10 sentences and >=250 words DOES fire
+    filler = " ".join(["detail"] * 22)
+    slop_sents = [f"In addition, {filler} {i}." for i in range(4)] + [
+        f"Benchmarks confirm {filler} {i}." for i in range(7)
+    ]
+    res_slop = audit.audit_text(" ".join(slop_sents), mode="research", source="p.txt")
+    opener_hits = [f for f in res_slop["findings"] if f["rule_id"] == "repeated-openers"]
+    assert len(opener_hits) == 1
+    assert opener_hits[0]["match"] == "in addition"
+
+
+def test_monotone_sentences_and_uniform_paragraphs_thresholds() -> None:
+    para = " ".join(["sample"] * 25) + "."
     uniform_doc = "\n\n".join([para] * 5)
     res_uni = audit.audit_text(uniform_doc, mode="everyday", source="u.md")
     assert any(f["rule_id"] == "uniform-paragraphs" for f in res_uni["findings"])
-    assert res_uni["paragraph_length_cv"] < 0.20
+    assert res_uni["paragraph_length_cv"] < 0.18
 
-    # Repeated openers tie-break: "alpha" (2) vs "beta" (2) out of 4 -> sorted picks "alpha"
-    tie_doc = "Alpha runs fast. Beta checks logs. Alpha scales well. Beta stays calm."
-    res_tie = audit.audit_text(tie_doc, mode="technical", source="tie.md")
-    opener_findings = [f for f in res_tie["findings"] if f["rule_id"] == "repeated-openers"]
-    assert len(opener_findings) == 1
-    assert opener_findings[0]["match"] == "alpha"
+    # 10 sentences >= 250 words with uniform length (26 words each) -> monotone-sentences
+    sent = " ".join(["token"] * 26) + "."
+    mono_doc = " ".join([sent] * 10)
+    res_mono = audit.audit_text(mono_doc, mode="technical", source="m.md")
+    assert any(f["rule_id"] == "monotone-sentences" for f in res_mono["findings"])
 
-    # Bold-lead bullet wall + emoji bullets
+
+def test_detect_mode_plain_text_scientific_abstracts() -> None:
+    abstract = (
+        "Background: Randomized clinical trials evaluate biomarker stability in elderly cohorts. "
+        "Methods: We enrolled 140 patients and used logistic regression against placebo baseline. "
+        "Results: Mean response improved without adverse effects across all participants. "
+        "Conclusions: Spectroscopy confirms consistent signal recovery."
+    )
+    assert audit.detect_mode(abstract, ".txt") == "research"
+
+    ml_abstract = (
+        "We propose a sparse attention algorithm that outperforms baseline transformers on the standard dataset. "
+        "Ablation experiments confirm lower perplexity across three benchmarks."
+    )
+    assert audit.detect_mode(ml_abstract, ".txt") == "research"
+
+    sem_genomics = (
+        "This study analyzes variance across phylogenetic parameters using Monte Carlo simulation and "
+        "empirical validation of genomic observations and molecular measurements."
+    )
+    assert audit.detect_mode(sem_genomics, ".txt") == "research"
+
+    paired_research = (
+        "Individual differences\u2014namely, age, gender, and experience\u2014explain part of the variance "
+        "observed across empirical measurements in this longitudinal study of classroom practices and "
+        "teacher feedback loops over three academic terms with independent raters and pre-registered protocols."
+    )
+    res_paired = audit.audit_text(paired_research, mode="research", source="oa.txt")
+    assert res_paired["slop_index"] < 5.0
+
+    literary_excerpt = (
+        "The horse in harness pulled steadily\u2014up the muddy lane\u2014while the driver watched the ridge. "
+        "By dusk the wind shifted\u2014cold and sharp\u2014across the valley floor. "
+        + " ".join(["walking"] * 180)
+        + "."
+    )
+    res_lit = audit.audit_text(literary_excerpt, mode="narrative", source="novel.txt")
+    assert res_lit["slop_index"] < 5.0
+
+
+def test_detect_mode_technical_everyday_narrative() -> None:
+    tech = "Install the CLI via `pip` and pass `--max 5` or `--json` to inspect API endpoint latency on stdout."
+    assert audit.detect_mode(tech, ".md") == "technical"
+
+    narrative = (
+        "“Wait by the door,” she said softly. He walked down the quiet hallway and stared into the dark kitchen."
+    )
+    assert audit.detect_mode(narrative, ".txt") == "narrative"
+
+    everyday = "Hi Sam, please send the invoice by noon tomorrow. Thanks for checking the schedule."
+    assert audit.detect_mode(everyday, ".txt") == "everyday"
+
+
+def test_formatting_bullet_wall_and_emoji_lists() -> None:
     bullet_doc = (
         "- **Speed:** Fast execution.\n"
         "- **Scale:** Handles load.\n"
@@ -170,7 +354,6 @@ def test_formatting_and_discourse_layers_and_tiebreak() -> None:
     assert "bold-lead-bullet-wall" in rids
     assert "emoji-bullet-list" in rids
 
-    # Ordered numbered workflow steps must not false-flag bold-lead-bullet-wall
     numbered_steps = (
         "1. **Content**: Remove throat-clearing openers.\n"
         "2. **Evidence**: Keep exact measurements.\n"
@@ -180,7 +363,7 @@ def test_formatting_and_discourse_layers_and_tiebreak() -> None:
     assert not any(f["rule_id"] == "bold-lead-bullet-wall" for f in res_num["findings"])
 
 
-def test_docx_and_cli_stdin_and_exit_codes(tmp_path: Path) -> None:
+def test_docx_reading_and_entities(tmp_path: Path) -> None:
     docx_path = tmp_path / "sample.docx"
     _create_docx(
         docx_path,
@@ -197,7 +380,8 @@ def test_docx_and_cli_stdin_and_exit_codes(tmp_path: Path) -> None:
     assert res["paragraphs"] == 2
     assert any(f["rule_id"] == "delve" for f in res["findings"])
 
-    # CLI --stdin --json --max
+
+def test_cli_stdin_json_max_quiet_and_exit_codes() -> None:
     proc = subprocess.run(
         [sys.executable, str(SCRIPTS_DIR / "audit.py"), "--stdin", "--json", "--max", "5"],
         input="We delve into a groundbreaking tapestry of pivotal synergy.",
@@ -219,3 +403,13 @@ def test_docx_and_cli_stdin_and_exit_codes(tmp_path: Path) -> None:
     )
     assert proc_clean.returncode == 0
     assert proc_clean.stdout == ""
+
+
+def test_cli_missing_file_returns_exit_2() -> None:
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPTS_DIR / "audit.py"), "does_not_exist_12345.md"],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc.returncode == 2

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use unslop-write in academic or technical workflows, please cite it using the metadata below."
+title: "unslop-write"
+version: "1.1.0"
+date-released: "2026-12-11"
+license: MIT
+repository-code: "https://github.com/RetsardCo/unslop-write"
+url: "https://github.com/RetsardCo/unslop-write"
+authors:
+  - family-names: Mampo
+    given-names: Richard
+    alias: RetsardCo
+keywords:
+  - writing
+  - academic-writing
+  - latex
+  - prose-audit
+  - verification
+  - offline

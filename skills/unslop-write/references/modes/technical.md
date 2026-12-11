@@ -37,6 +37,6 @@ Cut marketing words (`blazingly fast`, `production-grade`, `enterprise-ready`, `
 
 ## Strict Preservation Rules
 
-- **Identifiers and syntax:** Never alter backticked symbols, CLI flags (`--max-after 5`), environment variable names, file paths, HTTP status codes, version numbers, or fenced code blocks.
-- **Dash discipline:** Keep ASCII `--` in CLI flags, YAML frontmatter, and code examples untouched. Avoid Unicode em-dashes (`—`) in technical prose (`<= 4.0` per 1,000 words); use colons, parentheses, or separate sentences instead.
-- **Errors and caveats:** Preserve every warning, prerequisite, minimum runtime version, and known limitation verbatim.
+1. Keep backticked symbols, CLI flags (`--max-after 5`), environment variable names, file paths, HTTP status codes, version numbers, and fenced code blocks verbatim.
+2. Leave ASCII `--` in CLI flags, YAML frontmatter, and code examples untouched. Keep Unicode em-dashes (`—`) below `4.0` per 1,000 words in prose; use colons, parentheses, or separate sentences instead.
+3. Preserve every warning, prerequisite, minimum runtime version, and known limitation verbatim.

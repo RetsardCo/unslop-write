@@ -1,5 +1,5 @@
 Hi team,
 
-Before the March 14 release cutoff, the engineering group closed 12 bugs from the QA pass and cut the nightly build duration to 45 min.
+Ahead of March 14, the engineering group closed 12 bugs in the worker scheduler from QA testing and cut the nightly build duration to 45 min on the main runner.
 
-Let me know if you want the list of remaining tickets.
+Please review the remaining ticket list if anything looks incomplete.

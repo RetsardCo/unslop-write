@@ -4,7 +4,7 @@ description: Audit and rewrite AI-sounding prose into clear, verified human writ
 license: MIT
 compatibility: Python 3.9+ standard library (100% offline, zero external dependencies)
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Richard Mampo (RetsardCo)"
   repository: "https://github.com/RetsardCo/unslop-write"
 ---
@@ -47,9 +47,9 @@ For pasted snippets, pipe text with `--stdin --mode <mode>`. Record the baseline
 Revise in five passes from highest structural impact down to word choice:
 
 1. **Content**: Cut throat-clearing openers, fake warmth, and moralizing closing summaries. State the claim, ask, or mechanism up front.
-2. **Evidence**: Replace vague intensifiers and ungrounded statistical adjectives with exact numbers, test statistics, or artifacts already present in the source. When data is missing, insert `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]`.
+2. **Evidence**: Replace vague intensifiers and ungrounded statistical adjectives with exact numbers, test statistics, or artifacts already present in the source. If data is missing, insert `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]` and pass `--allow-placeholders` when verifying.
 3. **Structure**: Replace formulaic transitions with concept-to-concept hook-and-eye links. Break up consecutive bold-lead bullet walls and merge thin thematic lists into direct prose or tables.
-4. **Rhythm**: Vary sentence length (`CV >= 0.28`) and paragraph length (`CV >= 0.20`). Follow dense evidence sentences with short, direct claims, and vary sentence openings.
+4. **Rhythm**: Vary sentence length (`CV >= 0.25`) and paragraph length (`CV >= 0.18`). Follow dense evidence sentences with short, direct claims, and vary sentence openings.
 5. **Words**: Strip stock AI vocabulary, contrastive negations, nominalizations, stacked hedges, and excess em-dashes.
 
 Preserve all citations (`\cite{...}`, `[1]`, `(Author, 2024)`), units, p-values, confidence intervals, LaTeX math, inline code, flags, and URLs verbatim.
@@ -62,17 +62,17 @@ Save the original and revised text, then run:
 python scripts/verify_edit.py <before> <after> --mode <mode> --max-after 5
 ```
 
-Never deliver an edit that fails `verify_edit.py`. If the verifier exits `1` for dropped citations, altered numbers, missing math or code spans, fabricated dates/entities/emotions, or an `after_index` above `5`, repair the draft and re-run until `verify_edit.py` returns `PASS` (exit `0`).
+Never deliver an edit that fails `verify_edit.py`. If the verifier exits `1` for dropped citations, altered numbers, missing math or code spans, fabricated dates/entities/emotions, disallowed placeholders, word-ratio drift, or an `after_index` above `5`, repair the draft and re-run until `verify_edit.py` returns `PASS` (exit `0`).
 
 ### 5. Optional local voice calibration
 
 When the user supplies strictly human-authored pre-AI writing samples and asks to match their personal cadence, build a local profile:
 
 ```bash
-python scripts/calibrate.py <human_samples_dir> --out voice-profile.json
+python scripts/calibrate.py <human_samples_dir> --mode <mode> --out voice-profile.json
 ```
 
-Use the resulting `median_sentence_words`, `sentence_cv_range`, `paragraph_cv_range`, `median_em_dash_per_1k`, and `first_person_rate` as editing targets. Keep `voice-profile.json` local and excluded from version control.
+Pass `--profile voice-profile.json` to `verify_edit.py` to check cadence drift against `median_sentence_words`, `sentence_cv_range`, `paragraph_cv_range`, `median_em_dash_per_1k`, and `first_person_rate`. Keep `voice-profile.json` local and excluded from version control.
 
 ## Inline ignore markers
 
@@ -80,13 +80,13 @@ When documentation or teaching drafts intentionally include negative slop exampl
 
 ## Script Reference
 
-Run commands from the `unslop-write` skill directory (`skills/unslop-write` in the source repository, or the installed skill path). All scripts accept `.md`, `.tex`, `.docx`, and `.txt` files.
+Run commands from the `unslop-write` skill directory (`skills/unslop-write` in the source repository, or the installed skill path). All scripts support `.md`, `.tex`, `.docx`, and `.txt` files; `calibrate.py` also reads `.pdf` files when `pymupdf` (`fitz`) or `pypdf` is installed locally.
 
 | Script | Purpose | Key flags | Exit codes |
 | --- | --- | --- | --- |
-| `scripts/audit.py` | Measure slop index and rhythm | `--mode`, `--stdin`, `--json`, `--max`, `--quiet` | `0` under threshold; `1` if `--max` exceeded |
-| `scripts/verify_edit.py` | Guard facts, citations, and math | `--mode`, `--json`, `--max-after`, `--allow-placeholders` | `0` on `PASS`; `1` on `FAIL` |
-| `scripts/calibrate.py` | Profile human baseline samples | `--out`, `--max-slop`, `--max-em-dash`, `--json` | `0` on success; `1` on bad input |
+| `scripts/audit.py` | Measure slop index and rhythm | `--mode`, `--stdin`, `--json`, `--max`, `--quiet` | `0` under threshold; `1` if `--max` exceeded; `2` bad input or CLI error |
+| `scripts/verify_edit.py` | Guard facts, citations, and math | `--mode`, `--json`, `--max-after`, `--allow-placeholders`, `--ignore-word-ratio`, `--profile` | `0` on `PASS`; `1` on `FAIL`; `2` bad input or CLI error |
+| `scripts/calibrate.py` | Profile human baseline samples | `--out`, `--mode`, `--max-slop`, `--max-em-dash`, `--dedupe-threshold`, `--json` | `0` on success (`docs_used >= 1`); `1` zero usable docs; `2` bad input or CLI error |
 
 ### Slop Index Bands
 
@@ -97,14 +97,16 @@ Run commands from the `unslop-write` skill directory (`skills/unslop-write` in t
 | `heavy` | `15.0 - 29.9` | Run full five-pass top-down revision |
 | `severe` | `>= 30.0` | Rewrite from source claims and re-verify every number |
 
-### Verification Invariants
+### Verification Rules and Limits
 
-`verify_edit.py` fails an edit (exit `1`) if any of these checks detect drift:
-1. Dropped or invented citations (`\cite`, numeric brackets, author-year).
-2. Altered numbers, units, percentages, or statistical expressions (unless marked with `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]`).
-3. Dropped LaTeX math, inline code spans, or URLs.
-4. Newly invented temporal phrases, multi-word entities, or ungrounded interior emotions.
-5. Word-count ratio outside `0.35 - 1.25` without review.
+`verify_edit.py` fails an edit (exit `1`) when it detects drift across five checks:
+1. Dropped or invented citations (`\cite`, `\parencite`, `\citealp`, numeric ranges, author-year, Markdown footnotes).
+2. Altered numbers, signed values, scientific notation, units, or statistical expressions. Under `research` and `technical` modes, trailing significant figures (`0.50` vs `0.5`) must match; `everyday` and `narrative` normalize numerically equal floats.
+3. Newly inserted placeholders (`[VERIFY]`, `[N = ?]`, `[X%]`, `[CITATION NEEDED]`) fail under `disallowed_placeholders` by default; pass `--allow-placeholders` to permit explicit missing-data markers without excusing dropped source numbers.
+4. Dropped LaTeX math, inline code spans, URLs, or newly invented temporal phrases, multi-word or mid-sentence entities, acronyms, or interior emotions.
+5. Word-count ratio outside `[0.35, 1.25]` when `before_words >= 30` (`word_ratio_violation`), unless `--ignore-word-ratio` is passed.
+
+**Known limit:** `verify_edit.py` checks lexical, numeric, citation, and structural invariants, not factual truth. It cannot catch pure semantic inversions (such as flipping `increased` to `decreased` while leaving all numbers intact); always review directional claims against the source draft.
 
 ## Security boundary
 

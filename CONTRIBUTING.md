@@ -10,20 +10,24 @@ Thank you for contributing to `unslop-write`.
 ## Development Workflow
 
 1. Fork and clone the repository.
-2. Make focused changes inside the relevant module (`skills/unslop-write/scripts/`, `skills/unslop-write/references/`, `evals/`, or `tests/`).
+2. Make focused changes inside the relevant module (`skills/unslop-write/scripts/`, `skills/unslop-write/references/`, `evals/`, `benchmarks/`, `tools/`, or `tests/`).
 3. Run the full verification suite before opening a pull request:
 
 ```bash
 pytest -v
 python evals/run_eval.py --strict
+python evals/run_triggers.py --strict
+python benchmarks/verify_gate/run.py --strict
+python tools/claim_audit.py
+python tools/lint_injection.py
 python skills/unslop-write/scripts/audit.py README.md skills/unslop-write/SKILL.md --max 5
 ```
 
 ## Guidelines
 
-- **Zero external runtime dependencies & 100% offline:** Do not add third-party packages or network imports to `skills/unslop-write/scripts/`. Maintain Python 3.9+ compatibility (`from __future__ import annotations`).
-- **Original prose & clean citations:** Do not copy verbatim text from textbooks, papers, or proprietary datasets.
-- **Negative examples:** When documenting AI-slop "Before" examples in Markdown or LaTeX, wrap them in `<!-- unslop:ignore-start -->` / `<!-- unslop:ignore-end -->` (or `% unslop:ignore-start` / `% unslop:ignore-end`) so live prose remains strictly audited under `--max 5`.
-- **Test coverage:** New patterns, parser edge cases, or verification rules must include unit tests in `tests/` (and fixture coverage in `evals/fixtures/` when applicable).
-- **Packaging parity:** Keep version, repository, author, license, and `./skills/` paths aligned across `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, and `.agents/plugins/`.
-- **Single canonical `SKILL.md`:** Keep `skills/unslop-write/SKILL.md` as the only `SKILL.md` in the repository; do not add a root-level `SKILL.md`.
+1. **Zero external runtime dependencies**: Keep `skills/unslop-write/scripts/` free of third-party packages and network imports, and preserve Python 3.9+ compatibility (`from __future__ import annotations`).
+2. **Original prose and clean citations**: Never copy verbatim text from textbooks, papers, or proprietary datasets.
+3. **Negative examples**: Wrap AI-slop "Before" examples in `<!-- unslop:ignore-start -->` / `<!-- unslop:ignore-end -->` (or `% unslop:ignore-start` / `% unslop:ignore-end`) so live prose stays under `--max 5`.
+4. **Test coverage**: Add unit tests in `tests/` (and fixture or benchmark coverage in `evals/` or `benchmarks/` when relevant) for new patterns, parser edge cases, or verification rules.
+5. **Packaging parity**: Synchronize version, repository, author, license, and `./skills/` paths across `SKILL.md`, `CITATION.cff`, `CHANGELOG.md`, `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, and `.agents/plugins/`.
+6. **Single canonical `SKILL.md`**: Keep `skills/unslop-write/SKILL.md` as the only `SKILL.md` in the repository; never add a root-level `SKILL.md`.

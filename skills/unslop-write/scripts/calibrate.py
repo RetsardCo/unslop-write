@@ -48,6 +48,10 @@ STOPWORDS = {
 }
 
 
+def default_max_em_dash(mode: str) -> float:
+    return 6.0 if mode in ("everyday", "narrative") else 4.0
+
+
 def _read_pdf_optional(path: str) -> Optional[str]:
     """Read PDF text if pymupdf, fitz, or pypdf is already installed; return None otherwise."""
     for mod_name in ("pymupdf", "fitz", "pypdf"):
@@ -69,7 +73,7 @@ def _read_pdf_optional(path: str) -> Optional[str]:
         except Exception as exc:
             print(f"Warning: failed to read PDF {path} via {mod_name}: {exc}", file=sys.stderr)
             return None
-    print(f"Warning: skipping PDF {path} (neither fitz nor pypdf is installed).", file=sys.stderr)
+    print(f"Warning: skipping PDF {path} (neither pymupdf nor pypdf is installed).", file=sys.stderr)
     return None
 
 
@@ -111,11 +115,16 @@ def jaccard_similarity(a: FrozenSet[Tuple[str, ...]], b: FrozenSet[Tuple[str, ..
 
 def calibrate_paths(
     paths: Sequence[str],
+    mode: str = "auto",
     max_slop: float = 5.0,
-    max_em_dash: float = 4.0,
+    max_em_dash: Optional[float] = None,
     dedupe_threshold: float = 0.75,
 ) -> Dict[str, Any]:
     """Scan sample docs, dedupe near-duplicates, filter slop outliers, and compute profile."""
+    if mode not in audit.VALID_MODES:
+        raise ValueError(f"Invalid mode '{mode}'. Expected one of {audit.VALID_MODES}.")
+    em_dash_cap = default_max_em_dash(mode) if max_em_dash is None else max_em_dash
+
     files = collect_files(paths)
     docs_scanned = 0
     docs_deduped = 0
@@ -154,17 +163,18 @@ def calibrate_paths(
         if is_dup:
             docs_deduped += 1
             continue
-        kept_shingles.append(shingles)
 
-        res = audit.audit_text(text, mode="auto", source=path, ext=read_ext)
+        res = audit.audit_text(text, mode=mode, source=path, ext=read_ext)
         if res["words"] == 0:
             continue
 
-        if res["slop_index"] > max_slop or res["em_dash_per_1k"] > max_em_dash:
+        if res["slop_index"] > max_slop or res["em_dash_per_1k"] > em_dash_cap:
             docs_excluded_outliers += 1
             continue
 
-        # Gather detailed sentence stats from extracted prose blocks
+        # Only append shingles AFTER passing outlier filter so outliers never dedupe later clean docs
+        kept_shingles.append(shingles)
+
         blocks, _ = audit.extract_prose_blocks(text, read_ext)
         is_tex = read_ext == ".tex"
         prose_chunks: List[str] = []
@@ -190,6 +200,9 @@ def calibrate_paths(
     docs_used = len(used_records)
     if docs_used == 0:
         return {
+            "mode": mode,
+            "max_slop": max_slop,
+            "max_em_dash": em_dash_cap,
             "docs_scanned": docs_scanned,
             "docs_deduped": docs_deduped,
             "docs_excluded_outliers": docs_excluded_outliers,
@@ -219,6 +232,9 @@ def calibrate_paths(
     ]
 
     return {
+        "mode": mode,
+        "max_slop": max_slop,
+        "max_em_dash": em_dash_cap,
         "docs_scanned": docs_scanned,
         "docs_deduped": docs_deduped,
         "docs_excluded_outliers": docs_excluded_outliers,
@@ -240,8 +256,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("paths", nargs="+", help="File or directory path(s) (.md, .tex, .docx, .txt, optional .pdf)")
     parser.add_argument("--out", default=None, help="Output JSON profile path (default: voice-profile.json unless --json)")
+    parser.add_argument("--mode", choices=audit.VALID_MODES, default="auto", help="Writing mode for outlier filtering (default: auto)")
     parser.add_argument("--max-slop", type=float, default=5.0, help="Exclude samples with slop_index > FLOAT (default: 5.0)")
-    parser.add_argument("--max-em-dash", type=float, default=4.0, help="Exclude samples with em_dash_per_1k > FLOAT (default: 4.0)")
+    parser.add_argument("--max-em-dash", type=float, default=None, help="Exclude samples with em_dash_per_1k > FLOAT (default: 4.0 research/technical, 6.0 everyday/narrative)")
     parser.add_argument("--dedupe-threshold", type=float, default=0.75, help="5-word shingle Jaccard threshold (default: 0.75)")
     parser.add_argument("--json", action="store_true", help="Print JSON profile to stdout")
 
@@ -253,6 +270,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     profile = calibrate_paths(
         paths=args.paths,
+        mode=args.mode,
         max_slop=args.max_slop,
         max_em_dash=args.max_em_dash,
         dedupe_threshold=args.dedupe_threshold,
@@ -278,7 +296,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"median_em_dash_per_1k={profile['median_em_dash_per_1k']}"
         )
 
-    return 0
+    return 0 if profile["docs_used"] >= 1 else 1
 
 
 if __name__ == "__main__":

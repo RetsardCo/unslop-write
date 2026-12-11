@@ -4,15 +4,27 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- Expanded `skills/unslop-write/references/discipline-voice.md` from four to eight scholarly fields (Computer Science & ML, Biomedical & Clinical, Life Sciences, Physics & Astronomy, Chemistry & Materials, Social Sciences & Psychology, Economics, Humanities) and grounded ESL preservation in Liang et al. (2023).
+- Updated scholarly citations across `THIRD_PARTY_NOTICES.md`, `references/patterns.md`, and `references/modes/research.md` with verified DOIs and arXiv identifiers for Kobak et al. (2025), Liang et al. (2023), Liang et al. (2024), and Russell, Karpinska, & Iyyer (2025).
+- Added governance documents (`CITATION.cff`, `SECURITY.md`, `CODE_OF_CONDUCT.md`), mechanical audit tools (`tools/claim_audit.py`, `tools/lint_injection.py`), and tagged release provenance automation (`.github/workflows/release.yml`).
+- Added Tier 1-3 calibration, verification-gate, latency, and trigger evaluation suites under `benchmarks/` and `evals/`, paired with pure-stdlib Okabe-Ito light/dark SVG charts in `docs/charts/`.
+
+### Changed
+
+- Hardened `skills/unslop-write/scripts/audit.py` with LaTeX `\textemdash` and `---` em-dash detection, pipe-table skipping, list-item exclusion from paragraph CV, bigram opener checks, mode-aware em-dash pileup limits, expanded `STAT_CONTEXT_RE`, domain false-positive exclusions, span deduplication, everyday email closing exclusions, and upgraded `detect_mode()` abstract classification.
+- Hardened `skills/unslop-write/scripts/verify_edit.py` with LaTeX `\\%` normalization, multiset number tracking, mode-split significant-figure checks, explicit `--allow-placeholders` and `--ignore-word-ratio` gates, `--profile` cadence comparison, expanded BibLaTeX/natbib/footnote/multi-author citation extraction, stricter temporal/entity/acronym fabrication checks, and standardized exit codes (`0`/`1`/`2`).
+- Updated `skills/unslop-write/scripts/calibrate.py` to register shingles only after outlier filtering, accept `--mode` with mode-aware em-dash thresholds, and exit `1` when zero usable documents remain.
+- Synchronized `skills/unslop-write/SKILL.md` to version `1.1.0` with exact CLI flags, exit codes, placeholder rules, word-ratio limits, sig-fig behavior, and semantic-inversion limits.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
 
-- **Canonical `unslop-write` skill (`skills/unslop-write/SKILL.md`)** with a five-step edit-and-verify workflow, explicit prompt-injection security boundary, academic integrity policy, and four register modes (`research`, `technical`, `everyday`, `narrative`).
-- **Four-layer pattern & voice references (`skills/unslop-write/references/`):** lexical stock tells, syntactic frame templates, formatting tells, discourse/rhythm metrics, discipline conventions, and non-native English (ESL) voice preservation guidance.
-- **Offline Python 3.9+ standard-library CLI suite (`skills/unslop-write/scripts/`):**
-  - `audit.py`: multi-format auditor (`.md`, `.tex`, `.docx`, `.txt`, `--stdin`) with paragraph/sentence CV calculation, em-dash rate tracking, context-aware significance checks, and `unslop:ignore` block support.
-  - `verify_edit.py`: anti-fabrication and preservation gate checking LaTeX/numeric/parenthetical citations, statistical expressions and numbers, protected code/math/URL spans, new temporal/entity/emotion fabrications, and post-edit slop threshold.
-  - `calibrate.py`: local human-sample voice profiler with 5-word shingle Jaccard deduplication and slop/em-dash outlier filtering.
-- **Cross-agent packaging & installers:** manifests for Claude Code, OpenAI Codex, Cursor, Antigravity, and `.agents`, plus PowerShell 5.1 (`install/install.ps1`) and POSIX/Bash (`install/install.sh`) installers with optional `-Alias` / `--alias` frontmatter rewriting.
-- **Tests, eval harness, and CI:** `pytest` unit/offline-safety suite (`tests/`), 6-case strict evaluation suite (`evals/run_eval.py`), and GitHub Actions workflow (`.github/workflows/ci.yml`).
+- Released the canonical `unslop-write` skill (`skills/unslop-write/SKILL.md`) with a five-step edit-and-verify workflow, explicit prompt-injection security boundary, academic integrity policy, and four register modes (`research`, `technical`, `everyday`, `narrative`).
+- Added four-layer pattern and voice guides (`skills/unslop-write/references/`) covering lexical stock tells, syntactic frame templates, formatting tells, discourse/rhythm metrics, discipline conventions, and non-native English (ESL) voice preservation.
+- Released the offline Python 3.9+ standard-library CLI suite (`audit.py`, `verify_edit.py`, `calibrate.py`) supporting `.md`, `.tex`, `.docx`, `.txt`, and `--stdin`.
+- Added cross-agent plugin manifests (Claude Code, OpenAI Codex, Cursor, Antigravity, `.agents`), Windows PowerShell 5.1 and POSIX/Bash installers with optional alias rewriting, `pytest` tests, a 6-case strict evaluation harness, and GitHub Actions CI.

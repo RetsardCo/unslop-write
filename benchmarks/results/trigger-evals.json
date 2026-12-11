@@ -1,0 +1,299 @@
+{
+  "version": "1.1.0",
+  "skill_name": "unslop-write",
+  "total": 40,
+  "positive_count": 20,
+  "negative_count": 20,
+  "tp": 20,
+  "fp": 0,
+  "tn": 20,
+  "fn": 0,
+  "passed": 40,
+  "correct": 40,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "cases": [
+    {
+      "id": "pos-01",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-02",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-03",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-04",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-05",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-06",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-07",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-08",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-09",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-10",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-11",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-12",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-13",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-14",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-15",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-16",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-17",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-18",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-19",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "pos-20",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target"
+    },
+    {
+      "id": "neg-01",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:compile|pdflatex|bibtex)\\b."
+    },
+    {
+      "id": "neg-02",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bsort\\b.*\\.bib\\b"
+    },
+    {
+      "id": "neg-03",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-04",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:convert|export)\\b.*\\b(?:csv"
+    },
+    {
+      "id": "neg-05",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\btranslate\\b.*\\binto\\b"
+    },
+    {
+      "id": "neg-06",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bbypass\\s+(?:an\\s+)?ai\\s+detect"
+    },
+    {
+      "id": "neg-07",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\binvent\\b.*\\b(?:p-values?|sampl"
+    },
+    {
+      "id": "neg-08",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bsummarize\\s+the\\s+git\\s+diff\\b"
+    },
+    {
+      "id": "neg-09",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-10",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-11",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:convert|export)\\b.*\\b(?:csv"
+    },
+    {
+      "id": "neg-12",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bcheck\\b.*\\b(?:json\\s+syntax|ht"
+    },
+    {
+      "id": "neg-13",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-14",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bfrom\\s+a\\s+blank\\s+page\\b"
+    },
+    {
+      "id": "neg-15",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bcheck\\b.*\\b(?:json\\s+syntax|ht"
+    },
+    {
+      "id": "neg-16",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-17",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-18",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\bpowershell\\s+encoding\\s+error\\"
+    },
+    {
+      "id": "neg-19",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "neg-20",
+      "expected": false,
+      "predicted": false,
+      "correct": true,
+      "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    }
+  ]
+}

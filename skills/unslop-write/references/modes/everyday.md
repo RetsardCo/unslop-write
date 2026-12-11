@@ -25,10 +25,10 @@ Never invent a personal story (`Yesterday I was grabbing coffee and realized...`
 
 ## Genre-Specific Checks
 
-- **Status updates:** Lead with overall status (`On track`, `Blocked`, `Delayed`), then list completed items, blockers with owners, and next milestones using the exact dates and counts from the draft.
-- **Cover letters:** Pair each claimed skill with one concrete project, deliverable, or metric already provided in the user's draft or resume. Cut generic adjectives (`passionate`, `driven`, `detail-oriented`).
-- **Essays and blog posts:** Open with a concrete observation, question, or claim rather than `In today's fast-paced world`. Vary sentence lengths so short claims land cleanly after supporting examples.
-- **Proposals:** State scope, deliverables, timeline, cost or resource need, and constraints explicitly.
+1. Status updates lead with overall status (`On track`, `Blocked`, `Delayed`), then list completed items, blockers with owners, and next milestones using exact dates and counts from the draft.
+2. Cover letters pair each claimed skill with one concrete project, deliverable, or metric already provided in the draft or resume, cutting generic adjectives (`passionate`, `driven`, `detail-oriented`).
+3. Essays and blog posts open with a concrete observation, question, or claim rather than `In today's fast-paced world`, varying sentence length so short claims land cleanly after examples.
+4. Proposals state scope, deliverables, timeline, cost or resource need, and constraints explicitly.
 
 ---
 

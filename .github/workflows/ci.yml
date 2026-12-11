@@ -6,6 +6,8 @@ on:
       - main
   pull_request:
 
+permissions: {}
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -19,25 +21,109 @@ jobs:
             os: ubuntu-latest
           - python-version: '3.13'
             os: ubuntu-latest
+          - python-version: '3.13'
+            os: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run unit tests
         run: |
-          pip install pytest && pytest -v
-      - name: Run strict evaluation suite
-        run: |
-          python evals/run_eval.py --strict
+          pip install pytest
+          pytest -v
+      - name: Run strict eval suite
+        run: python evals/run_eval.py --strict
+      - name: Run trigger routing eval
+        run: python evals/run_triggers.py --strict
+      - name: Run verify-gate benchmark
+        run: python benchmarks/verify_gate/run.py --strict
+      - name: Audit repository claims and versions
+        run: python tools/claim_audit.py
+      - name: Lint prompt injections, Unicode controls, and network imports
+        run: python tools/lint_injection.py
+      - name: Verify benchmark SVG charts are in sync
+        run: python benchmarks/charts.py --check
 
   dogfood:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Audit README.md and SKILL.md
+      - name: Audit all repository Markdown files
         run: |
-          python skills/unslop-write/scripts/audit.py README.md skills/unslop-write/SKILL.md --max 5
+          python skills/unslop-write/scripts/audit.py \
+            README.md \
+            AGENTS.md \
+            CONTRIBUTING.md \
+            CHANGELOG.md \
+            SECURITY.md \
+            CODE_OF_CONDUCT.md \
+            THIRD_PARTY_NOTICES.md \
+            benchmarks/README.md \
+            skills/unslop-write/SKILL.md \
+            skills/unslop-write/references/*.md \
+            skills/unslop-write/references/modes/*.md \
+            --max 5
+
+  installer-smoke:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Smoke test install.sh on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          TMP_HOME="$(mktemp -d)"
+          trap 'rm -rf "$TMP_HOME"' EXIT
+          HOME="$TMP_HOME" bash install/install.sh --target claude
+          HOME="$TMP_HOME" bash install/install.sh --target antigravity --alias unslop
+          python "$TMP_HOME/.claude/skills/unslop-write/scripts/audit.py" --help >/dev/null
+          python "$TMP_HOME/.claude/skills/unslop-write/scripts/verify_edit.py" --help >/dev/null
+          python "$TMP_HOME/.gemini/config/skills/unslop/scripts/audit.py" --help >/dev/null
+          python "$TMP_HOME/.gemini/config/skills/unslop/scripts/verify_edit.py" --help >/dev/null
+          grep -q '^name: unslop$' "$TMP_HOME/.gemini/config/skills/unslop/SKILL.md"
+      - name: Smoke test install.ps1 on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $tmpHome = Join-Path $env:RUNNER_TEMP 'unslop-smoke'
+          if (Test-Path $tmpHome) { Remove-Item -Path $tmpHome -Recurse -Force }
+          New-Item -ItemType Directory -Path $tmpHome -Force | Out-Null
+          $origUserProfile = $env:USERPROFILE
+          try {
+              $env:USERPROFILE = $tmpHome
+              powershell.exe -NoProfile -ExecutionPolicy Bypass -File install/install.ps1 -Target claude
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              powershell.exe -NoProfile -ExecutionPolicy Bypass -File install/install.ps1 -Target antigravity -Alias unslop
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+              $env:USERPROFILE = $origUserProfile
+          }
+          python (Join-Path $tmpHome '.claude\skills\unslop-write\scripts\audit.py') --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python (Join-Path $tmpHome '.claude\skills\unslop-write\scripts\verify_edit.py') --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python (Join-Path $tmpHome '.gemini\config\skills\unslop\scripts\audit.py') --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python (Join-Path $tmpHome '.gemini\config\skills\unslop\scripts\verify_edit.py') --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $aliasSkill = Get-Content (Join-Path $tmpHome '.gemini\config\skills\unslop\SKILL.md') -Raw
+          if ($aliasSkill -notmatch '(?m)^name:\s*unslop\r?$') {
+              throw 'Alias SKILL.md frontmatter name was not rewritten to unslop.'
+          }
+          Remove-Item -Path $tmpHome -Recurse -Force

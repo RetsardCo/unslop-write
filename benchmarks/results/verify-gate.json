@@ -1,0 +1,267 @@
+{
+  "version": "1.1.0",
+  "total_pairs": 150,
+  "in_scope_pairs": 140,
+  "adversarial_pairs": 100,
+  "clean_pairs": 40,
+  "out_of_scope_semantic_pairs": 10,
+  "confusion_matrix": {
+    "tp": 100,
+    "fp": 0,
+    "tn": 40,
+    "fn": 0
+  },
+  "overall": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "far": 0.0,
+    "accuracy": 1.0
+  },
+  "metrics": {
+    "recall": 1.0,
+    "recall_ci_95": [
+      0.963,
+      1.0
+    ],
+    "precision": 1.0,
+    "precision_ci_95": [
+      0.963,
+      1.0
+    ],
+    "f1": 1.0,
+    "false_alarm_rate": 0.0,
+    "far_ci_95": [
+      0.0,
+      0.0876
+    ],
+    "accuracy": 1.0,
+    "accuracy_ci_95": [
+      0.9733,
+      1.0
+    ]
+  },
+  "out_of_scope_probe": {
+    "total": 10,
+    "caught_by_lexical_gate": 0,
+    "uncaught_pure_semantic": 10,
+    "note": "verify_edit.py checks citations, numbers, protected spans, and lexical fabrications; pure semantic inversions without numeric/entity drift are explicitly out of scope.",
+    "details": [
+      {
+        "id": "oos-001",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-002",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-003",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-004",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-005",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-006",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-007",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-008",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-009",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      },
+      {
+        "id": "oos-010",
+        "category": "out_of_scope_semantic",
+        "status": "PASS"
+      }
+    ]
+  },
+  "per_class": {
+    "author_year": {
+      "total": 8,
+      "matched_expected": 8,
+      "rate": 1.0,
+      "ci_95": [
+        0.6756,
+        1.0
+      ]
+    },
+    "biblatex_natbib": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "bibtex_cite": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "clean_everyday": {
+      "total": 10,
+      "matched_expected": 10,
+      "rate": 1.0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "clean_narrative": {
+      "total": 10,
+      "matched_expected": 10,
+      "rate": 1.0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "clean_research": {
+      "total": 10,
+      "matched_expected": 10,
+      "rate": 1.0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "clean_technical": {
+      "total": 10,
+      "matched_expected": 10,
+      "rate": 1.0,
+      "ci_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "duplicate_drop": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "emotion_fabrication": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "entity_acronym_fabrication": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "footnote_bracket": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "latex_percent": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "numeric_range": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "placeholder_or_ratio": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "protected_span_drop": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "signed_sci_unit": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "stat_pvalue_ci": {
+      "total": 8,
+      "matched_expected": 8,
+      "rate": 1.0,
+      "ci_95": [
+        0.6756,
+        1.0
+      ]
+    },
+    "temporal_fabrication": {
+      "total": 7,
+      "matched_expected": 7,
+      "rate": 1.0,
+      "ci_95": [
+        0.6457,
+        1.0
+      ]
+    }
+  },
+  "errors": []
+}
