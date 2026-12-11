@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*voice-profile*.json
+.DS_Store
+Thumbs.db
+.coverage
+htmlcov/
+*.egg-info/

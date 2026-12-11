@@ -1,0 +1,5 @@
+Hi team,
+
+Before the March 14 release cutoff, the engineering group closed 12 bugs from the QA pass and cut the nightly build duration to 45 min.
+
+Let me know if you want the list of remaining tickets.

@@ -1,0 +1,26 @@
+{
+  "name": "unslop-write",
+  "displayName": "Unslop Write",
+  "version": "1.0.0",
+  "description": "100% offline AI-slop audit, register-aware prose tightening, and anti-fabrication verification for research, technical, everyday, and narrative writing.",
+  "author": {
+    "name": "Richard Mampo (RetsardCo)",
+    "url": "https://github.com/RetsardCo"
+  },
+  "homepage": "https://github.com/RetsardCo/unslop-write",
+  "repository": "https://github.com/RetsardCo/unslop-write",
+  "license": "MIT",
+  "skills": "./skills/",
+  "keywords": [
+    "writing",
+    "editing",
+    "academic",
+    "research",
+    "latex",
+    "markdown",
+    "docx",
+    "audit",
+    "verification",
+    "offline"
+  ]
+}

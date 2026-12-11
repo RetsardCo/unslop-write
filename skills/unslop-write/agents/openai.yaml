@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unslop Write"
+  short_description: "Audit and rewrite AI-sounding prose while verifying citations, stats, and facts stay intact."
+  default_prompt: "Use $unslop-write to classify the mode, run scripts/audit.py, rewrite top-down without inventing facts, and pass scripts/verify_edit.py before replying."

@@ -1,0 +1,30 @@
+# AGENTS.md
+
+Repository guidance for AI coding agents working in `unslop-write`.
+
+## Repository Layout
+
+- Canonical skill entrypoint: `skills/unslop-write/SKILL.md` (do **not** create a root `SKILL.md`).
+- Offline Python CLI scripts: `skills/unslop-write/scripts/` (`audit.py`, `verify_edit.py`, `calibrate.py`).
+- Mode and pattern references: `skills/unslop-write/references/`.
+- Plugin and marketplace manifests: `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.agents/plugins/`.
+- Installers: `install/install.ps1` (Windows PowerShell 5.1+) and `install/install.sh` (POSIX/Bash).
+- Unit tests and offline benchmark harness: `tests/` and `evals/`.
+
+## Non-Negotiable Constraints
+
+1. **Python 3.9+ stdlib only, 100% offline:** Scripts in `skills/unslop-write/scripts/` must use `from __future__ import annotations`, avoid runtime Python 3.10+ union syntax (`X | Y` outside annotations), and contain zero network imports (`urllib`, `http`, `socket`, `requests`, `httpx`, `aiohttp`, `ftplib`, `smtplib`).
+2. **No hardcoded local paths or copyrighted text:** Never commit machine-specific home paths or copy verbatim textbook/lecture material.
+3. **Clean `LICENSE`:** Keep `LICENSE` as verbatim OSI MIT text with only `Copyright (c) 2026 Richard Mampo (RetsardCo)` so SPDX detection stays `MIT`. Put scholarly/ecosystem attributions in `THIRD_PARTY_NOTICES.md`.
+4. **Dogfood slop budget:** `README.md` and `skills/unslop-write/SKILL.md` must each score `< 5.0` under `audit.py --max 5`. Wrap intentional negative "Before" slop examples in `<!-- unslop:ignore-start -->` and `<!-- unslop:ignore-end -->` (or `% unslop:ignore-start` / `% unslop:ignore-end` in LaTeX).
+5. **Manifest parity:** Keep `name` (`unslop-write`), `version` (`1.0.0`), `license` (`MIT`), `repository`, `author`, and `skills` (`./skills/`) synchronized across `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `.agents/plugins/marketplace.json`.
+
+## Verification Commands
+
+Run all checks after edits:
+
+```bash
+pytest -v
+python evals/run_eval.py --strict
+python skills/unslop-write/scripts/audit.py README.md skills/unslop-write/SKILL.md --max 5
+```

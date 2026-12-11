@@ -1,0 +1,944 @@
+#!/usr/bin/env python3
+"""Offline AI-slop auditor for markdown, LaTeX, docx, and plain text."""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import re
+import statistics
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import Counter
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Pattern, Sequence, Set, Tuple
+
+VALID_MODES = ("auto", "research", "technical", "everyday", "narrative")
+WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*")
+EM_DASH_CHAR = "\u2014"
+
+IGNORE_START_HTML_RE = re.compile(r"<!--\s*unslop:ignore-start\s*-->", re.IGNORECASE)
+IGNORE_END_HTML_RE = re.compile(r"<!--\s*unslop:ignore-end\s*-->", re.IGNORECASE)
+IGNORE_START_TEX_RE = re.compile(r"(?:^|\s)%\s*unslop:ignore-start\b", re.IGNORECASE)
+IGNORE_END_TEX_RE = re.compile(r"(?:^|\s)%\s*unslop:ignore-end\b", re.IGNORECASE)
+
+FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+MD_HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+MD_HR_RE = re.compile(r"^\s{0,3}(?:[-*_]\s*){3,}$")
+TEX_SECTION_RE = re.compile(
+    r"^\s*\\(?:part|chapter|section|subsection|subsubsection|paragraph|subparagraph|title|author|date|maketitle)\*?(?:\[[^\]]*\])?\{.*\}\s*$"
+)
+TEX_PREAMBLE_RE = re.compile(
+    r"^\s*\\(?:documentclass|usepackage|bibliography|bibliographystyle|label|ref|input|include)\b"
+)
+
+SKIP_TEX_ENVS = {
+    "equation",
+    "equation*",
+    "align",
+    "align*",
+    "gather",
+    "gather*",
+    "multline",
+    "multline*",
+    "eqnarray",
+    "eqnarray*",
+    "displaymath",
+    "math",
+    "table",
+    "table*",
+    "tabular",
+    "tabular*",
+    "longtable",
+    "verbatim",
+    "verbatim*",
+    "lstlisting",
+    "minted",
+    "tikzpicture",
+}
+
+ABBREVIATIONS = (
+    "Sec.",
+    "p.",
+    "pp.",
+    "Ch.",
+    "Fig.",
+    "Figs.",
+    "Eq.",
+    "Eqs.",
+    "Tab.",
+    "No.",
+    "et al.",
+    "e.g.",
+    "i.e.",
+    "cf.",
+    "vs.",
+    "U.S.",
+    "Dr.",
+    "Prof.",
+    "approx.",
+    "resp.",
+    "ca.",
+    "Vol.",
+    "vol.",
+    "Mr.",
+    "Mrs.",
+    "Ms.",
+    "Jr.",
+    "Sr.",
+    "Inc.",
+    "Ltd.",
+)
+
+ABBREV_PATTERNS = [
+    re.compile(
+        r"(?<!\w)" + re.escape(abbr),
+        re.IGNORECASE if abbr.lower() in {"et al.", "e.g.", "i.e.", "cf.", "vs.", "approx.", "resp.", "ca.", "p.", "pp.", "vol."} else 0,
+    )
+    for abbr in sorted(ABBREVIATIONS, key=len, reverse=True)
+]
+
+STAT_CONTEXT_RE = re.compile(
+    r"(?:"
+    r"\bp\s*[<>=≤≥]\s*0?\.\d+"
+    r"|\bCI\b"
+    r"|\bt\s*\("
+    r"|\bF\s*\("
+    r"|\br\s*="
+    r"|\bR\^2\b|\bR²\b"
+    r"|\bSD\b"
+    r"|\bIQR\b"
+    r"|\bANOVA\b"
+    r"|\bMann-Whitney\b"
+    r"|\bWilcoxon\b"
+    r"|\bchi-square\b"
+    r"|\u03c7"
+    r"|\u00b1"
+    r"|\d+(?:\.\d+)?\s*%"
+    r"|\bTable\s+\d+"
+    r"|\bTab\.\s*\d+"
+    r"|\bFigs?\.\s*\d+"
+    r"|\bFigure\s+\d+"
+    r")",
+    re.IGNORECASE,
+)
+
+SIGNIFICANT_RE = re.compile(r"\bsignificant(?:ly)?\b", re.IGNORECASE)
+
+BOLD_BULLET_RE = re.compile(r"^\s*[-*+]\s+\*\*[^*\n]{1,60}(?::\*\*|\*\*:)")
+EMOJI_CHAR_CLASS = r"[\U0001F300-\U0001FAFF\u2600-\u27BF\u2700-\u27BF]"
+EMOJI_BULLET_RE = re.compile(rf"^\s*(?:[-*+]\s+)?{EMOJI_CHAR_CLASS}")
+
+INLINE_CODE_RE = re.compile(r"(`+)([^`]+?)\1")
+INLINE_MATH_DOLLAR_RE = re.compile(r"(?<!\\)\$\$(.+?)(?<!\\)\$\$|(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)(?<!\\)\$")
+INLINE_MATH_PAREN_RE = re.compile(r"\\\((.+?)\\\)|\\\[(.+?)\\\]")
+CLI_FLAG_RE = re.compile(r"(?<!\w)--[A-Za-z0-9][A-Za-z0-9_-]*")
+URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
+
+RULE_OF_THREE_RE = re.compile(
+    r"\b([A-Za-z][A-Za-z0-9-]{2,}),\s+([A-Za-z][A-Za-z0-9-]{2,}),\s+and\s+([A-Za-z][A-Za-z0-9-]{2,})\b"
+)
+SIGNPOST_RE = re.compile(r"(?:^|[.!?]\s+)(Moreover|Furthermore|Additionally),")
+
+
+@dataclass(frozen=True)
+class PatternRule:
+    rule_id: str
+    layer: int
+    category: str
+    weight: float
+    regex: Pattern[str]
+    message: str
+    modes: Optional[Tuple[str, ...]] = None
+
+
+def _compile_rules() -> List[PatternRule]:
+    raw: List[Tuple[str, int, str, float, str, str, Optional[Tuple[str, ...]]]] = [
+        # Layer 1: Lexical stock AI vocabulary
+        ("delve", 1, "lexical", 2.5, r"\bdelv(?:e|es|ed|ing)\b", "Stock AI verb 'delve'", None),
+        ("tapestry", 1, "lexical", 2.5, r"\btapestr(?:y|ies)\b", "Stock AI metaphor 'tapestry'", None),
+        ("pivotal", 1, "lexical", 2.0, r"\bpivotal\b", "Overused AI adjective 'pivotal'", None),
+        ("paramount", 1, "lexical", 2.0, r"\bparamount\b", "Overused AI adjective 'paramount'", None),
+        ("testament-to", 1, "lexical", 2.5, r"\btestament\s+to\b", "Stock AI phrase 'testament to'", None),
+        ("realm", 1, "lexical", 1.8, r"\brealms?\b", "Vague AI noun 'realm'", None),
+        ("plethora", 1, "lexical", 2.0, r"\bplethora\b", "Stock AI quantifier 'plethora'", None),
+        ("beacon", 1, "lexical", 2.0, r"\bbeacons?\b", "Stock AI metaphor 'beacon'", None),
+        ("intricate", 1, "lexical", 1.5, r"\bintricate(?:ly)?\b", "Overused AI modifier 'intricate'", None),
+        ("meticulous", 1, "lexical", 1.8, r"\bmeticulous(?:ly)?\b", "Overused AI modifier 'meticulous'", None),
+        ("underscore", 1, "lexical", 1.8, r"\bunderscor(?:e|es|ed|ing)\b", "Overused AI verb 'underscore'", None),
+        ("foster", 1, "lexical", 1.5, r"\bfoster(?:s|ed|ing)?\b", "Overused AI verb 'foster'", None),
+        ("harness", 1, "lexical", 1.8, r"(?<!\btest\s)(?<!\bwiring\s)\bharness(?:es|ed|ing)?\b", "Overused AI verb 'harness'", None),
+        ("bolster", 1, "lexical", 1.8, r"\bbolster(?:s|ed|ing)?\b", "Overused AI verb 'bolster'", None),
+        ("groundbreaking", 1, "lexical", 2.5, r"\bground[-\s]?breaking\b", "Hype adjective 'groundbreaking'", None),
+        ("game-changing", 1, "lexical", 2.5, r"\bgame[-\s]?chang(?:er|ers|ing)\b", "Hype phrase 'game-changing'", None),
+        ("cutting-edge", 1, "lexical", 2.0, r"\bcutting[-\s]?edge\b", "Cliche modifier 'cutting-edge'", None),
+        ("seamless", 1, "lexical", 1.8, r"\bseamless(?:ly)?\b", "Hype modifier 'seamless(ly)'", None),
+        ("comprehensive-overview", 1, "lexical", 2.0, r"\bcomprehensive\s+overview\b", "Stock AI phrase 'comprehensive overview'", None),
+        ("rapidly-evolving-landscape", 1, "lexical", 2.8, r"\brapidly\s+(?:evolving|changing)\s+landscape\b", "Stock AI cliche 'rapidly evolving landscape'", None),
+        ("ever-evolving", 1, "lexical", 2.2, r"\bever[-\s]?evolving\b", "Stock AI cliche 'ever-evolving'", None),
+        ("paradigm-shift", 1, "lexical", 2.2, r"\bparadigm\s+shifts?\b", "Stock AI cliche 'paradigm shift'", None),
+        ("embark-on-journey", 1, "lexical", 2.8, r"\bembark(?:s|ed|ing)?\s+on\s+(?:a|this|the)\s+journey\b", "Stock AI cliche 'embark on a journey'", None),
+        ("unlock-potential", 1, "lexical", 2.5, r"\bunlock(?:s|ed|ing)?\s+(?:the\s+)?(?:full\s+)?potential\b", "Stock AI cliche 'unlock the potential'", None),
+        ("robust-framework", 1, "lexical", 2.0, r"\brobust\s+framework\b", "Unqualified 'robust framework'", None),
+        ("myriad", 1, "lexical", 1.8, r"\bmyriad\b", "Overused AI quantifier 'myriad'", None),
+        ("multifaceted", 1, "lexical", 2.0, r"\bmultifaceted\b", "Stock AI adjective 'multifaceted'", None),
+        ("synergy", 1, "lexical", 2.0, r"\bsynerg(?:y|ies|istic)\b", "Buzzword 'synergy'", None),
+        ("transformative", 1, "lexical", 1.8, r"\btransformative\b", "Hype adjective 'transformative'", None),
+        ("streamline", 1, "lexical", 1.5, r"\bstreamlin(?:e|es|ed|ing)\b", "Corporate buzzword 'streamline'", None),
+        ("elevate", 1, "lexical", 1.5, r"\belevat(?:e|es|ed|ing)\b", "Promotional verb 'elevate'", None),
+        ("unprecedented", 1, "lexical", 1.8, r"\bunprecedented\b", "Unqualified hype 'unprecedented'", None),
+        ("spearhead", 1, "lexical", 1.8, r"\bspearhead(?:s|ed|ing)?\b", "Resume cliche 'spearhead'", None),
+        ("holistic", 1, "lexical", 1.8, r"\bholistic(?:ally)?\b", "Buzzword 'holistic'", None),
+        ("cornerstone", 1, "lexical", 1.8, r"\bcornerstones?\b", "Stock metaphor 'cornerstone'", None),
+        ("linchpin", 1, "lexical", 1.8, r"\blinchpins?\b", "Stock metaphor 'linchpin'", None),
+        ("navigate-complexities", 1, "lexical", 2.2, r"\bnavigat(?:e|es|ed|ing)\s+(?:the\s+)?complexit(?:y|ies)\b", "Stock phrase 'navigate complexities'", None),
+        # Layer 2: Syntactic frames
+        ("throat-clearing-noting", 2, "syntactic", 2.5, r"\bIt\s+is\s+(?:important|crucial|worth|essential|vital|imperative)\s+(?:to\s+note|noting)\s+that\b", "Throat-clearing opener 'It is important/crucial/worth noting that'", None),
+        ("in-todays-opener", 2, "syntactic", 2.5, r"\bIn\s+today['’]s\s+(?:fast[-\s]?paced|digital|modern|rapidly|ever[-\s]?changing|competitive|complex|interconnected|[a-z]+\s+(?:world|landscape|era|age|society))\b", "Cliche 'In today's ...' opener", None),
+        ("in-conclusion-clear", 2, "syntactic", 2.5, r"\bIn\s+conclusion,\s+it\s+is\s+(?:clear|evident|apparent)\s+that\b", "Formulaic closer 'In conclusion, it is clear that'", None),
+        ("not-only-but-also", 2, "syntactic", 2.0, r"\bnot\s+only\b[^.!?]{1,120}\bbut\s+also\b", "Formulaic 'not only ... but also' parallelism", None),
+        ("not-just-but", 2, "syntactic", 2.0, r"\bnot\s+just\b[^.!?]{1,80},\s*but\s+(?!also\b)(?!it['’]?s\s+about\b)", "Formulaic 'not just X, but Y' contrast", None),
+        ("not-about-its-about", 2, "syntactic", 2.5, r"\bIt['’]?s\s+not\s+(?:just\s+)?about\b[^.!?]{1,80}[—\-,;:]\s*it['’]?s\s+about\b", "Stock contrast 'It's not about X—it's about Y'", None),
+        ("stacked-hedges", 2, "syntactic", 2.5, r"\b(?:may\s+potentially|might\s+possibly|could\s+arguably|appears\s+to\s+possibly|tends\s+to\s+somewhat|potentially\s+might|possibly\s+could)\b", "Stacked hedge phrase", None),
+        ("staged-runups", 2, "syntactic", 2.5, r"(?:Here['’]s\s+the\s+thing:|The\s+reality\s+is\b|Let['’]s\s+break\s+this\s+down\b|Here\s+is\s+the\s+truth:)", "Staged conversational run-up", None),
+        ("mic-drop-closers", 2, "syntactic", 2.5, r"(?:Let\s+that\s+sink\s+in\.|Full\s+stop\.|And\s+that\s+changes\s+everything\.|Read\s+that\s+again\.)", "Dramatic mic-drop closer", None),
+        ("nominalization-analysis", 2, "syntactic", 2.0, r"\bperform\s+an\s+analysis\s+of\b", "Nominalization 'perform an analysis of' (use 'analyze')", None),
+        ("nominalization-investigation", 2, "syntactic", 2.0, r"\bconduct\s+an\s+investigation\s+into\b", "Nominalization 'conduct an investigation into' (use 'investigate')", None),
+        ("nominalization-description", 2, "syntactic", 2.0, r"\bprovide\s+a\s+description\s+of\b", "Nominalization 'provide a description of' (use 'describe')", None),
+        ("nominalization-determination", 2, "syntactic", 2.0, r"\bmake\s+a\s+determination\s+of\b", "Nominalization 'make a determination of' (use 'determine')", None),
+        ("nominalization-role", 2, "syntactic", 2.2, r"\bplays?\s+a\s+(?:pivotal|crucial|key|vital|central|significant)\s+role\s+in\b", "Padded frame 'plays a ... role in'", None),
+        ("the-of-chain", 2, "syntactic", 1.5, r"\bthe\s+[a-z]{3,}\s+of\s+(?:the\s+)?[a-z]{3,}\s+of\b", "Prepositional 'the <noun> of <noun> of' chain", None),
+        ("worth-mentioning", 2, "syntactic", 1.8, r"\b(?:It\s+bears\s+mentioning\s+that|Needless\s+to\s+say,)\b", "Empty filler phrase", None),
+    ]
+    return [
+        PatternRule(
+            rule_id=rid,
+            layer=layer,
+            category=cat,
+            weight=w,
+            regex=re.compile(pat, re.IGNORECASE),
+            message=msg,
+            modes=modes,
+        )
+        for rid, layer, cat, w, pat, msg, modes in raw
+    ]
+
+
+PATTERN_RULES = _compile_rules()
+
+
+def _strip_tex_comment(line: str) -> str:
+    """Remove unescaped LaTeX % comments from a line."""
+    i = 0
+    while i < len(line):
+        if line[i] == "%":
+            bs = 0
+            j = i - 1
+            while j >= 0 and line[j] == "\\":
+                bs += 1
+                j -= 1
+            if bs % 2 == 0:
+                return line[:i]
+        i += 1
+    return line
+
+
+def _mask_inline_non_prose(text: str, is_tex: bool) -> str:
+    """Mask inline code, URLs, CLI flags, and inline math with spaces to preserve offsets."""
+    chars = list(text)
+
+    def blank(start: int, end: int) -> None:
+        for idx in range(start, end):
+            if chars[idx] != "\n":
+                chars[idx] = " "
+
+    for m in INLINE_CODE_RE.finditer(text):
+        blank(m.start(), m.end())
+    for m in URL_RE.finditer(text):
+        blank(m.start(), m.end())
+    for m in CLI_FLAG_RE.finditer(text):
+        blank(m.start(), m.end())
+    for m in INLINE_MATH_DOLLAR_RE.finditer(text):
+        blank(m.start(), m.end())
+    if is_tex:
+        for m in INLINE_MATH_PAREN_RE.finditer(text):
+            blank(m.start(), m.end())
+    return "".join(chars)
+
+
+def _neutralize_inline_for_words(text: str, is_tex: bool) -> str:
+    """Replace inline code/math/URLs with single neutral word tokens for word counting."""
+    out = INLINE_CODE_RE.sub(" codetoken ", text)
+    out = URL_RE.sub(" urltoken ", out)
+    out = INLINE_MATH_DOLLAR_RE.sub(" mathtoken ", out)
+    if is_tex:
+        out = INLINE_MATH_PAREN_RE.sub(" mathtoken ", out)
+    return out
+
+
+def read_input_file(path: str) -> Tuple[str, str]:
+    """Read .md, .tex, .docx, or .txt file and return (text, ext)."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".docx":
+        with zipfile.ZipFile(path, "r") as zf:
+            if "word/document.xml" not in zf.namelist():
+                raise ValueError(f"Invalid .docx file (missing word/document.xml): {path}")
+            xml_bytes = zf.read("word/document.xml")
+        root = ET.fromstring(xml_bytes)
+        paragraphs: List[str] = []
+        for elem in root.iter():
+            tag = elem.tag.split("}")[-1]
+            if tag == "p":
+                chunks: List[str] = []
+                for child in elem.iter():
+                    ctag = child.tag.split("}")[-1]
+                    if ctag == "t" and child.text:
+                        chunks.append(child.text)
+                    elif ctag == "tab":
+                        chunks.append("\t")
+                    elif ctag in ("br", "cr"):
+                        chunks.append("\n")
+                p_text = html.unescape("".join(chunks)).strip()
+                if p_text:
+                    paragraphs.append(p_text)
+        return "\n\n".join(paragraphs), ".docx"
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        return f.read(), ext or ".txt"
+
+
+def detect_mode(text: str, ext: str = "") -> str:
+    """Heuristically classify text into research, technical, everyday, or narrative."""
+    sample = text[:8000]
+    research_hits = len(
+        re.findall(
+            r"(\\cite|\\begin\{|p\s*[<>=]\s*0\.\d+|\bet\s+al\.|\bANOVA\b|\bhypothesis\b|\bmethodology\b|\bFig\.\s*\d|\bTable\s+\d)",
+            sample,
+            re.IGNORECASE,
+        )
+    )
+    if ext == ".tex" or research_hits >= 2:
+        return "research"
+
+    tech_hits = len(
+        re.findall(
+            r"(```|`[^`]+`|--[a-z][a-z0-9-]+|\b(?:CLI|API|RFC|ADR|SDK|endpoint|latency|stdout|stdin|pytest|pip|npm)\b)",
+            sample,
+        )
+    )
+    if tech_hits >= 3:
+        return "technical"
+
+    narrative_hits = len(
+        re.findall(
+            r"(“[^”]+”|\"[^\"]+\"\s+(?:she|he|they)\s+said|\b(?:walked|stared|whispered|remembered|kitchen|hallway)\b)",
+            sample,
+            re.IGNORECASE,
+        )
+    )
+    if narrative_hits >= 3:
+        return "narrative"
+
+    return "everyday"
+
+
+@dataclass
+class ParagraphBlock:
+    lines: List[Tuple[int, str]]
+    is_heading: bool = False
+
+    def unwrap(self, is_tex: bool) -> Tuple[str, str, List[Tuple[int, int, int]]]:
+        """Return (unwrapped_raw, unwrapped_masked, [(start, end, line_no), ...])."""
+        raw_parts: List[str] = []
+        masked_parts: List[str] = []
+        spans: List[Tuple[int, int, int]] = []
+        offset = 0
+        for idx, (line_no, line_text) in enumerate(self.lines):
+            stripped = line_text.strip()
+            if stripped.startswith(">"):
+                stripped = stripped.lstrip(">").lstrip()
+            masked = _mask_inline_non_prose(stripped, is_tex)
+            if idx > 0:
+                raw_parts.append(" ")
+                masked_parts.append(" ")
+                offset += 1
+            start = offset
+            raw_parts.append(stripped)
+            masked_parts.append(masked)
+            offset += len(stripped)
+            spans.append((start, offset, line_no))
+        return "".join(raw_parts), "".join(masked_parts), spans
+
+
+def offset_to_line(offset: int, spans: Sequence[Tuple[int, int, int]]) -> int:
+    """Map character offset in unwrapped paragraph back to exact 1-based line number."""
+    for start, end, line_no in spans:
+        if start <= offset <= end:
+            return line_no
+    return spans[-1][2] if spans else 1
+
+
+def extract_prose_blocks(text: str, ext: str) -> Tuple[List[ParagraphBlock], List[Tuple[int, str]]]:
+    """Extract paragraph blocks and active non-ignored lines while skipping code/math/comments."""
+    is_tex = ext == ".tex"
+    lines = text.splitlines()
+    blocks: List[ParagraphBlock] = []
+    active_lines: List[Tuple[int, str]] = []
+    current_lines: List[Tuple[int, str]] = []
+
+    in_ignore = False
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    in_html_comment = False
+    in_tex_display_math = False
+    tex_env_stack: List[str] = []
+
+    def flush_paragraph() -> None:
+        nonlocal current_lines
+        if current_lines:
+            blocks.append(ParagraphBlock(lines=current_lines, is_heading=False))
+            current_lines = []
+
+    start_idx = 0
+    if lines and lines[0].strip() == "---" and not is_tex:
+        for j in range(1, min(len(lines), 80)):
+            if lines[j].strip() in ("---", "..."):
+                start_idx = j + 1
+                break
+
+    for idx in range(start_idx, len(lines)):
+        line_no = idx + 1
+        raw_line = lines[idx]
+        stripped = raw_line.strip()
+
+        if IGNORE_START_HTML_RE.search(raw_line) or IGNORE_START_TEX_RE.search(raw_line):
+            flush_paragraph()
+            in_ignore = True
+            continue
+        if IGNORE_END_HTML_RE.search(raw_line) or IGNORE_END_TEX_RE.search(raw_line):
+            flush_paragraph()
+            in_ignore = False
+            continue
+        if in_ignore:
+            continue
+
+        if not in_fence:
+            fm = FENCE_OPEN_RE.match(raw_line)
+            if fm:
+                flush_paragraph()
+                in_fence = True
+                fence_char = fm.group(1)[0]
+                fence_len = len(fm.group(1))
+                continue
+        else:
+            if re.match(rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", raw_line):
+                in_fence = False
+            continue
+
+        if in_html_comment:
+            if "-->" in raw_line:
+                in_html_comment = False
+            continue
+        if "<!--" in raw_line:
+            if "-->" not in raw_line:
+                flush_paragraph()
+                in_html_comment = True
+                continue
+            raw_line = re.sub(r"<!--.*?-->", "", raw_line)
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+
+        if in_tex_display_math:
+            if "$$" in raw_line or "\\]" in raw_line:
+                in_tex_display_math = False
+            continue
+        if stripped.startswith("$$") or stripped.startswith("\\["):
+            flush_paragraph()
+            if not (stripped.endswith("$$") and len(stripped) > 2) and not stripped.endswith("\\]"):
+                in_tex_display_math = True
+            continue
+
+        if is_tex or "\\" in raw_line:
+            begin_m = re.findall(r"\\begin\{([^}]+)\}", raw_line)
+            end_m = re.findall(r"\\end\{([^}]+)\}", raw_line)
+            for env in begin_m:
+                if env in SKIP_TEX_ENVS:
+                    flush_paragraph()
+                    tex_env_stack.append(env)
+            if tex_env_stack:
+                for env in end_m:
+                    if tex_env_stack and tex_env_stack[-1] == env:
+                        tex_env_stack.pop()
+                continue
+
+        if is_tex or stripped.startswith("%"):
+            cleaned = _strip_tex_comment(raw_line)
+            if not cleaned.strip():
+                continue
+            raw_line = cleaned
+            stripped = raw_line.strip()
+
+        if not stripped:
+            flush_paragraph()
+            continue
+
+        if MD_HR_RE.match(raw_line):
+            flush_paragraph()
+            continue
+
+        if is_tex and TEX_PREAMBLE_RE.match(raw_line):
+            flush_paragraph()
+            continue
+
+        active_lines.append((line_no, raw_line))
+
+        if MD_HEADING_RE.match(raw_line) or (is_tex and TEX_SECTION_RE.match(raw_line)):
+            flush_paragraph()
+            blocks.append(ParagraphBlock(lines=[(line_no, raw_line)], is_heading=True))
+            continue
+
+        if re.match(r"^\s*(?:[-*+]|\d+[.)])\s+", raw_line):
+            flush_paragraph()
+            current_lines.append((line_no, raw_line))
+            flush_paragraph()
+            continue
+
+        current_lines.append((line_no, raw_line))
+
+    flush_paragraph()
+    return blocks, active_lines
+
+
+def split_sentences(text: str) -> List[str]:
+    """Split text into sentences while protecting academic abbreviations and decimals."""
+    if not text.strip():
+        return []
+    sentinel = "\ue000"
+    masked = re.sub(r"(?<=\d)\.(?=\d)", sentinel, text)
+    masked = masked.replace("...", sentinel * 3)
+    for pat in ABBREV_PATTERNS:
+        masked = pat.sub(lambda m: m.group(0).replace(".", sentinel), masked)
+    masked = re.sub(r"\b([A-Z])\.(?=\s+[A-Z])", lambda m: m.group(1) + sentinel, masked)
+
+    parts = re.split(r"(?<=[.!?])(?:[\"”’)\]]*)\s+", masked.strip())
+    sentences: List[str] = []
+    for part in parts:
+        restored = part.replace(sentinel, ".").strip()
+        if restored and WORD_RE.search(restored):
+            sentences.append(restored)
+    return sentences
+
+
+def count_words(text: str, is_tex: bool = False) -> int:
+    neutral = _neutralize_inline_for_words(text, is_tex)
+    if is_tex:
+        neutral = re.sub(r"\\cite[a-z]*\*?(?:\[[^\]]*\])*\{[^}]*\}", " citetoken ", neutral)
+        neutral = re.sub(r"\\[A-Za-z]+\*?", " ", neutral)
+    return len(WORD_RE.findall(neutral))
+
+
+def _pstdev_cv(values: Sequence[float]) -> float:
+    if len(values) < 2:
+        return 0.0
+    mean = sum(values) / len(values)
+    if mean <= 0:
+        return 0.0
+    return statistics.pstdev(values) / mean
+
+
+def audit_text(text: str, mode: str = "auto", source: str = "<text>", ext: str = "") -> Dict[str, Any]:
+    """Audit text and return structured slop metrics and findings."""
+    if mode not in VALID_MODES:
+        raise ValueError(f"Invalid mode '{mode}'. Expected one of {VALID_MODES}.")
+
+    if not ext:
+        ext = os.path.splitext(source)[1].lower()
+    resolved_mode = detect_mode(text, ext) if mode == "auto" else mode
+    is_tex = ext == ".tex"
+
+    blocks, active_lines = extract_prose_blocks(text, ext)
+    findings: List[Dict[str, Any]] = []
+
+    total_words = 0
+    prose_paragraphs_words: List[int] = []
+    prose_sentences: List[Tuple[str, int]] = []
+    em_dash_count = 0
+
+    for block in blocks:
+        unwrapped_raw, unwrapped_masked, spans = block.unwrap(is_tex)
+        if not unwrapped_raw.strip():
+            continue
+
+        block_words = count_words(unwrapped_raw, is_tex)
+        total_words += block_words
+
+        if not block.is_heading:
+            em_dash_count += unwrapped_masked.count(EM_DASH_CHAR)
+            prose_paragraphs_words.append(block_words)
+
+        for rule in PATTERN_RULES:
+            if rule.modes and resolved_mode not in rule.modes:
+                continue
+            for m in rule.regex.finditer(unwrapped_masked):
+                line_no = offset_to_line(m.start(), spans)
+                findings.append(
+                    {
+                        "rule_id": rule.rule_id,
+                        "layer": rule.layer,
+                        "category": rule.category,
+                        "line": line_no,
+                        "match": unwrapped_raw[m.start() : m.end()],
+                        "message": rule.message,
+                        "weight": rule.weight,
+                    }
+                )
+
+        if not block.is_heading:
+            block_sents = split_sentences(unwrapped_raw)
+            search_pos = 0
+            for sent in block_sents:
+                pos = unwrapped_raw.find(sent[:24], search_pos)
+                if pos == -1:
+                    pos = search_pos
+                else:
+                    search_pos = pos + len(sent)
+                line_no = offset_to_line(pos, spans)
+                prose_sentences.append((sent, line_no))
+
+                sent_masked = _mask_inline_non_prose(sent, is_tex)
+                if sent_masked.count(EM_DASH_CHAR) >= 2:
+                    findings.append(
+                        {
+                            "rule_id": "em-dash-pileup",
+                            "layer": 3,
+                            "category": "formatting",
+                            "line": line_no,
+                            "match": sent[:80],
+                            "message": "Multiple em-dashes (>=2) in a single sentence",
+                            "weight": 2.5,
+                        }
+                    )
+
+    if resolved_mode == "research":
+        for idx, (sent, line_no) in enumerate(prose_sentences):
+            sent_masked = _mask_inline_non_prose(sent, is_tex)
+            if SIGNIFICANT_RE.search(sent_masked):
+                window_parts = [sent]
+                if idx > 0:
+                    window_parts.append(prose_sentences[idx - 1][0])
+                if idx + 1 < len(prose_sentences):
+                    window_parts.append(prose_sentences[idx + 1][0])
+                if not STAT_CONTEXT_RE.search(" ".join(window_parts)):
+                    for m in SIGNIFICANT_RE.finditer(sent_masked):
+                        findings.append(
+                            {
+                                "rule_id": "unsupported-significance",
+                                "layer": 1,
+                                "category": "lexical",
+                                "line": line_no,
+                                "match": sent[m.start() : m.end()],
+                                "message": "Unqualified 'significant(ly)' without nearby statistical evidence",
+                                "weight": 2.0,
+                            }
+                        )
+
+    signpost_hits: List[Tuple[int, str]] = []
+    for block in blocks:
+        _, unwrapped_masked, spans = block.unwrap(is_tex)
+        for m in SIGNPOST_RE.finditer(unwrapped_masked):
+            signpost_hits.append((offset_to_line(m.start(), spans), m.group(1)))
+    signpost_threshold = 2 if total_words < 250 else 3
+    if len(signpost_hits) >= signpost_threshold:
+        findings.append(
+            {
+                "rule_id": "formulaic-signposts",
+                "layer": 2,
+                "category": "syntactic",
+                "line": signpost_hits[0][0],
+                "match": ", ".join(h[1] for h in signpost_hits[:4]),
+                "message": f"Overuse of formulaic sentence signposts ({len(signpost_hits)} occurrences)",
+                "weight": 3.0,
+            }
+        )
+
+    consec_bold = 0
+    bold_start_line = 0
+    reported_bold_runs: Set[int] = set()
+    prev_line_no = -10
+    for line_no, line_text in active_lines:
+        if BOLD_BULLET_RE.match(line_text) and (consec_bold == 0 or line_no - prev_line_no <= 2):
+            if consec_bold == 0:
+                bold_start_line = line_no
+            consec_bold += 1
+        else:
+            if consec_bold >= 3 and bold_start_line not in reported_bold_runs:
+                reported_bold_runs.add(bold_start_line)
+                findings.append(
+                    {
+                        "rule_id": "bold-lead-bullet-wall",
+                        "layer": 3,
+                        "category": "formatting",
+                        "line": bold_start_line,
+                        "match": f"{consec_bold} consecutive bold-lead bullets",
+                        "message": f"Bold-lead bullet wall ({consec_bold} consecutive '- **Label:**' items)",
+                        "weight": 3.5,
+                    }
+                )
+            consec_bold = 1 if BOLD_BULLET_RE.match(line_text) else 0
+            bold_start_line = line_no if consec_bold else 0
+        prev_line_no = line_no
+    if consec_bold >= 3 and bold_start_line not in reported_bold_runs:
+        findings.append(
+            {
+                "rule_id": "bold-lead-bullet-wall",
+                "layer": 3,
+                "category": "formatting",
+                "line": bold_start_line,
+                "match": f"{consec_bold} consecutive bold-lead bullets",
+                "message": f"Bold-lead bullet wall ({consec_bold} consecutive '- **Label:**' items)",
+                "weight": 3.5,
+            }
+        )
+
+    emoji_lines = [ln for ln, lt in active_lines if EMOJI_BULLET_RE.match(lt)]
+    emoji_threshold = 1 if resolved_mode == "research" else 2
+    if len(emoji_lines) >= emoji_threshold:
+        findings.append(
+            {
+                "rule_id": "emoji-bullet-list",
+                "layer": 3,
+                "category": "formatting",
+                "line": emoji_lines[0],
+                "match": f"{len(emoji_lines)} emoji-prefixed lines",
+                "message": f"Emoji-bullet list formatting ({len(emoji_lines)} lines)",
+                "weight": 3.0,
+            }
+        )
+
+    triple_hits: List[Tuple[int, str]] = []
+    for block in blocks:
+        if block.is_heading:
+            continue
+        _, unwrapped_masked, spans = block.unwrap(is_tex)
+        for m in RULE_OF_THREE_RE.finditer(unwrapped_masked):
+            triple_hits.append((offset_to_line(m.start(), spans), m.group(0)))
+    if len(triple_hits) >= 3:
+        findings.append(
+            {
+                "rule_id": "rule-of-three-spam",
+                "layer": 3,
+                "category": "formatting",
+                "line": triple_hits[0][0],
+                "match": triple_hits[0][1],
+                "message": f"Rule-of-three triple-item spam ({len(triple_hits)} instances)",
+                "weight": 2.5,
+            }
+        )
+
+    em_dash_per_1k = round((em_dash_count / total_words) * 1000.0, 2) if total_words > 0 else 0.0
+    em_dash_limit = 4.0 if resolved_mode in ("research", "technical") else 6.0
+    if em_dash_count >= 2 and total_words >= 20 and em_dash_per_1k > em_dash_limit:
+        findings.append(
+            {
+                "rule_id": "em-dash-spike",
+                "layer": 3,
+                "category": "formatting",
+                "line": 1,
+                "match": f"{em_dash_per_1k}/1k",
+                "message": f"Em-dash density {em_dash_per_1k}/1k exceeds {em_dash_limit}/1k limit for {resolved_mode} mode",
+                "weight": 4.0,
+            }
+        )
+
+    sentence_word_counts = [float(count_words(s, is_tex)) for s, _ in prose_sentences]
+    sentence_length_cv = round(_pstdev_cv(sentence_word_counts), 3)
+    if len(prose_sentences) >= 8 and total_words >= 200 and sentence_length_cv < 0.28:
+        findings.append(
+            {
+                "rule_id": "monotone-sentences",
+                "layer": 4,
+                "category": "discourse",
+                "line": prose_sentences[0][1],
+                "match": f"CV={sentence_length_cv}",
+                "message": f"Monotone sentence cadence ({len(prose_sentences)} sentences, {total_words} words, CV={sentence_length_cv} < 0.28)",
+                "weight": 4.0,
+            }
+        )
+
+    paragraph_length_cv = round(_pstdev_cv([float(w) for w in prose_paragraphs_words]), 3)
+    long_paragraphs = [float(w) for w in prose_paragraphs_words if w >= 20]
+    if len(long_paragraphs) >= 5:
+        long_para_cv = _pstdev_cv(long_paragraphs)
+        if long_para_cv < 0.20:
+            findings.append(
+                {
+                    "rule_id": "uniform-paragraphs",
+                    "layer": 4,
+                    "category": "discourse",
+                    "line": 1,
+                    "match": f"{len(long_paragraphs)} paras, CV={round(long_para_cv, 3)}",
+                    "message": f"Uniform paragraph lengths ({len(long_paragraphs)} >=20w paragraphs with CV={round(long_para_cv, 3)} < 0.20)",
+                    "weight": 4.0,
+                }
+            )
+
+    openers: List[Tuple[str, int]] = []
+    for sent, line_no in prose_sentences:
+        m = re.match(r"^\s*[\"“'(\[]*([A-Za-z]+)", sent)
+        if m:
+            openers.append((m.group(1).lower(), line_no))
+    if openers:
+        flagged_opener = False
+        run_word = openers[0][0]
+        run_len = 1
+        run_line = openers[0][1]
+        for w, ln in openers[1:]:
+            if w == run_word:
+                run_len += 1
+                if run_len == 3:
+                    findings.append(
+                        {
+                            "rule_id": "repeated-openers",
+                            "layer": 4,
+                            "category": "discourse",
+                            "line": run_line,
+                            "match": run_word,
+                            "message": f"Repeated sentence opener '{run_word}' (>=3 consecutive sentences)",
+                            "weight": 3.5,
+                        }
+                    )
+                    flagged_opener = True
+                    break
+            else:
+                run_word = w
+                run_len = 1
+                run_line = ln
+        if not flagged_opener and len(openers) >= 4:
+            counts = Counter(w for w, _ in openers)
+            max_count = max(counts.values())
+            if max_count / len(openers) >= 0.35:
+                top_word = sorted(w for w, c in counts.items() if c == max_count)[0]
+                first_line = next(ln for w, ln in openers if w == top_word)
+                pct = round((max_count / len(openers)) * 100.0, 1)
+                findings.append(
+                    {
+                        "rule_id": "repeated-openers",
+                        "layer": 4,
+                        "category": "discourse",
+                        "line": first_line,
+                        "match": top_word,
+                        "message": f"Repeated sentence opener '{top_word}' ({max_count}/{len(openers)} sentences, {pct}%)",
+                        "weight": 3.5,
+                    }
+                )
+
+    findings.sort(key=lambda f: (f["line"], f["layer"], f["rule_id"]))
+
+    category_counts = {"lexical": 0, "syntactic": 0, "formatting": 0, "discourse": 0}
+    total_weight = 0.0
+    for f in findings:
+        category_counts[f["category"]] = category_counts.get(f["category"], 0) + 1
+        total_weight += float(f["weight"])
+
+    slop_index = round((total_weight / max(total_words, 100)) * 1000.0, 2) if total_words > 0 else 0.0
+    if slop_index < 5.0:
+        band = "clean"
+    elif slop_index < 15.0:
+        band = "mild"
+    elif slop_index < 30.0:
+        band = "heavy"
+    else:
+        band = "severe"
+
+    return {
+        "source": source,
+        "mode": resolved_mode,
+        "words": total_words,
+        "sentences": len(prose_sentences),
+        "paragraphs": len(prose_paragraphs_words),
+        "slop_index": slop_index,
+        "band": band,
+        "em_dash_count": em_dash_count,
+        "em_dash_per_1k": em_dash_per_1k,
+        "sentence_length_cv": sentence_length_cv,
+        "paragraph_length_cv": paragraph_length_cv,
+        "category_counts": category_counts,
+        "findings": findings,
+    }
+
+
+def format_human_report(result: Dict[str, Any]) -> str:
+    lines = [
+        f"File: {result['source']} (mode={result['mode']})",
+        f"Slop Index: {result['slop_index']:.2f} [{result['band']}] | "
+        f"Words: {result['words']} | Sentences: {result['sentences']} | Paragraphs: {result['paragraphs']}",
+        f"Em-dashes/1k: {result['em_dash_per_1k']:.2f} | "
+        f"Sentence CV: {result['sentence_length_cv']:.3f} | Paragraph CV: {result['paragraph_length_cv']:.3f}",
+        f"Categories: lexical={result['category_counts']['lexical']}, "
+        f"syntactic={result['category_counts']['syntactic']}, "
+        f"formatting={result['category_counts']['formatting']}, "
+        f"discourse={result['category_counts']['discourse']}",
+    ]
+    if result["findings"]:
+        lines.append("Findings:")
+        for f in result["findings"]:
+            lines.append(f"  L{f['line']} [{f['category']}/{f['rule_id']}] {f['message']} (\"{f['match']}\")")
+    else:
+        lines.append("Findings: none")
+    return "\n".join(lines)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="audit.py",
+        description="Audit prose for AI-slop patterns offline (Python 3.9+ stdlib).",
+    )
+    parser.add_argument("paths", nargs="*", help="Input file path(s) (.md, .tex, .docx, .txt)")
+    parser.add_argument("--stdin", action="store_true", help="Read text from standard input")
+    parser.add_argument("--mode", choices=VALID_MODES, default="auto", help="Writing mode (default: auto)")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument("--max", dest="max_slop", type=float, default=None, help="Fail (exit 1) if slop_index > FLOAT")
+    parser.add_argument("--quiet", action="store_true", help="Suppress stdout report")
+
+    args = parser.parse_args(argv)
+    if not args.paths and not args.stdin:
+        parser.error("Provide at least one file path or --stdin.")
+
+    results: List[Dict[str, Any]] = []
+    if args.stdin:
+        stdin_text = sys.stdin.read()
+        results.append(audit_text(stdin_text, mode=args.mode, source="<stdin>", ext=".txt"))
+
+    for path in args.paths:
+        if not os.path.isfile(path):
+            print(f"Error: file not found: {path}", file=sys.stderr)
+            return 2
+        try:
+            content, ext = read_input_file(path)
+        except Exception as exc:
+            print(f"Error reading {path}: {exc}", file=sys.stderr)
+            return 2
+        results.append(audit_text(content, mode=args.mode, source=path, ext=ext))
+
+    exceeded = args.max_slop is not None and any(r["slop_index"] > args.max_slop for r in results)
+
+    if not args.quiet:
+        if args.json:
+            payload: Any = results[0] if len(results) == 1 else {
+                "files": results,
+                "max_slop_index": max(r["slop_index"] for r in results),
+                "exceeded": exceeded,
+            }
+            print(json.dumps(payload, indent=2))
+        else:
+            print("\n\n".join(format_human_report(r) for r in results))
+
+    return 1 if exceeded else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
