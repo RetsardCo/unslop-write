@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336" width="880" height="336" role="img" aria-label="unslop-write Editorial Proofreading Specimen and Verified Benchmarks">
+  <title>unslop-write Editorial Proofreading Specimen and Verified Benchmarks</title>
+  <desc>Editorial redline proof showing citation and statistical preservation alongside offline benchmark figures.</desc>
+  <rect x="0" y="0" width="880" height="336" rx="10" fill="#0D1117" stroke="#272D36" stroke-width="1"/>
+  <text x="36" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.1" fill="#9CA0A6">UNSLOP-WRITE  &#xB7;  OFFLINE PROSE AUDIT &amp; VERIFICATION GATE</text>
+  <text x="844" y="34" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">Python 3.9+ stdlib  &#xB7;  Zero network</text>
+  <line x1="36" y1="48" x2="844" y2="48" stroke="#272D36" stroke-width="1"/>
+  <rect x="36" y="64" width="808" height="150" rx="6" fill="#141921" stroke="#272D36" stroke-width="1"/>
+  <text x="56" y="88" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#EF7D74">REDLINE SPECIMEN</text>
+  <text x="824" y="88" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#7AA2D4">Slop Index 53.0 &#x2192; 0.0  &#xB7;  0 citations dropped  &#xB7;  0 facts invented</text>
+  <line x1="56" y1="100" x2="824" y2="100" stroke="#1C222B" stroke-width="1"/>
+  <text x="56" y="128" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15.5" fill="#F0EFEA"><tspan fill="#EF7D74" text-decoration="line-through">In today&#x27;s rapidly evolving landscape,</tspan> Adaptive quantization encoders bound</text>
+  <text x="56" y="158" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15.5" fill="#F0EFEA">symbol-rate variance across 48 nodes <tspan font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#7AA2D4">\cite{smith2024, lee2025}</tspan>, cutting</text>
+  <text x="56" y="188" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15.5" fill="#F0EFEA">overhead and raising stability (<tspan font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#7AA2D4">p &lt; 0.01, 95% CI 7.1&#x2013;11.7 kbps</tspan>).</text>
+  <line x1="36" y1="234" x2="844" y2="234" stroke="#272D36" stroke-width="1"/>
+  <line x1="238" y1="252" x2="238" y2="314" stroke="#272D36" stroke-width="1"/>
+  <line x1="440" y1="252" x2="440" y2="314" stroke="#272D36" stroke-width="1"/>
+  <line x1="642" y1="252" x2="642" y2="314" stroke="#272D36" stroke-width="1"/>
+  <text x="36" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">85%&#x2013;100%</text>
+  <text x="36" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Pre-LLM clean rate</text>
+  <text x="36" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">4 held-out modes · AUROC 0.97</text>
+  <text x="256" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#7AA2D4">1.0000</text>
+  <text x="256" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Verify Gate F1 (n = 140)</text>
+  <text x="256" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">100% recall · 0% false alarms</text>
+  <text x="458" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">40 / 40</text>
+  <text x="458" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Trigger routing</text>
+  <text x="458" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">20 positive · 20 near-miss</text>
+  <text x="660" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">48.8 ms</text>
+  <text x="660" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Median per 2k words</text>
+  <text x="660" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">41,252 words/s (.md stdlib)</text>
+</svg>

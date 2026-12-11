@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 482" width="880" height="482" role="img" aria-label="Deterministic Verification Gate Across 150 Labeled Pairs">
+  <title>Deterministic Verification Gate Across 150 Labeled Pairs</title>
+  <desc>Two-column verification ledger showing catch rates across 14 adversarial classes, 40 clean rewrites, and 10 out-of-scope semantic probes.</desc>
+  <rect x="0" y="0" width="880" height="482" rx="10" fill="#0D1117" stroke="#272D36" stroke-width="1"/>
+  <text x="36" y="38" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="20" font-weight="600" letter-spacing="-0.2" fill="#F0EFEA">Deterministic Verification Gate Across 150 Labeled Pairs</text>
+  <text x="36" y="60" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#9CA0A6">Offline adversarial mutations (n = 100), clean rewrites (n = 40), and explicit semantic boundary probes (n = 10)</text>
+  <line x1="36" y1="76" x2="844" y2="76" stroke="#272D36" stroke-width="1"/>
+  <text x="36" y="98" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.0" fill="#9CA0A6">ADVERSARIAL MUTATIONS CAUGHT</text>
+  <text x="478" y="98" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7AA2D4">100 / 100 (100%)</text>
+  <text x="36" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.9" fill="#9CA0A6">CITATIONS</text>
+  <text x="36" y="136" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">BibTeX \cite keys</text>
+  <rect x="330" y="129" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="129" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="136" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="155" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">BibLaTeX &amp; natbib</text>
+  <rect x="330" y="148" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="148" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="155" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Numeric citation ranges</text>
+  <rect x="330" y="167" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="167" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="174" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="193" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Author-year &amp; prefixes</text>
+  <rect x="330" y="186" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="186" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="193" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">8/8</text>
+  <text x="36" y="212" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Footnotes &amp; brackets</text>
+  <rect x="330" y="205" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="205" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="212" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="234" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.9" fill="#9CA0A6">QUANTITATIVE &amp; TECHNICAL</text>
+  <text x="36" y="252" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">LaTeX escaped percent</text>
+  <rect x="330" y="245" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="245" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="252" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="271" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Statistical tests &amp; CIs</text>
+  <rect x="330" y="264" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="264" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="271" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">8/8</text>
+  <text x="36" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Signed, sci &amp; unit values</text>
+  <rect x="330" y="283" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="283" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="290" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Duplicate number drops</text>
+  <rect x="330" y="302" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="302" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="309" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="328" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Code, math &amp; URLs</text>
+  <rect x="330" y="321" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="321" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="328" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="350" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.9" fill="#9CA0A6">FABRICATION &amp; BOUNDS</text>
+  <text x="36" y="368" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Temporal &amp; date claims</text>
+  <rect x="330" y="361" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="361" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="368" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="387" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Entities &amp; acronyms</text>
+  <rect x="330" y="380" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="380" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="387" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="406" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Ungrounded emotions</text>
+  <rect x="330" y="399" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="399" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="406" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <text x="36" y="425" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Placeholders &amp; length</text>
+  <rect x="330" y="418" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="330" y="418" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="478" y="425" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">7/7</text>
+  <line x1="502" y1="90" x2="502" y2="428" stroke="#272D36" stroke-width="1"/>
+  <text x="526" y="98" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.0" fill="#9CA0A6">CLEAN REWRITES PASSED</text>
+  <text x="844" y="98" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7AA2D4">40 / 40 (0% FAR)</text>
+  <text x="526" y="124" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Research mode</text>
+  <rect x="708" y="117" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="708" y="117" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="844" y="124" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">10/10</text>
+  <text x="526" y="146" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Technical mode</text>
+  <rect x="708" y="139" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="708" y="139" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="844" y="146" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">10/10</text>
+  <text x="526" y="168" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Everyday mode</text>
+  <rect x="708" y="161" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="708" y="161" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="844" y="168" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">10/10</text>
+  <text x="526" y="190" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Narrative mode</text>
+  <rect x="708" y="183" width="72" height="5" rx="2.5" fill="#212730"/>
+  <rect x="708" y="183" width="72.0" height="5" rx="2.5" fill="#7AA2D4"/>
+  <text x="844" y="190" text-anchor="end" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">10/10</text>
+  <line x1="526" y1="208" x2="844" y2="208" stroke="#1C222B" stroke-width="1"/>
+  <text x="526" y="228" font-family="'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11" fill="#9CA0A6">TP = 100  &#xB7;  FP = 0  &#xB7;  TN = 40  &#xB7;  FN = 0</text>
+  <text x="526" y="246" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Recall 100.0%  &#xB7;  Precision 100.0%  &#xB7;  F1 1.0000</text>
+  <rect x="526" y="274" width="318" height="148" rx="6" fill="#291619" stroke="#EF7D74" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="542" y="298" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="0.9" fill="#EF7D74">EXPLICIT BOUNDARY  &#xB7;  0 / 10 CAUGHT</text>
+  <text x="542" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">Pure semantic inversions &#x2014; such as swapping</text>
+  <text x="542" y="344" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">values between entities or flipping polarity</text>
+  <text x="542" y="364" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">while preserving every number &#x2014; sit outside</text>
+  <text x="542" y="384" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#F0EFEA">lexical checks and require human review.</text>
+  <line x1="36" y1="444" x2="844" y2="444" stroke="#272D36" stroke-width="1"/>
+  <text x="36" y="464" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#9CA0A6">Source: benchmarks/results/verify-gate.json  &#xB7;  Reproduce offline: python benchmarks/verify_gate/run.py --strict</text>
+</svg>

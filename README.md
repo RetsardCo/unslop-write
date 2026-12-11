@@ -2,23 +2,16 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/hero-dark.svg?v=2">
-    <source media="(prefers-color-scheme: light)" srcset="docs/charts/hero-light.svg?v=2">
-    <img alt="unslop-write offline prose audit, mode rewrite, and factual verification pipeline" src="docs/charts/hero-light.svg?v=2">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/hero-editorial-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/charts/hero-editorial-light.svg">
+    <img alt="unslop-write editorial redline proof and offline benchmark figures" src="docs/charts/hero-editorial-light.svg">
   </picture>
 </p>
 
-[![CI](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml/badge.svg)](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0072B2.svg)](LICENSE)
-[![Python 3.9+ stdlib](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB.svg)](skills/unslop-write/scripts/audit.py)
-[![100% Offline](https://img.shields.io/badge/Network-100%25%20Offline-009E73.svg)](SECURITY.md)
-[![Universal Agent Skill](https://img.shields.io/badge/Agent%20Skill-Universal-6f42c1.svg)](skills/unslop-write/SKILL.md)
-
-[![Version 1.2.0](https://img.shields.io/badge/Release-v1.2.0-0072B2.svg)](CHANGELOG.md)
-[![Verify Gate F1 1.0](https://img.shields.io/badge/Verify%20Gate-F1%201.0000-009E73.svg)](benchmarks/results/verify-gate.json)
-[![Trigger Evals 40/40](https://img.shields.io/badge/Triggers-40%2F40%20(100%25)-E69F00.svg)](benchmarks/results/trigger-evals.json)
-[![AUROC 0.97](https://img.shields.io/badge/2024--25%20Cohort%20AUROC-0.97-56B4E9.svg)](benchmarks/results/calibration.json)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-2ea44f.svg)](CONTRIBUTING.md)
+[![CI](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-334155.svg?style=flat-square&labelColor=1e293b)](LICENSE)
+[![Python 3.9+ stdlib](https://img.shields.io/badge/Python-3.9%2B%20stdlib-1e3a5f.svg?style=flat-square&labelColor=1e293b)](skills/unslop-write/scripts/audit.py)
+[![Version 1.2.0](https://img.shields.io/badge/Release-v1.2.0-334155.svg?style=flat-square&labelColor=1e293b)](CHANGELOG.md)
 
 **Works with:** Claude Code · Antigravity · OpenAI Codex · Cursor · Windsurf · GitHub Copilot · Gemini CLI · OpenCode · Cline
 
@@ -157,9 +150,9 @@ All numbers below come directly from committed offline JSON outputs in [`benchma
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/calibration-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/charts/calibration-light.svg">
-    <img alt="Tier 1 calibration clean rates across four genres and ESL proxy splits" src="docs/charts/calibration-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/calibration-editorial-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/charts/calibration-editorial-light.svg">
+    <img alt="Tier 1 calibration clean rates across four genres and ESL proxy splits" src="docs/charts/calibration-editorial-light.svg">
   </picture>
 </p>
 
@@ -185,9 +178,9 @@ Across held-out pre-LLM human corpora, `audit.py` passes `85.0%` of OpenAlex 201
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/verify-gate-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/charts/verify-gate-light.svg">
-    <img alt="Tier 2 verify-gate catch rates across 14 adversarial classes and 40 clean rewrites" src="docs/charts/verify-gate-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/verify-editorial-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/charts/verify-editorial-light.svg">
+    <img alt="Tier 2 verify-gate catch rates across 14 adversarial classes and 40 clean rewrites" src="docs/charts/verify-editorial-light.svg">
   </picture>
 </p>
 

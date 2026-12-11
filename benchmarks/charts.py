@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure Python stdlib SVG chart generator with Okabe-Ito colorblind-safe palettes."""
+"""Pure Python stdlib editorial SVG chart generator (light & dark themes)."""
 
 from __future__ import annotations
 
@@ -15,41 +15,47 @@ REPO_ROOT = BENCH_DIR.parent
 RESULTS_DIR = BENCH_DIR / "results"
 OUT_DIR = REPO_ROOT / "docs" / "charts"
 
-FONT_STACK = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-MONO_STACK = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+SERIF_STACK = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif"
+SANS_STACK = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+MONO_STACK = "'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace"
 
 THEMES: Dict[str, Dict[str, str]] = {
     "light": {
         "bg": "#FFFFFF",
-        "panel": "#F8FAFC",
-        "border": "#CBD5E1",
-        "grid": "#E2E8F0",
-        "text": "#0F172A",
-        "muted": "#475569",
-        "blue": "#0072B2",
-        "sky": "#56B4E9",
-        "green": "#009E73",
-        "amber": "#E69F00",
-        "vermilion": "#D55E00",
-        "purple": "#CC79A7",
-        "bar_bg": "#E2E8F0",
+        "surface": "#F7F6F2",
+        "rule": "#E2E0D8",
+        "grid": "#EEEDE8",
+        "ink": "#141413",
+        "ink_muted": "#55544F",
+        "accent_verify": "#1E3A5F",
+        "accent_secondary": "#4E5B6B",
+        "accent_redline": "#B91C1C",
+        "redline_tint": "#FEF2F2",
+        "bar_bg": "#E7E5DC",
     },
     "dark": {
         "bg": "#0D1117",
-        "panel": "#161B22",
-        "border": "#30363D",
-        "grid": "#21262D",
-        "text": "#F0F6FC",
-        "muted": "#8B949E",
-        "blue": "#56B4E9",
-        "sky": "#7CC7F2",
-        "green": "#1ABC9C",
-        "amber": "#E69F00",
-        "vermilion": "#E66C37",
-        "purple": "#CC79A7",
-        "bar_bg": "#21262D",
+        "surface": "#141921",
+        "rule": "#272D36",
+        "grid": "#1C222B",
+        "ink": "#F0EFEA",
+        "ink_muted": "#9CA0A6",
+        "accent_verify": "#7AA2D4",
+        "accent_secondary": "#8C94A0",
+        "accent_redline": "#EF7D74",
+        "redline_tint": "#291619",
+        "bar_bg": "#212730",
     },
 }
+
+LEGACY_FILES = (
+    "hero-light.svg",
+    "hero-dark.svg",
+    "calibration-light.svg",
+    "calibration-dark.svg",
+    "verify-gate-light.svg",
+    "verify-gate-dark.svg",
+)
 
 
 def _esc(val: Any) -> str:
@@ -58,10 +64,16 @@ def _esc(val: Any) -> str:
 
 def _svg_header(width: int, height: int, title: str, desc: str, theme: Dict[str, str]) -> List[str]:
     return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{_esc(title)}">',
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+            f'width="{width}" height="{height}" role="img" aria-label="{_esc(title)}">'
+        ),
         f"  <title>{_esc(title)}</title>",
         f"  <desc>{_esc(desc)}</desc>",
-        f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="{theme["bg"]}" stroke="{theme["border"]}" stroke-width="1"/>',
+        (
+            f'  <rect x="0" y="0" width="{width}" height="{height}" rx="10" '
+            f'fill="{theme["bg"]}" stroke="{theme["rule"]}" stroke-width="1"/>'
+        ),
     ]
 
 
@@ -73,112 +85,118 @@ def _render_hero(
     trig: Dict[str, Any],
 ) -> str:
     t = THEMES[theme_name]
-    w, h = 880, 340
+    w, h = 880, 336
     lines = _svg_header(
         w,
         h,
-        "unslop-write Offline Pipeline and Verified Metrics",
-        "Three-stage offline prose auditing, mode-aware rewriting, and factual verification metrics.",
+        "unslop-write Editorial Proofreading Specimen and Verified Benchmarks",
+        "Editorial redline proof showing citation and statistical preservation alongside offline benchmark figures.",
         t,
     )
 
+    # Top eyebrow bar
     lines.append(
-        f'  <text x="28" y="38" font-family="{FONT_STACK}" font-size="19" font-weight="700" fill="{t["text"]}">'
-        f"unslop-write — Offline Audit, Register Rewrite &amp; Verification Gate</text>"
+        f'  <text x="36" y="34" font-family="{SANS_STACK}" font-size="10" font-weight="600" '
+        f'letter-spacing="1.1" fill="{t["ink_muted"]}">'
+        f"UNSLOP-WRITE  &#xB7;  OFFLINE PROSE AUDIT &amp; VERIFICATION GATE</text>"
     )
     lines.append(
-        f'  <text x="28" y="60" font-family="{FONT_STACK}" font-size="12.5" fill="{t["muted"]}">'
-        f"100% Python 3.9+ stdlib | Zero network calls | Preserves citations, stats, LaTeX math, code &amp; dates</text>"
+        f'  <text x="844" y="34" text-anchor="end" font-family="{SANS_STACK}" font-size="10.5" '
+        f'fill="{t["ink_muted"]}">Python 3.9+ stdlib  &#xB7;  Zero network</text>'
+    )
+    lines.append(f'  <line x1="36" y1="48" x2="844" y2="48" stroke="{t["rule"]}" stroke-width="1"/>')
+
+    # Editorial Proofreader's Redline Specimen sheet
+    lines.append(
+        f'  <rect x="36" y="64" width="808" height="150" rx="6" '
+        f'fill="{t["surface"]}" stroke="{t["rule"]}" stroke-width="1"/>'
+    )
+    lines.append(
+        f'  <text x="56" y="88" font-family="{SANS_STACK}" font-size="9.5" font-weight="600" '
+        f'letter-spacing="1.1" fill="{t["accent_redline"]}">REDLINE SPECIMEN</text>'
+    )
+    lines.append(
+        f'  <text x="824" y="88" text-anchor="end" font-family="{MONO_STACK}" font-size="10.5" '
+        f'fill="{t["accent_verify"]}">Slop Index 53.0 &#x2192; 0.0  &#xB7;  0 citations dropped  &#xB7;  0 facts invented</text>'
+    )
+    lines.append(f'  <line x1="56" y1="100" x2="824" y2="100" stroke="{t["grid"]}" stroke-width="1"/>')
+
+    # Three flowing editorial serif lines using <tspan> so browser typography never collides
+    lines.append(
+        f'  <text x="56" y="128" font-family="{SERIF_STACK}" font-size="15.5" fill="{t["ink"]}">'
+        f'<tspan fill="{t["accent_redline"]}" text-decoration="line-through">In today&#x27;s rapidly evolving landscape,</tspan>'
+        f" Adaptive quantization encoders bound</text>"
+    )
+    lines.append(
+        f'  <text x="56" y="158" font-family="{SERIF_STACK}" font-size="15.5" fill="{t["ink"]}">'
+        f"symbol-rate variance across 48 nodes "
+        f'<tspan font-family="{MONO_STACK}" font-size="13" font-weight="600" fill="{t["accent_verify"]}">\\cite{{smith2024, lee2025}}</tspan>'
+        f", cutting</text>"
+    )
+    lines.append(
+        f'  <text x="56" y="188" font-family="{SERIF_STACK}" font-size="15.5" fill="{t["ink"]}">'
+        f"overhead and raising stability ("
+        f'<tspan font-family="{MONO_STACK}" font-size="13" font-weight="600" fill="{t["accent_verify"]}">p &lt; 0.01, 95% CI 7.1&#x2013;11.7 kbps</tspan>'
+        f").</text>"
     )
 
-    # 3 pipeline boxes across top
-    stages = [
-        ("1. audit.py", "4-layer ~55+ pattern score", "Slop Index, CV &amp; em-dash density", t["blue"]),
-        ("2. Mode Rules", "research | technical | everyday | narrative", "Top-down edit, ESL-safe register", t["amber"]),
-        ("3. verify_edit.py", "Anti-fabrication &amp; citation gate", "Exits 1 on dropped or invented facts", t["green"]),
-    ]
-    box_w, box_h = 256, 92
-    for i, (st_title, st_sub, st_desc, accent) in enumerate(stages):
-        bx = 28 + i * 284
-        by = 80
-        lines.append(
-            f'  <rect x="{bx}" y="{by}" width="{box_w}" height="{box_h}" rx="8" fill="{t["panel"]}" stroke="{t["border"]}" stroke-width="1"/>'
-        )
-        lines.append(
-            f'  <rect x="{bx}" y="{by}" width="6" height="{box_h}" rx="3" fill="{accent}"/>'
-        )
-        lines.append(
-            f'  <text x="{bx + 18}" y="{by + 27}" font-family="{MONO_STACK}" font-size="14" font-weight="700" fill="{t["text"]}">{_esc(st_title)}</text>'
-        )
-        lines.append(
-            f'  <text x="{bx + 18}" y="{by + 50}" font-family="{FONT_STACK}" font-size="12" font-weight="600" fill="{accent}">{st_sub}</text>'
-        )
-        lines.append(
-            f'  <text x="{bx + 18}" y="{by + 72}" font-family="{FONT_STACK}" font-size="11.5" fill="{t["muted"]}">{st_desc}</text>'
-        )
-        if i < 2:
-            ax1 = bx + box_w + 5
-            ax2 = bx + box_w + 23
-            ay = by + box_h // 2
-            lines.append(
-                f'  <line x1="{ax1}" y1="{ay}" x2="{ax2 - 4}" y2="{ay}" stroke="{t["muted"]}" stroke-width="2"/>'
-            )
-            lines.append(
-                f'  <polygon points="{ax2 - 6},{ay - 4} {ax2},{ay} {ax2 - 6},{ay + 4}" fill="{t["muted"]}"/>'
-            )
+    lines.append(f'  <line x1="36" y1="234" x2="844" y2="234" stroke="{t["rule"]}" stroke-width="1"/>')
 
-    # Bottom 4 KPI cards directly from JSON
+    # Bottom 4-column typographic stat strip (plain whitespace + fine vertical hairlines)
     held = cal["held_out_clean_rates"]
     clean_rates = [held[m]["clean_rate"] for m in ("research", "technical", "everyday", "narrative")]
     min_clean = min(clean_rates) * 100.0
     max_clean = max(clean_rates) * 100.0
     sens = cal["sensitivity_2024_2025_vs_2012_2018"]
     overall_gate = gate["overall"]
-
     md_2k = next((c for c in perf["cells"] if c["format"] == ".md" and c["target_words"] == 2000), perf["cells"][0])
 
-    kpis = [
+    cols = [
         (
-            "Pre-LLM Clean Rate",
-            f"{min_clean:.0f}%–{max_clean:.0f}%",
-            f"4 held-out modes | AUROC {sens['auroc']:.4f}",
-            t["blue"],
+            36,
+            f"{min_clean:.0f}%&#x2013;{max_clean:.0f}%",
+            "Pre-LLM clean rate",
+            f"4 held-out modes \u00b7 AUROC {sens['auroc']:.2f}",
+            t["ink"],
         ),
         (
-            "Verify Gate (n=140)",
-            f"F1 = {overall_gate['f1']:.4f}",
-            f"R={overall_gate['recall']*100:.0f}% | P={overall_gate['precision']*100:.0f}% | FAR={overall_gate['far']*100:.0f}%",
-            t["green"],
+            256,
+            f"{overall_gate['f1']:.4f}",
+            f"Verify Gate F1 (n = {gate['in_scope_pairs']})",
+            f"{overall_gate['recall']*100:.0f}% recall \u00b7 {overall_gate['far']*100:.0f}% false alarms",
+            t["accent_verify"],
         ),
         (
-            "Trigger Routing",
-            f"{trig['passed']}/{trig['total']} ({trig['accuracy']*100:.0f}%)",
-            "20 positive + 20 near-miss neg",
-            t["amber"],
+            458,
+            f"{trig['passed']} / {trig['total']}",
+            "Trigger routing",
+            f"{trig['positive_count']} positive \u00b7 {trig['negative_count']} near-miss",
+            t["ink"],
         ),
         (
-            "Offline Throughput",
-            f"{md_2k['median_ms']:.1f} ms / 2k w",
-            f"{md_2k['words_per_sec']:.0f} words/sec (.md stdlib)",
-            t["purple"],
+            660,
+            f"{md_2k['median_ms']:.1f} ms",
+            "Median per 2k words",
+            f"{md_2k['words_per_sec']:,.0f} words/s (.md stdlib)",
+            t["ink"],
         ),
     ]
 
-    card_w, card_h = 194, 118
-    for i, (label, big_val, sub, accent) in enumerate(kpis):
-        cx = 28 + i * 210
-        cy = 196
+    for div_x in (238, 440, 642):
+        lines.append(f'  <line x1="{div_x}" y1="252" x2="{div_x}" y2="314" stroke="{t["rule"]}" stroke-width="1"/>')
+
+    for cx, big_val, label, sub, val_color in cols:
         lines.append(
-            f'  <rect x="{cx}" y="{cy}" width="{card_w}" height="{card_h}" rx="8" fill="{t["panel"]}" stroke="{t["border"]}" stroke-width="1"/>'
+            f'  <text x="{cx}" y="274" font-family="{SERIF_STACK}" font-size="24" font-weight="600" '
+            f'letter-spacing="-0.3" fill="{val_color}">{big_val}</text>'
         )
         lines.append(
-            f'  <text x="{cx + 14}" y="{cy + 26}" font-family="{FONT_STACK}" font-size="12" font-weight="600" fill="{t["muted"]}">{_esc(label)}</text>'
+            f'  <text x="{cx}" y="294" font-family="{SANS_STACK}" font-size="11.5" font-weight="600" '
+            f'fill="{t["ink"]}">{_esc(label)}</text>'
         )
         lines.append(
-            f'  <text x="{cx + 14}" y="{cy + 62}" font-family="{FONT_STACK}" font-size="18.5" font-weight="700" fill="{accent}">{_esc(big_val)}</text>'
-        )
-        lines.append(
-            f'  <text x="{cx + 14}" y="{cy + 94}" font-family="{FONT_STACK}" font-size="10.5" fill="{t["muted"]}">{_esc(sub)}</text>'
+            f'  <text x="{cx}" y="311" font-family="{SANS_STACK}" font-size="10.5" '
+            f'fill="{t["ink_muted"]}">{_esc(sub)}</text>'
         )
 
     lines.append("</svg>")
@@ -187,189 +205,316 @@ def _render_hero(
 
 def _render_calibration(theme_name: str, cal: Dict[str, Any]) -> str:
     t = THEMES[theme_name]
-    w, h = 880, 410
+    w, h = 880, 436
     lines = _svg_header(
         w,
         h,
-        "Tier 1 Pre-LLM Corpus Calibration and ESL Parity",
-        "Clean pass rates (< 5.0 slop index) across held-out research, technical, everyday, narrative, and ESL splits.",
+        "Pre-LLM Human Clean Rates and ESL Proxy Parity",
+        "Tufte dot-and-whisker chart of clean rates (< 5.0 slop index) on a 50% to 100% scale with Wilson 95% confidence intervals.",
         t,
     )
 
     lines.append(
-        f'  <text x="28" y="36" font-family="{FONT_STACK}" font-size="18" font-weight="700" fill="{t["text"]}">'
-        f"Tier 1 Calibration: Pre-LLM Held-Out Clean Rates (&lt; 5.0 Slop Index)</text>"
+        f'  <text x="36" y="38" font-family="{SERIF_STACK}" font-size="20" font-weight="600" '
+        f'letter-spacing="-0.2" fill="{t["ink"]}">Pre-LLM Human Clean Rates &amp; International Parity</text>'
     )
     lines.append(
-        f'  <text x="28" y="56" font-family="{FONT_STACK}" font-size="12" fill="{t["muted"]}">'
-        f"Percentage of human pre-LLM texts passing under --max 5 with Wilson 95% CIs (dashed line = 85% target)</text>"
+        f'  <text x="36" y="60" font-family="{SANS_STACK}" font-size="12" fill="{t["ink_muted"]}">'
+        f"Share of pre-LLM texts passing under --max 5 (dots show clean rate; whiskers show Wilson 95% CIs)</text>"
     )
 
     held = cal["held_out_clean_rates"]
     esl = cal["esl_parity"]
-    rows: List[Tuple[str, Dict[str, Any], str]] = [
-        (f"Research (n={held['research']['n']})", held["research"], t["blue"]),
-        (f"Technical (n={held['technical']['n']})", held["technical"], t["sky"]),
-        (f"Everyday (n={held['everyday']['n']})", held["everyday"], t["green"]),
-        (f"Narrative (n={held['narrative']['n']})", held["narrative"], t["amber"]),
-        (f"ESL Anglo Proxy (n={esl['anglophone']['n']})", esl["anglophone"], t["purple"]),
-        (f"ESL Non-Anglo Proxy (n={esl['non_anglophone']['n']})", esl["non_anglophone"], t["purple"]),
+    group1: List[Tuple[str, Dict[str, Any], str]] = [
+        (f"Research abstracts (n = {held['research']['n']})", held["research"], t["accent_verify"]),
+        (f"Technical PEPs & RFCs (n = {held['technical']['n']})", held["technical"], t["accent_verify"]),
+        (f"Everyday release notes (n = {held['everyday']['n']})", held["everyday"], t["accent_verify"]),
+        (f"Narrative literature (n = {held['narrative']['n']})", held["narrative"], t["accent_verify"]),
+    ]
+    group2: List[Tuple[str, Dict[str, Any], str]] = [
+        (f"Anglophone proxy (n = {esl['anglophone']['n']})", esl["anglophone"], t["accent_secondary"]),
+        (f"Non-Anglophone proxy (n = {esl['non_anglophone']['n']})", esl["non_anglophone"], t["accent_secondary"]),
     ]
 
-    chart_x = 225
-    chart_w = 430
-    chart_y = 84
-    row_h = 44
+    chart_x = 240
+    chart_w = 460
+    axis_min = 0.50
+    axis_span = 0.50
+    g1_y = 98
+    row_h = 38
+    g2_y = 286
+    axis_bottom = g2_y + len(group2) * row_h
 
-    # Grid lines 0..100%
-    for pct in (0, 25, 50, 75, 85, 100):
-        gx = chart_x + (pct / 100.0) * chart_w
-        is_target = pct == 85
-        stroke = t["vermilion"] if is_target else t["grid"]
-        dash = ' stroke-dasharray="5,4"' if is_target else ""
-        lines.append(
-            f'  <line x1="{gx:.1f}" y1="{chart_y - 6}" x2="{gx:.1f}" y2="{chart_y + len(rows) * row_h}" stroke="{stroke}" stroke-width="1.2"{dash}/>'
-        )
-        lbl_fill = t["vermilion"] if is_target else t["muted"]
-        lines.append(
-            f'  <text x="{gx:.1f}" y="{chart_y + len(rows) * row_h + 18}" text-anchor="middle" font-family="{FONT_STACK}" font-size="11" fill="{lbl_fill}">{pct}%</text>'
-        )
+    def x_pos(frac: float) -> float:
+        clamped = max(axis_min, min(1.0, frac))
+        return chart_x + ((clamped - axis_min) / axis_span) * chart_w
 
-    for idx, (label, st, color) in enumerate(rows):
-        ry = chart_y + idx * row_h
-        rate = float(st["clean_rate"])
-        ci_lo, ci_hi = st["clean_rate_ci_95"]
-        bar_w = rate * chart_w
+    # Grid lines 50..100% evenly spaced (92px apart)
+    for pct in (50, 60, 70, 80, 90, 100):
+        gx = x_pos(pct / 100.0)
         lines.append(
-            f'  <text x="{chart_x - 12}" y="{ry + 21}" text-anchor="end" font-family="{FONT_STACK}" font-size="12.5" font-weight="600" fill="{t["text"]}">{_esc(label)}</text>'
+            f'  <line x1="{gx:.1f}" y1="{g1_y - 6}" x2="{gx:.1f}" y2="{axis_bottom}" '
+            f'stroke="{t["grid"]}" stroke-width="1"/>'
         )
         lines.append(
-            f'  <rect x="{chart_x}" y="{ry + 6}" width="{chart_w}" height="22" rx="4" fill="{t["bar_bg"]}"/>'
-        )
-        lines.append(
-            f'  <rect x="{chart_x}" y="{ry + 6}" width="{bar_w:.1f}" height="22" rx="4" fill="{color}"/>'
-        )
-        # Wilson CI whisker
-        x_lo = chart_x + ci_lo * chart_w
-        x_hi = chart_x + ci_hi * chart_w
-        ym = ry + 17
-        lines.append(
-            f'  <line x1="{x_lo:.1f}" y1="{ym}" x2="{x_hi:.1f}" y2="{ym}" stroke="{t["text"]}" stroke-width="1.8"/>'
-        )
-        lines.append(
-            f'  <line x1="{x_lo:.1f}" y1="{ym - 4}" x2="{x_lo:.1f}" y2="{ym + 4}" stroke="{t["text"]}" stroke-width="1.8"/>'
-        )
-        lines.append(
-            f'  <line x1="{x_hi:.1f}" y1="{ym - 4}" x2="{x_hi:.1f}" y2="{ym + 4}" stroke="{t["text"]}" stroke-width="1.8"/>'
-        )
-        lines.append(
-            f'  <text x="{chart_x + chart_w + 10}" y="{ry + 21}" font-family="{MONO_STACK}" font-size="11.5" font-weight="600" fill="{t["text"]}">'
-            f"{rate*100:.1f}% ({st['clean_count']}/{st['n']})</text>"
+            f'  <text x="{gx:.1f}" y="{axis_bottom + 18}" text-anchor="middle" '
+            f'font-family="{SANS_STACK}" font-size="11" fill="{t["ink_muted"]}">{pct}%</text>'
         )
 
-    # Bottom summary strip
+    # 85% floor dashed rule labeled cleanly at TOP
+    tx = x_pos(0.85)
+    lines.append(
+        f'  <line x1="{tx:.1f}" y1="{g1_y - 6}" x2="{tx:.1f}" y2="{axis_bottom}" '
+        f'stroke="{t["accent_redline"]}" stroke-width="1.2" stroke-dasharray="4,4"/>'
+    )
+    lines.append(
+        f'  <text x="{tx:.1f}" y="{g1_y - 12}" text-anchor="middle" '
+        f'font-family="{SANS_STACK}" font-size="10.5" font-weight="600" fill="{t["accent_redline"]}">85% floor</text>'
+    )
+
+    def draw_rows(rows: Sequence[Tuple[str, Dict[str, Any], str]], start_y: int) -> None:
+        for idx, (label, st, color) in enumerate(rows):
+            ry = start_y + idx * row_h
+            ym = ry + 18
+            rate = float(st["clean_rate"])
+            ci_lo, ci_hi = st["clean_rate_ci_95"]
+            lines.append(
+                f'  <text x="{chart_x - 16}" y="{ym + 4}" text-anchor="end" '
+                f'font-family="{SANS_STACK}" font-size="12" fill="{t["ink"]}">{_esc(label)}</text>'
+            )
+            # Subtle baseline track from 50% to 100%
+            lines.append(
+                f'  <line x1="{chart_x}" y1="{ym}" x2="{chart_x + chart_w}" y2="{ym}" '
+                f'stroke="{t["grid"]}" stroke-width="1"/>'
+            )
+            x_lo = x_pos(float(ci_lo))
+            x_hi = x_pos(float(ci_hi))
+            x_dot = x_pos(rate)
+            lines.append(
+                f'  <line x1="{x_lo:.1f}" y1="{ym}" x2="{x_hi:.1f}" y2="{ym}" '
+                f'stroke="{color}" stroke-width="2"/>'
+            )
+            lines.append(
+                f'  <line x1="{x_lo:.1f}" y1="{ym - 4}" x2="{x_lo:.1f}" y2="{ym + 4}" '
+                f'stroke="{color}" stroke-width="1.6"/>'
+            )
+            lines.append(
+                f'  <line x1="{x_hi:.1f}" y1="{ym - 4}" x2="{x_hi:.1f}" y2="{ym + 4}" '
+                f'stroke="{color}" stroke-width="1.6"/>'
+            )
+            lines.append(
+                f'  <circle cx="{x_dot:.1f}" cy="{ym}" r="5" fill="{color}" '
+                f'stroke="{t["bg"]}" stroke-width="1.5"/>'
+            )
+            lines.append(
+                f'  <text x="{chart_x + chart_w + 18}" y="{ym + 4}" font-family="{MONO_STACK}" '
+                f'font-size="11.5" font-weight="600" fill="{t["ink"]}">'
+                f"{rate * 100:.1f}% ({st['clean_count']}/{st['n']})</text>"
+            )
+
+    draw_rows(group1, g1_y)
+
+    # Separator & ESL group eyebrow
+    lines.append(f'  <line x1="36" y1="258" x2="844" y2="258" stroke="{t["rule"]}" stroke-width="1"/>')
+    lines.append(
+        f'  <text x="36" y="276" font-family="{SANS_STACK}" font-size="9.5" font-weight="600" '
+        f'letter-spacing="1.1" fill="{t["ink_muted"]}">ESL INSTITUTIONAL PROXY</text>'
+    )
+    draw_rows(group2, g2_y)
+
+    # Bottom footer well below axis ticks (40px below y=380)
+    lines.append(f'  <line x1="36" y1="398" x2="844" y2="398" stroke="{t["rule"]}" stroke-width="1"/>')
     dm = cal["detect_mode_research"]
     sens = cal["sensitivity_2024_2025_vs_2012_2018"]
-    summary_y = 382
     lines.append(
-        f'  <text x="28" y="{summary_y}" font-family="{FONT_STACK}" font-size="12" fill="{t["muted"]}">'
-        f"ESL parity gap: {esl['clean_rate_gap_pp']:.2f} pp (&lt;= 5 pp target)  |  "
-        f"detect_mode(research): {dm['accuracy']*100:.1f}% ({dm['correct']}/{dm['total']})  |  "
-        f"2024-25 Excess vs 2012-18 Controls: Sens {sens['sensitivity']*100:.1f}%, Spec {sens['specificity']*100:.1f}%, AUROC {sens['auroc']:.4f}</text>"
+        f'  <text x="36" y="420" font-family="{SANS_STACK}" font-size="11" fill="{t["ink_muted"]}">'
+        f"ESL parity gap {esl['clean_rate_gap_pp']:.2f} pp (&lt;= 5 pp target)  &#xB7;  "
+        f"Research mode detection {dm['accuracy'] * 100:.1f}% ({dm['correct']}/{dm['total']})  &#xB7;  "
+        f"2024&#x2013;25 AUROC {sens['auroc']:.4f}  &#xB7;  Scale starts at 50%</text>"
     )
+
     lines.append("</svg>")
     return "\n".join(lines) + "\n"
 
 
 def _render_verify_gate(theme_name: str, gate: Dict[str, Any]) -> str:
     t = THEMES[theme_name]
-    w, h = 880, 520
+    w, h = 880, 482
     lines = _svg_header(
         w,
         h,
-        "Tier 2 Verify Gate Catch Rates Across 150 Labeled Pairs",
-        "Per-class catch rate across 14 adversarial mutation classes, 4 clean rewrite modes, and 10 out-of-scope semantic probes.",
+        "Deterministic Verification Gate Across 150 Labeled Pairs",
+        "Two-column verification ledger showing catch rates across 14 adversarial classes, 40 clean rewrites, and 10 out-of-scope semantic probes.",
         t,
     )
 
     overall = gate["overall"]
     cm = gate["confusion_matrix"]
     oos = gate["out_of_scope_probe"]
-
-    lines.append(
-        f'  <text x="28" y="34" font-family="{FONT_STACK}" font-size="18" font-weight="700" fill="{t["text"]}">'
-        f"Tier 2 Verification Gate: 14 Adversarial Classes, Clean Rewrites &amp; Boundary Probes</text>"
-    )
-    lines.append(
-        f'  <text x="28" y="54" font-family="{FONT_STACK}" font-size="12" fill="{t["muted"]}">'
-        f"In-scope n={gate['in_scope_pairs']} (TP={cm['tp']}, FP={cm['fp']}, TN={cm['tn']}, FN={cm['fn']}) | "
-        f"Recall={overall['recall']*100:.1f}%, Precision={overall['precision']*100:.1f}%, F1={overall['f1']:.4f}, FAR={overall['far']*100:.1f}%</text>"
-    )
-
     per_class = gate["per_class"]
-    adv_keys = [
-        "bibtex_cite",
-        "biblatex_natbib",
-        "numeric_range",
-        "author_year",
-        "footnote_bracket",
-        "latex_percent",
-        "stat_pvalue_ci",
-        "signed_sci_unit",
-        "duplicate_drop",
-        "protected_span_drop",
-        "temporal_fabrication",
-        "entity_acronym_fabrication",
-        "emotion_fabrication",
-        "placeholder_or_ratio",
-    ]
-    clean_keys = ["clean_research", "clean_technical", "clean_everyday", "clean_narrative"]
-
-    chart_x = 225
-    chart_w = 460
-    chart_y = 76
-    row_h = 21
-
-    for pct in (0, 25, 50, 75, 100):
-        gx = chart_x + (pct / 100.0) * chart_w
-        lines.append(
-            f'  <line x1="{gx:.1f}" y1="{chart_y - 4}" x2="{gx:.1f}" y2="{chart_y + 19 * row_h}" stroke="{t["grid"]}" stroke-width="1"/>'
-        )
-        lines.append(
-            f'  <text x="{gx:.1f}" y="{chart_y + 19 * row_h + 16}" text-anchor="middle" font-family="{FONT_STACK}" font-size="10.5" fill="{t["muted"]}">{pct}%</text>'
-        )
-
-    display_rows: List[Tuple[str, float, str, str]] = []
-    for k in adv_keys:
-        st = per_class[k]
-        display_rows.append((k, float(st["rate"]), f"{st['rate']*100:.0f}% catch ({st['matched_expected']}/{st['total']})", t["green"]))
-    for k in clean_keys:
-        st = per_class[k]
-        display_rows.append((k, float(st["rate"]), f"{st['rate']*100:.0f}% pass ({st['matched_expected']}/{st['total']})", t["blue"]))
-    oos_rate = oos["caught_by_lexical_gate"] / oos["total"] if oos["total"] else 0.0
-    display_rows.append(
-        ("out_of_scope_semantic", oos_rate, f"{oos_rate*100:.0f}% ({oos['caught_by_lexical_gate']}/{oos['total']} boundary)", t["vermilion"])
-    )
-
-    for idx, (label, rate, right_lbl, color) in enumerate(display_rows):
-        ry = chart_y + idx * row_h
-        lines.append(
-            f'  <text x="{chart_x - 10}" y="{ry + 14}" text-anchor="end" font-family="{MONO_STACK}" font-size="11" fill="{t["text"]}">{_esc(label)}</text>'
-        )
-        lines.append(
-            f'  <rect x="{chart_x}" y="{ry + 4}" width="{chart_w}" height="12" rx="3" fill="{t["bar_bg"]}"/>'
-        )
-        bw = max(2.0 if rate > 0 else 0.0, rate * chart_w)
-        lines.append(
-            f'  <rect x="{chart_x}" y="{ry + 4}" width="{bw:.1f}" height="12" rx="3" fill="{color}"/>'
-        )
-        lines.append(
-            f'  <text x="{chart_x + chart_w + 10}" y="{ry + 14}" font-family="{MONO_STACK}" font-size="10.5" fill="{t["text"]}">{_esc(right_lbl)}</text>'
-        )
 
     lines.append(
-        f'  <text x="28" y="502" font-family="{FONT_STACK}" font-size="11.5" fill="{t["muted"]}">'
-        f"Green = adversarial catch rate (n=100) | Blue = clean rewrite pass rate (n=40) | Orange = out-of-scope pure semantic inversion probes (n=10)</text>"
+        f'  <text x="36" y="38" font-family="{SERIF_STACK}" font-size="20" font-weight="600" '
+        f'letter-spacing="-0.2" fill="{t["ink"]}">Deterministic Verification Gate Across 150 Labeled Pairs</text>'
+    )
+    lines.append(
+        f'  <text x="36" y="60" font-family="{SANS_STACK}" font-size="12" fill="{t["ink_muted"]}">'
+        f"Offline adversarial mutations (n = {gate['adversarial_pairs']}), clean rewrites (n = {gate['clean_pairs']}), "
+        f"and explicit semantic boundary probes (n = {oos['total']})</text>"
+    )
+    lines.append(f'  <line x1="36" y1="76" x2="844" y2="76" stroke="{t["rule"]}" stroke-width="1"/>')
+
+    # Left column header
+    adv_total = gate["adversarial_pairs"]
+    adv_caught = cm["tp"]
+    adv_pct = (adv_caught / adv_total * 100.0) if adv_total else 0.0
+    lines.append(
+        f'  <text x="36" y="98" font-family="{SANS_STACK}" font-size="10" font-weight="600" '
+        f'letter-spacing="1.0" fill="{t["ink_muted"]}">ADVERSARIAL MUTATIONS CAUGHT</text>'
+    )
+    lines.append(
+        f'  <text x="478" y="98" text-anchor="end" font-family="{MONO_STACK}" font-size="11" font-weight="600" '
+        f'fill="{t["accent_verify"]}">{adv_caught} / {adv_total} ({adv_pct:.0f}%)</text>'
+    )
+
+    groups: List[Tuple[str, int, List[Tuple[str, str]]]] = [
+        (
+            "CITATIONS",
+            118,
+            [
+                ("bibtex_cite", "BibTeX \\cite keys"),
+                ("biblatex_natbib", "BibLaTeX & natbib"),
+                ("numeric_range", "Numeric citation ranges"),
+                ("author_year", "Author-year & prefixes"),
+                ("footnote_bracket", "Footnotes & brackets"),
+            ],
+        ),
+        (
+            "QUANTITATIVE & TECHNICAL",
+            234,
+            [
+                ("latex_percent", "LaTeX escaped percent"),
+                ("stat_pvalue_ci", "Statistical tests & CIs"),
+                ("signed_sci_unit", "Signed, sci & unit values"),
+                ("duplicate_drop", "Duplicate number drops"),
+                ("protected_span_drop", "Code, math & URLs"),
+            ],
+        ),
+        (
+            "FABRICATION & BOUNDS",
+            350,
+            [
+                ("temporal_fabrication", "Temporal & date claims"),
+                ("entity_acronym_fabrication", "Entities & acronyms"),
+                ("emotion_fabrication", "Ungrounded emotions"),
+                ("placeholder_or_ratio", "Placeholders & length"),
+            ],
+        ),
+    ]
+
+    for g_title, gy, items in groups:
+        lines.append(
+            f'  <text x="36" y="{gy}" font-family="{SANS_STACK}" font-size="9.5" font-weight="600" '
+            f'letter-spacing="0.9" fill="{t["ink_muted"]}">{_esc(g_title)}</text>'
+        )
+        for idx, (key, human_lbl) in enumerate(items):
+            ry = gy + 18 + idx * 19
+            st = per_class[key]
+            rate = float(st["rate"])
+            count_txt = f"{st['matched_expected']}/{st['total']}"
+            lines.append(
+                f'  <text x="36" y="{ry}" font-family="{SANS_STACK}" font-size="11.5" '
+                f'fill="{t["ink"]}">{_esc(human_lbl)}</text>'
+            )
+            lines.append(
+                f'  <rect x="330" y="{ry - 7}" width="72" height="5" rx="2.5" fill="{t["bar_bg"]}"/>'
+            )
+            fw = max(2.0 if rate > 0 else 0.0, rate * 72.0)
+            lines.append(
+                f'  <rect x="330" y="{ry - 7}" width="{fw:.1f}" height="5" rx="2.5" fill="{t["accent_verify"]}"/>'
+            )
+            lines.append(
+                f'  <text x="478" y="{ry}" text-anchor="end" font-family="{MONO_STACK}" font-size="11" '
+                f'fill="{t["ink_muted"]}">{_esc(count_txt)}</text>'
+            )
+
+    # Vertical hairline divider
+    lines.append(f'  <line x1="502" y1="90" x2="502" y2="428" stroke="{t["rule"]}" stroke-width="1"/>')
+
+    # Right column top: Clean rewrites passed
+    clean_total = gate["clean_pairs"]
+    clean_passed = cm["tn"]
+    lines.append(
+        f'  <text x="526" y="98" font-family="{SANS_STACK}" font-size="10" font-weight="600" '
+        f'letter-spacing="1.0" fill="{t["ink_muted"]}">CLEAN REWRITES PASSED</text>'
+    )
+    lines.append(
+        f'  <text x="844" y="98" text-anchor="end" font-family="{MONO_STACK}" font-size="11" font-weight="600" '
+        f'fill="{t["accent_verify"]}">{clean_passed} / {clean_total} ({overall["far"] * 100:.0f}% FAR)</text>'
+    )
+
+    clean_items = [
+        ("clean_research", "Research mode"),
+        ("clean_technical", "Technical mode"),
+        ("clean_everyday", "Everyday mode"),
+        ("clean_narrative", "Narrative mode"),
+    ]
+    for idx, (key, human_lbl) in enumerate(clean_items):
+        ry = 124 + idx * 22
+        st = per_class[key]
+        rate = float(st["rate"])
+        lines.append(
+            f'  <text x="526" y="{ry}" font-family="{SANS_STACK}" font-size="11.5" '
+            f'fill="{t["ink"]}">{_esc(human_lbl)}</text>'
+        )
+        lines.append(
+            f'  <rect x="708" y="{ry - 7}" width="72" height="5" rx="2.5" fill="{t["bar_bg"]}"/>'
+        )
+        fw = max(2.0 if rate > 0 else 0.0, rate * 72.0)
+        lines.append(
+            f'  <rect x="708" y="{ry - 7}" width="{fw:.1f}" height="5" rx="2.5" fill="{t["accent_verify"]}"/>'
+        )
+        lines.append(
+            f'  <text x="844" y="{ry}" text-anchor="end" font-family="{MONO_STACK}" font-size="11" '
+            f'fill="{t["ink_muted"]}">{st["matched_expected"]}/{st["total"]}</text>'
+        )
+
+    lines.append(f'  <line x1="526" y1="208" x2="844" y2="208" stroke="{t["grid"]}" stroke-width="1"/>')
+    lines.append(
+        f'  <text x="526" y="228" font-family="{MONO_STACK}" font-size="11" fill="{t["ink_muted"]}">'
+        f"TP = {cm['tp']}  &#xB7;  FP = {cm['fp']}  &#xB7;  TN = {cm['tn']}  &#xB7;  FN = {cm['fn']}</text>"
+    )
+    lines.append(
+        f'  <text x="526" y="246" font-family="{SANS_STACK}" font-size="11.5" font-weight="600" fill="{t["ink"]}">'
+        f"Recall {overall['recall'] * 100:.1f}%  &#xB7;  Precision {overall['precision'] * 100:.1f}%  &#xB7;  F1 {overall['f1']:.4f}</text>"
+    )
+
+    # Right column bottom: Explicit semantic boundary callout
+    lines.append(
+        f'  <rect x="526" y="274" width="318" height="148" rx="6" '
+        f'fill="{t["redline_tint"]}" stroke="{t["accent_redline"]}" stroke-opacity="0.45" stroke-width="1"/>'
+    )
+    lines.append(
+        f'  <text x="542" y="298" font-family="{SANS_STACK}" font-size="10" font-weight="600" '
+        f'letter-spacing="0.9" fill="{t["accent_redline"]}">'
+        f"EXPLICIT BOUNDARY  &#xB7;  {oos['caught_by_lexical_gate']} / {oos['total']} CAUGHT</text>"
+    )
+    boundary_lines = [
+        "Pure semantic inversions &#x2014; such as swapping",
+        "values between entities or flipping polarity",
+        "while preserving every number &#x2014; sit outside",
+        "lexical checks and require human review.",
+    ]
+    for bidx, bline in enumerate(boundary_lines):
+        lines.append(
+            f'  <text x="542" y="{324 + bidx * 20}" font-family="{SANS_STACK}" font-size="11.5" '
+            f'fill="{t["ink"]}">{bline}</text>'
+        )
+
+    lines.append(f'  <line x1="36" y1="444" x2="844" y2="444" stroke="{t["rule"]}" stroke-width="1"/>')
+    lines.append(
+        f'  <text x="36" y="464" font-family="{SANS_STACK}" font-size="11" fill="{t["ink_muted"]}">'
+        f"Source: benchmarks/results/verify-gate.json  &#xB7;  Reproduce offline: python benchmarks/verify_gate/run.py --strict</text>"
     )
     lines.append("</svg>")
     return "\n".join(lines) + "\n"
@@ -383,9 +528,9 @@ def generate_all(results_dir: Path = RESULTS_DIR, out_dir: Path = OUT_DIR, check
 
     expected_files: Dict[str, str] = {}
     for theme_name in ("light", "dark"):
-        expected_files[f"hero-{theme_name}.svg"] = _render_hero(theme_name, cal, gate, perf, trig)
-        expected_files[f"calibration-{theme_name}.svg"] = _render_calibration(theme_name, cal)
-        expected_files[f"verify-gate-{theme_name}.svg"] = _render_verify_gate(theme_name, gate)
+        expected_files[f"hero-editorial-{theme_name}.svg"] = _render_hero(theme_name, cal, gate, perf, trig)
+        expected_files[f"calibration-editorial-{theme_name}.svg"] = _render_calibration(theme_name, cal)
+        expected_files[f"verify-editorial-{theme_name}.svg"] = _render_verify_gate(theme_name, gate)
 
     if check_only:
         drift: List[str] = []
@@ -395,24 +540,32 @@ def generate_all(results_dir: Path = RESULTS_DIR, out_dir: Path = OUT_DIR, check
                 drift.append(f"missing: {fpath}")
             elif fpath.read_text(encoding="utf-8") != content:
                 drift.append(f"out of sync: {fpath}")
+        for old_name in LEGACY_FILES:
+            old_path = out_dir / old_name
+            if old_path.exists():
+                drift.append(f"legacy chart still present: {old_path}")
         if drift:
             for d in drift:
                 print(f"CHART CHECK FAIL: {d}", file=sys.stderr)
             return 1
-        print(f"CHART CHECK PASS: {len(expected_files)} SVGs in sync with benchmarks/results/*.json")
+        print(f"CHART CHECK PASS: {len(expected_files)} editorial SVGs in sync with benchmarks/results/*.json")
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    for old_name in LEGACY_FILES:
+        old_path = out_dir / old_name
+        if old_path.exists():
+            old_path.unlink()
     for fname, content in expected_files.items():
         (out_dir / fname).write_text(content, encoding="utf-8")
-    print(f"Generated {len(expected_files)} SVG charts in {out_dir}")
+    print(f"Generated {len(expected_files)} editorial SVG charts in {out_dir}")
     return 0
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="benchmarks/charts.py",
-        description="Generate or verify pure-stdlib SVG charts from benchmark JSON results.",
+        description="Generate or verify pure-stdlib editorial SVG charts from benchmark JSON results.",
     )
     parser.add_argument("--check", action="store_true", help="Exit 1 if SVGs are missing or out of sync with JSON")
     args = parser.parse_args(argv)

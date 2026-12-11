@@ -34,9 +34,9 @@ python benchmarks/charts.py --check
 ## Tier 1: Pre-LLM Corpus Calibration & ESL Parity
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../docs/charts/calibration-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="../docs/charts/calibration-light.svg">
-  <img alt="Tier 1 calibration chart across four modes and ESL proxy splits" src="../docs/charts/calibration-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/charts/calibration-editorial-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/charts/calibration-editorial-light.svg">
+  <img alt="Tier 1 calibration chart across four modes and ESL proxy splits" src="../docs/charts/calibration-editorial-light.svg">
 </picture>
 
 `audit.py` is a deterministic lexical, syntactic, formatting, and rhythm checklist, not an AI detector. A well-calibrated rule set must stay quiet on genuine human writing across genres and linguistic backgrounds.
@@ -65,9 +65,9 @@ Exact source URLs, DOIs, and fetch timestamps are pinned in [`benchmarks/results
 ## Tier 2: Edit-Verification Gate (`n=150`)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../docs/charts/verify-gate-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="../docs/charts/verify-gate-light.svg">
-  <img alt="Tier 2 verify-gate catch rates across 14 adversarial classes and clean rewrites" src="../docs/charts/verify-gate-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/charts/verify-editorial-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/charts/verify-editorial-light.svg">
+  <img alt="Tier 2 verify-gate catch rates across 14 adversarial classes and clean rewrites" src="../docs/charts/verify-editorial-light.svg">
 </picture>
 
 The dataset in [`benchmarks/verify_gate/dataset.json`](verify_gate/dataset.json) contains `140` in-scope pairs (`100` adversarial mutations across `14` classes plus `40` clean rewrites across `4` modes) alongside `10` explicitly labeled `out_of_scope_semantic` probes. On the `140` in-scope pairs (`TP=100`, `FP=0`, `TN=40`, `FN=0`), `verify_edit.py` records `100.0%` recall (`1.0000`, `[0.9630, 1.0000]`), `100.0%` precision (`1.0000`, `[0.9630, 1.0000]`), `F1=1.0000`, `100.0%` accuracy (`[0.9733, 1.0000]`), and `0.0%` false alarm rate (`0.0000`, `[0.0000, 0.0876]`). On the `10` out-of-scope semantic probes, it catches `0/10` as expected because `verify_edit.py` inspects citations, numbers, protected spans, and lexical fabrications rather than pure semantic polarity inversions.
