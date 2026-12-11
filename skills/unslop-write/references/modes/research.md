@@ -73,5 +73,28 @@ Answer reviewers directly without flattery or defensiveness. Skip generic praise
 
 1. Keep `\cite{...}`, `\citep{...}`, `\citet{...}`, `\parencite{...}`, `[1]`, `[2-4]`, and `(Author, Year)` keys and spelling exact.
 2. Preserve every number, unit, percentage, sample count, `p`-value, confidence interval, and `$...$` / `\[...\]` equation verbatim (including trailing significant figures).
-3. Replace stacked hedges (`may potentially suggest`) with a single accurate hedge (`suggests`, `indicates`, `is consistent with`).
+3. Replace stacked hedges (`may potentially suggest`) with a single accurate hedge calibrated to the study design below.
 4. Never invent numbers or citations to fill a thin claim; insert `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]` and verify with `--allow-placeholders`.
+
+---
+
+## Evidence-Strength Hedging Ladder
+
+Match causal and hedging verbs strictly to the underlying study design:
+
+| Study design / evidence strength | Permitted phrasing | Avoid |
+| --- | --- | --- |
+| Replicated causal / meta-analyzed RCT | `causes`, `reduces by X%` | Unbounded universal claims (`always prevents`) |
+| Single RCT / quasi-experiment | `indicates`, `reduced ... in this cohort` | Overgeneralizing beyond eligibility bounds |
+| Observational / correlational | `was associated with`, `correlates with` | Causal verbs (`causes`, `drives`, `proves`) |
+| Exploratory / small-N / underpowered | `is consistent with`, `may reflect` | Stacked hedges (`may potentially suggest`) |
+| Mechanistic hypothesis | `one plausible mechanism is` | Treating untested pathways as established |
+
+---
+
+## Content-Level Academic Slop Checklist
+
+1. **Full-paragraph field restatements:** Cut sweeping opening paragraphs ("AI has transformed every sector...") before stating the problem; open directly on the unresolved gap.
+2. **Generic future-work closers:** Replace empty endings ("future studies should explore larger datasets") with the specific unresolved failure mode, subgroup, or parameter bound.
+3. **Claims outrunning design:** Flag verbs such as `demonstrates` or `proves` when the underlying evidence is correlational, retrospective, or `N = 1`.
+4. **Textbook padding in Methods or Discussion:** Delete generic textbook definitions of standard algorithms or statistical tests (`logistic regression`, `ANOVA`, `k-means`); cite the canonical method and state your exact configuration instead.

@@ -1,13 +1,13 @@
 {
   "name": "unslop-write",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "interface": {
     "displayName": "Unslop Write"
   },
   "plugins": [
     {
       "name": "unslop-write",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "100% offline AI-slop audit, register-aware prose tightening, and anti-fabrication verification for research, technical, everyday, and narrative writing.",
       "source": {
         "source": "local",

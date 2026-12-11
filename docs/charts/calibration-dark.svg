@@ -18,18 +18,18 @@
   <text x="655.0" y="366" text-anchor="middle" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#8B949E">100%</text>
   <text x="213" y="105" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">Research (n=100)</text>
   <rect x="225" y="90" width="430" height="22" rx="4" fill="#21262D"/>
-  <rect x="225" y="90" width="382.7" height="22" rx="4" fill="#56B4E9"/>
-  <line x1="574.9" y1="101" x2="628.1" y2="101" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="574.9" y1="97" x2="574.9" y2="105" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="628.1" y1="97" x2="628.1" y2="105" stroke="#F0F6FC" stroke-width="1.8"/>
-  <text x="665" y="105" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">89.0% (89/100)</text>
+  <rect x="225" y="90" width="365.5" height="22" rx="4" fill="#56B4E9"/>
+  <line x1="554.9" y1="101" x2="615.0" y2="101" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="554.9" y1="97" x2="554.9" y2="105" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="615.0" y1="97" x2="615.0" y2="105" stroke="#F0F6FC" stroke-width="1.8"/>
+  <text x="665" y="105" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">85.0% (85/100)</text>
   <text x="213" y="149" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">Technical (n=30)</text>
   <rect x="225" y="134" width="430" height="22" rx="4" fill="#21262D"/>
-  <rect x="225" y="134" width="415.7" height="22" rx="4" fill="#7CC7F2"/>
-  <line x1="583.3" y1="145" x2="652.5" y2="145" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="583.3" y1="141" x2="583.3" y2="149" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="652.5" y1="141" x2="652.5" y2="149" stroke="#F0F6FC" stroke-width="1.8"/>
-  <text x="665" y="149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">96.7% (29/30)</text>
+  <rect x="225" y="134" width="387.0" height="22" rx="4" fill="#7CC7F2"/>
+  <line x1="544.8" y1="145" x2="640.1" y2="145" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="544.8" y1="141" x2="544.8" y2="149" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="640.1" y1="141" x2="640.1" y2="149" stroke="#F0F6FC" stroke-width="1.8"/>
+  <text x="665" y="149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">90.0% (27/30)</text>
   <text x="213" y="193" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">Everyday (n=30)</text>
   <rect x="225" y="178" width="430" height="22" rx="4" fill="#21262D"/>
   <rect x="225" y="178" width="430.0" height="22" rx="4" fill="#1ABC9C"/>
@@ -39,24 +39,24 @@
   <text x="665" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">100.0% (30/30)</text>
   <text x="213" y="237" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">Narrative (n=30)</text>
   <rect x="225" y="222" width="430" height="22" rx="4" fill="#21262D"/>
-  <rect x="225" y="222" width="387.0" height="22" rx="4" fill="#E69F00"/>
-  <line x1="544.8" y1="233" x2="640.1" y2="233" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="544.8" y1="229" x2="544.8" y2="237" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="640.1" y1="229" x2="640.1" y2="237" stroke="#F0F6FC" stroke-width="1.8"/>
-  <text x="665" y="237" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">90.0% (27/30)</text>
+  <rect x="225" y="222" width="372.7" height="22" rx="4" fill="#E69F00"/>
+  <line x1="527.4" y1="233" x2="632.2" y2="233" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="527.4" y1="229" x2="527.4" y2="237" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="632.2" y1="229" x2="632.2" y2="237" stroke="#F0F6FC" stroke-width="1.8"/>
+  <text x="665" y="237" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">86.7% (26/30)</text>
   <text x="213" y="281" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">ESL Anglo Proxy (n=50)</text>
   <rect x="225" y="266" width="430" height="22" rx="4" fill="#21262D"/>
-  <rect x="225" y="266" width="378.4" height="22" rx="4" fill="#CC79A7"/>
-  <line x1="552.7" y1="277" x2="630.8" y2="277" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="552.7" y1="273" x2="552.7" y2="281" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="630.8" y1="273" x2="630.8" y2="281" stroke="#F0F6FC" stroke-width="1.8"/>
-  <text x="665" y="281" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">88.0% (44/50)</text>
+  <rect x="225" y="266" width="369.8" height="22" rx="4" fill="#CC79A7"/>
+  <line x1="542.4" y1="277" x2="625.1" y2="277" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="542.4" y1="273" x2="542.4" y2="281" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="625.1" y1="273" x2="625.1" y2="281" stroke="#F0F6FC" stroke-width="1.8"/>
+  <text x="665" y="281" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">86.0% (43/50)</text>
   <text x="213" y="325" text-anchor="end" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F0F6FC">ESL Non-Anglo Proxy (n=50)</text>
   <rect x="225" y="310" width="430" height="22" rx="4" fill="#21262D"/>
-  <rect x="225" y="310" width="404.2" height="22" rx="4" fill="#CC79A7"/>
-  <line x1="585.3" y1="321" x2="646.1" y2="321" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="585.3" y1="317" x2="585.3" y2="325" stroke="#F0F6FC" stroke-width="1.8"/>
-  <line x1="646.1" y1="317" x2="646.1" y2="325" stroke="#F0F6FC" stroke-width="1.8"/>
-  <text x="665" y="325" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">94.0% (47/50)</text>
-  <text x="28" y="382" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#8B949E">ESL parity gap: 6.00 pp (&lt;= 5 pp target)  |  detect_mode(research): 96.0% (96/100)  |  2024-25 Excess vs 2012-18 Controls: Sens 100.0%, Spec 90.0%, AUROC 0.9752</text>
+  <rect x="225" y="310" width="387.0" height="22" rx="4" fill="#CC79A7"/>
+  <line x1="563.2" y1="321" x2="636.3" y2="321" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="563.2" y1="317" x2="563.2" y2="325" stroke="#F0F6FC" stroke-width="1.8"/>
+  <line x1="636.3" y1="317" x2="636.3" y2="325" stroke="#F0F6FC" stroke-width="1.8"/>
+  <text x="665" y="325" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F0F6FC">90.0% (45/50)</text>
+  <text x="28" y="382" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#8B949E">ESL parity gap: 4.00 pp (&lt;= 5 pp target)  |  detect_mode(research): 96.0% (96/100)  |  2024-25 Excess vs 2012-18 Controls: Sens 100.0%, Spec 88.0%, AUROC 0.9700</text>
 </svg>

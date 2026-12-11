@@ -4,13 +4,13 @@
   "held_out_clean_rates": {
     "research": {
       "n": 100,
-      "clean_count": 89,
-      "clean_rate": 0.89,
+      "clean_count": 85,
+      "clean_rate": 0.85,
       "clean_rate_ci_95": [
-        0.8137,
-        0.9375
+        0.7672,
+        0.9069
       ],
-      "mean_slop": 1.54,
+      "mean_slop": 1.98,
       "median_slop": 0.0,
       "max_slop": 20.64,
       "detect_mode_counts": {
@@ -20,13 +20,13 @@
     },
     "technical": {
       "n": 30,
-      "clean_count": 29,
-      "clean_rate": 0.9667,
+      "clean_count": 27,
+      "clean_rate": 0.9,
       "clean_rate_ci_95": [
-        0.8333,
-        0.9941
+        0.7438,
+        0.9654
       ],
-      "mean_slop": 2.22,
+      "mean_slop": 3.12,
       "median_slop": 0.0,
       "max_slop": 57.03,
       "detect_mode_counts": {
@@ -54,13 +54,13 @@
     },
     "narrative": {
       "n": 30,
-      "clean_count": 27,
-      "clean_rate": 0.9,
+      "clean_count": 26,
+      "clean_rate": 0.8667,
       "clean_rate_ci_95": [
-        0.7438,
-        0.9654
+        0.7032,
+        0.9469
       ],
-      "mean_slop": 1.05,
+      "mean_slop": 1.33,
       "median_slop": 0.0,
       "max_slop": 10.12,
       "detect_mode_counts": {
@@ -72,13 +72,13 @@
   },
   "research_dev": {
     "n": 30,
-    "clean_count": 28,
-    "clean_rate": 0.9333,
+    "clean_count": 27,
+    "clean_rate": 0.9,
     "clean_rate_ci_95": [
-      0.7868,
-      0.9815
+      0.7438,
+      0.9654
     ],
-    "mean_slop": 0.59,
+    "mean_slop": 0.95,
     "median_slop": 0.0,
     "max_slop": 7.52,
     "detect_mode_counts": {
@@ -88,13 +88,13 @@
   "esl_parity": {
     "anglophone": {
       "n": 50,
-      "clean_count": 44,
-      "clean_rate": 0.88,
+      "clean_count": 43,
+      "clean_rate": 0.86,
       "clean_rate_ci_95": [
-        0.762,
-        0.9438
+        0.7381,
+        0.9305
       ],
-      "mean_slop": 2.13,
+      "mean_slop": 2.46,
       "median_slop": 0.0,
       "max_slop": 54.34,
       "detect_mode_counts": {
@@ -103,13 +103,13 @@
     },
     "non_anglophone": {
       "n": 50,
-      "clean_count": 47,
-      "clean_rate": 0.94,
+      "clean_count": 45,
+      "clean_rate": 0.9,
       "clean_rate_ci_95": [
-        0.8378,
-        0.9794
+        0.7864,
+        0.9565
       ],
-      "mean_slop": 0.65,
+      "mean_slop": 1.07,
       "median_slop": 0.0,
       "max_slop": 10.05,
       "detect_mode_counts": {
@@ -117,7 +117,7 @@
         "everyday": 1
       }
     },
-    "clean_rate_gap_pp": 6.0,
+    "clean_rate_gap_pp": 4.0,
     "caveat": "Uses OpenAlex institutional country_code (US|GB|CA|AU vs CN|JP|KR|DE|FR|BR) as an institutional proxy rather than verified author L1."
   },
   "detect_mode_research": {
@@ -135,19 +135,19 @@
     "threshold": 5.0,
     "tp": 50,
     "fn": 0,
-    "tn": 45,
-    "fp": 5,
+    "tn": 44,
+    "fp": 6,
     "sensitivity": 1.0,
     "sensitivity_ci_95": [
       0.9287,
       1.0
     ],
-    "specificity": 0.9,
+    "specificity": 0.88,
     "specificity_ci_95": [
-      0.7864,
-      0.9565
+      0.762,
+      0.9438
     ],
-    "auroc": 0.9752
+    "auroc": 0.97
   },
   "head_to_head": {
     "unslop_write": {

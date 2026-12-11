@@ -413,3 +413,121 @@ def test_cli_missing_file_returns_exit_2() -> None:
         check=False,
     )
     assert proc.returncode == 2
+
+
+def test_zero_tolerance_llm_chat_residue_in_long_manuscript() -> None:
+    sent_variants = [
+        "Local parsers read input files.",
+        "Telemetry pipelines record queue depth, disk throughput, and socket latency across four worker threads.",
+        "Every benchmark measures cold startup separately from steady execution over ten iterations.",
+        "Disk buffers flush every second.",
+        "Short logs simplify failure triage when worker nodes restart under heavy batch traffic.",
+        "Memory stays flat across long runs.",
+        "Engineers inspect trace histograms before changing buffer sizes or thread pool limits.",
+    ]
+    para_blocks = [
+        " ".join(sent_variants[: 3 + (i % 4)] * (2 + (i % 3)))
+        for i in range(18)
+    ]
+    clean_body = "\n\n".join(para_blocks)
+    base_res = audit.audit_text(clean_body, mode="research", source="long.md")
+    assert base_res["words"] >= 1500
+    assert base_res["slop_index"] == 0.0
+
+    phrases = [
+        "As an AI, I cannot verify that number.",
+        "Here's an improved draft of your section.",
+        "Certainly! Below is the cleaned version.",
+        "Great question, let me explain.",
+        "I apologise for the earlier mismatch.",
+        "As of my last knowledge cutoff, those packages changed.",
+    ]
+    for phrase in phrases:
+        doc = f"{phrase}\n\n{clean_body}"
+        res = audit.audit_text(doc, mode="research", source="long.md")
+        assert res["words"] >= 1500
+        assert any(f["rule_id"] == "llm-chat-residue" for f in res["findings"]), phrase
+        assert res["slop_index"] >= 10.0, phrase
+
+
+def test_v120_academic_filler_promotional_and_intensifier_rules() -> None:
+    text = (
+        "In order to test throughput, due to the fact that queues stalled, "
+        "this trace sheds new light on latency and paves the way for scaling. "
+        "The release showcases a wide range of codecs, boasts low jitter, and garnered praise. "
+        "It achieved truly remarkable and undeniably incredible results."
+    )
+    res_res = audit.audit_text(text, mode="research", source="p.md")
+    rids = {f["rule_id"] for f in res_res["findings"]}
+    assert "wordy-in-order-to" in rids
+    assert "wordy-due-to-fact" in rids
+    assert "sheds-light-on" in rids
+    assert "paves-the-way" in rids
+    assert "promotional-verbs" in rids
+    assert "wide-range-of" in rids
+    assert "empty-intensifiers" in rids
+
+    # empty-intensifiers excluded in narrative mode
+    narr = "She gave a truly remarkable, undeniably incredible performance."
+    res_narr = audit.audit_text(narr, mode="narrative", source="s.md")
+    assert not any(f["rule_id"] == "empty-intensifiers" for f in res_narr["findings"])
+
+
+def test_v120_novel_overuse_research_vs_narrative_and_cap() -> None:
+    one_novel = "We introduce a novel solver for sparse matrices."
+    assert not any(
+        f["rule_id"] == "novel-overuse"
+        for f in audit.audit_text(one_novel, mode="research", source="p.tex")["findings"]
+    )
+
+    five_novel = (
+        "This novel solver uses a novel kernel, a novel schedule, "
+        "a novel buffer, and a novel index."
+    )
+    res_5 = audit.audit_text(five_novel, mode="research", source="p.tex")
+    hit = next(f for f in res_5["findings"] if f["rule_id"] == "novel-overuse")
+    assert hit["weight"] == 6.0
+    assert res_5["slop_index"] >= 6.0
+
+    # Excluded in narrative mode (e.g. talking about reading a novel)
+    narr_novel = "She finished one novel on Monday and started another novel on Friday."
+    res_n = audit.audit_text(narr_novel, mode="narrative", source="story.md")
+    assert not any(f["rule_id"] == "novel-overuse" for f in res_n["findings"])
+
+
+def test_v120_colon_teaser_overuse() -> None:
+    one_teaser = "The result: latency stayed below 12 ms. All other paths stayed unchanged."
+    res_1 = audit.audit_text(one_teaser, mode="technical", source="t.md")
+    assert not any(f["rule_id"] == "colon-teaser-overuse" for f in res_1["findings"])
+
+    two_teasers = (
+        "The takeaway: queues drained faster. "
+        "The bottom line: memory dropped by 18 MB."
+    )
+    res_2 = audit.audit_text(two_teasers, mode="technical", source="t.md")
+    hit = next(f for f in res_2["findings"] if f["rule_id"] == "colon-teaser-overuse")
+    assert hit["weight"] == 3.0
+    assert res_2["slop_index"] >= 3.0
+
+
+def test_v120_transition_overuse_threshold() -> None:
+    filler = " ".join(["packet"] * 24)
+    # 3/10 = 30% (>20%) -> triggers transition-overuse (+4.0 flat)
+    high_sents = (
+        [f"Moreover, {filler} {i}." for i in range(1)]
+        + [f"Therefore, {filler} {i}." for i in range(1)]
+        + [f"Additionally, {filler} {i}." for i in range(1)]
+        + [f"Benchmarks measure {filler} {i}." for i in range(7)]
+    )
+    res_high = audit.audit_text(" ".join(high_sents), mode="research", source="r.md")
+    hit = next(f for f in res_high["findings"] if f["rule_id"] == "transition-overuse")
+    assert hit["weight"] == 4.0
+
+    # 2/10 = 20% (not >20%) -> must not trigger
+    ok_sents = (
+        [f"Moreover, {filler} {i}." for i in range(1)]
+        + [f"Therefore, {filler} {i}." for i in range(1)]
+        + [f"Benchmarks measure {filler} {i}." for i in range(8)]
+    )
+    res_ok = audit.audit_text(" ".join(ok_sents), mode="research", source="r.md")
+    assert not any(f["rule_id"] == "transition-overuse" for f in res_ok["findings"])

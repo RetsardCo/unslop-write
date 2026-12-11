@@ -17,6 +17,9 @@ The academic editing rules and ESL preservation guidelines in `skills/unslop-wri
 
 ## Ecosystem and Specification Standards
 
-This package follows the open Agent Skills specification (`skills/<skill-name>/SKILL.md` and `agents/openai.yaml`) for cross-agent portability. Native plugin and marketplace manifests target Claude Code (`.claude-plugin/`), OpenAI Codex (`.codex-plugin/`, `.agents/plugins/`), Cursor (`.cursor-plugin/`), and Antigravity (`plugin.json`), paired with local installers for `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, `.codeium/windsurf`, `.config/opencode`, and `.cline`.
-
-All runtime scripts execute on the Python 3.9+ standard library with zero external packages. `pytest` is used only as an optional development and CI test runner.
+| Component | Standard / Attribution | Scope |
+| --- | --- | --- |
+| Skill layout | Agent Skills Specification (`SKILL.md` and `agents/openai.yaml`) | Cross-agent skill discovery and metadata |
+| Clean-room inspiration | `KalarisLabs/research-agent-skills` (`unslop-academic-writing`, MIT License) | Hedging calibration and content-level academic checklist inspiration; all code and prose are original |
+| Plugin manifests | Claude Code, OpenAI Codex, Cursor, Antigravity, `.agents` | Manifests plus PowerShell and Bash installers |
+| Runtime | Python 3.9+ standard library only | Zero external runtime packages (`pytest` for dev/CI tests only) |

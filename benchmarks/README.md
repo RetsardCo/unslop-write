@@ -43,19 +43,19 @@ python benchmarks/charts.py --check
 
 | Corpus Split | Mode | n | Clean (< 5.0) | Clean Rate | Wilson 95% CI | Mean Slop |
 | --- | --- | ---: | ---: | ---: | --- | ---: |
-| OpenAlex 2012–2015 (`research_dev`) | `research` | 30 | 28 | 93.3% | `[0.7868, 0.9815]` | 0.59 |
-| OpenAlex 2016–2018 (`research_heldout`) | `research` | 100 | 89 | 89.0% | `[0.8137, 0.9375]` | 1.54 |
-| Pre-2020 Python PEPs + IETF RFCs | `technical` | 30 | 29 | 96.7% | `[0.8333, 0.9941]` | 2.22 |
+| OpenAlex 2012–2015 (`research_dev`) | `research` | 30 | 27 | 90.0% | `[0.7438, 0.9654]` | 0.95 |
+| OpenAlex 2016–2018 (`research_heldout`) | `research` | 100 | 85 | 85.0% | `[0.7672, 0.9069]` | 1.98 |
+| Pre-2020 Python PEPs + IETF RFCs | `technical` | 30 | 27 | 90.0% | `[0.7438, 0.9654]` | 3.12 |
 | Pre-2022 Python Release Announcements | `everyday` | 30 | 30 | 100.0% | `[0.8865, 1.0000]` | 0.00 |
-| Pre-1928 Project Gutenberg Excerpts | `narrative` | 30 | 27 | 90.0% | `[0.7438, 0.9654]` | 1.05 |
-| ESL Proxy: Anglophone (`US\|GB\|CA\|AU`) | `research` | 50 | 44 | 88.0% | `[0.7620, 0.9438]` | 2.13 |
-| ESL Proxy: Non-Anglophone (`CN\|JP\|KR\|DE\|FR\|BR`) | `research` | 50 | 47 | 94.0% | `[0.8378, 0.9794]` | 0.65 |
+| Pre-1928 Project Gutenberg Excerpts | `narrative` | 30 | 26 | 86.7% | `[0.7032, 0.9469]` | 1.33 |
+| ESL Proxy: Anglophone (`US\|GB\|CA\|AU`) | `research` | 50 | 43 | 86.0% | `[0.7381, 0.9305]` | 2.46 |
+| ESL Proxy: Non-Anglophone (`CN\|JP\|KR\|DE\|FR\|BR`) | `research` | 50 | 45 | 90.0% | `[0.7864, 0.9565]` | 1.07 |
 
 ### Mode Detection, Sensitivity & Methodological Caveats
 
 1. **Research `detect_mode()` accuracy:** `96/100` (`96.0%`, 95% CI `[0.9016, 0.9843]`) on held-out 2016–2018 plain-text OpenAlex abstracts (`30/30` on `research_dev`).
-2. **2024–2025 Excess-Vocab Cohort vs. 2012–2018 Controls (`n=50` vs `n=50`):** Sensitivity `100.0%` (`50/50`, 95% CI `[0.9287, 1.0]`), Specificity `90.0%` (`45/50`, 95% CI `[0.7864, 0.9565]`), AUROC `0.9752`. Note: the 2024–2025 cohort was queried for Kobak et al. (2025) excess-vocabulary keywords rather than verified LLM authorship labels.
-3. **ESL institutional proxy caveat:** OpenAlex `authorships.institutions.country_code` reflects author institutional location rather than verified native language (L1). On `n=50` per arm, non-Anglophone institutional abstracts passed at `94.0%` versus `88.0%` for Anglophone abstracts (`+6.0` percentage points in the non-Anglophone direction, zero anti-ESL penalty).
+2. **2024–2025 Excess-Vocab Cohort vs. 2012–2018 Controls (`n=50` vs `n=50`):** Sensitivity `100.0%` (`50/50`, 95% CI `[0.9287, 1.0]`), Specificity `88.0%` (`44/50`, 95% CI `[0.7620, 0.9438]`), AUROC `0.97`. Note: the 2024–2025 cohort was queried for Kobak et al. (2025) excess-vocabulary keywords rather than verified LLM authorship labels.
+3. **ESL institutional proxy caveat:** OpenAlex `authorships.institutions.country_code` reflects author institutional location rather than verified native language (L1). On `n=50` per arm, non-Anglophone institutional abstracts passed at `90.0%` versus `86.0%` for Anglophone abstracts (`4.0` percentage points gap favoring non-Anglophone, zero anti-ESL penalty).
 4. **Head-to-head vs. `slop_check.py`:** On three targeted regression probes, `audit.py` detected hard-wrapped multi-word slop (`53.00` vs `0.00` missed by `slop_check.py`), detected uniform paragraph lengths (`CV=0.0`, flagged vs `0.00` missed by `slop_check.py`), and stayed silent on a polite everyday email (`0.00` vs `322.6` false positive on `slop_check.py`).
 
 Exact source URLs, DOIs, and fetch timestamps are pinned in [`benchmarks/results/manifest.json`](results/manifest.json).
@@ -118,15 +118,15 @@ Measured on Python `3.13.16` (`win32`), `15` timed iterations per cell after `3`
 
 | Format | Target Words | Actual Words | Median (ms) | p95 (ms) | Words/sec |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `.md` | 500 | 538 | 11.73 | 12.92 | 45,861 |
-| `.md` | 2,000 | 2,014 | 40.79 | 47.06 | 49,372 |
-| `.md` | 10,000 | 10,004 | 381.86 | 415.77 | 26,198 |
-| `.tex` | 500 | 501 | 23.27 | 26.42 | 21,526 |
-| `.tex` | 2,000 | 2,006 | 93.36 | 104.03 | 21,487 |
-| `.tex` | 10,000 | 10,000 | 463.16 | 492.14 | 21,591 |
-| `.docx` | 500 | 538 | 24.74 | 25.07 | 21,749 |
-| `.docx` | 2,000 | 2,014 | 83.70 | 86.48 | 24,062 |
-| `.docx` | 10,000 | 10,004 | 410.12 | 428.87 | 24,393 |
+| `.md` | 500 | 538 | 12.54 | 14.85 | 42,913 |
+| `.md` | 2,000 | 2,014 | 48.82 | 56.13 | 41,252 |
+| `.md` | 10,000 | 10,004 | 499.67 | 549.71 | 20,021 |
+| `.tex` | 500 | 501 | 32.30 | 33.99 | 15,510 |
+| `.tex` | 2,000 | 2,006 | 122.60 | 133.71 | 16,362 |
+| `.tex` | 10,000 | 10,000 | 615.58 | 638.22 | 16,245 |
+| `.docx` | 500 | 538 | 27.80 | 31.66 | 19,350 |
+| `.docx` | 2,000 | 2,014 | 108.80 | 112.38 | 18,512 |
+| `.docx` | 10,000 | 10,004 | 555.65 | 589.31 | 18,004 |
 
 ### Trigger Routing (`benchmarks/results/trigger-evals.json`)
 

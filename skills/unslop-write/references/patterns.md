@@ -24,6 +24,11 @@ Large language models over-index on ornamental verbs, vague abstract nouns, and 
 | `comprehensive overview` | `summary`, `survey of N studies` |
 | `paradigm shift`, `unlock the potential` | describe the changed mechanism or constraint |
 | unqualified `robust framework` | name the estimator, tolerance, or software module |
+| `sheds light on`, `paves the way for` | `shows that`, `explains why`, or state what changed |
+| `showcase`, `boast`, `garner` | `show`, `have`, `receive` |
+| `wide/broad/diverse range/variety/array of` | name the items or give the exact count |
+| `remarkably`, `incredibly`, `truly`, `undeniably` | cut or state the measured effect (`research`, `technical`, `everyday`) |
+| repeated `novel` (`> 1` in `research`) | use `novel` at most once; state what changed |
 
 <!-- unslop:ignore-start -->
 **Before:** In the rapidly evolving landscape of clinical diagnostics, our groundbreaking, meticulous framework delves into an intricate tapestry of biomarkers to seamlessly unlock the potential of early detection and foster robust patient outcomes.
@@ -34,6 +39,24 @@ Large language models over-index on ornamental verbs, vague abstract nouns, and 
 ---
 
 ## Layer 2: Syntactic Frames and Boilerplate
+
+### Zero-tolerance assistant chat residue
+Never leave conversational model residue in edited prose. Phrases such as `As an AI language model`, `Here is a revised version`, `Certainly!`, `Great question`, `I apologize`, or knowledge-cutoff disclaimers carry a flat `+10.0` penalty per hit in `audit.py` so even a single leaked phrase in a long manuscript fails `--max 5`.
+
+<!-- unslop:ignore-start -->
+**Before:** Certainly! Here is a revised version of your abstract. As an AI language model, I cannot verify citations as of my last knowledge cutoff.
+<!-- unslop:ignore-end -->
+
+**After:** Delete the assistant wrapper completely and output only the verified draft.
+
+### Wordy connectors and colon teasers
+Replace padded prepositional phrases (`in order to` -> `to`; `due to the fact that` / `in light of the fact that` -> `because`). Avoid repeating colon teasers (`The result:`, `The takeaway:`, `The catch:`, `The reality:`) across two or more sentences; write direct declarative sentences instead.
+
+<!-- unslop:ignore-start -->
+**Before:** The catch: latency rose due to the fact that retries ran in order to recover. The reality: queues saturated.
+<!-- unslop:ignore-end -->
+
+**After:** Latency rose because retries ran without jitter and saturated the queues.
 
 ### Throat-clearing openers and closers
 Delete frames such as `It is important to note that`, `It is crucial to remember that`, `It is worth noting that`, `In today's fast-paced world`, and `In conclusion, it is clear that`. Start with the subject and claim.
@@ -85,7 +108,7 @@ Convert heavy noun phrases (`perform an analysis of`, `conduct an investigation 
 ## Layer 3: Formatting Tells
 
 ### Em-dash pileups
-Unicode em-dashes (`—`) spike sharply in synthetic prose. Keep em-dash density below `4.0` per 1,000 words in research and technical text (below `6.0` in everyday and narrative writing), and never place two or more em-dashes in a single sentence. Use commas, parentheses, colons, or a second sentence instead. Keep ASCII `--` strictly for CLI flags, YAML separators, or LaTeX ranges (`7.1--11.7`).
+Unicode em-dashes (`—`), LaTeX `\textemdash`, and prose `---` spike in synthetic prose. Keep density below `4.0` per 1,000 words in `research` and `technical` text (below `6.0` in `everyday` and `narrative`). One paired parenthetical em-dash is allowed in `narrative` and `everyday` (`>= 3` dashes per sentence flagged, `>= 2` in `technical`, `>= 3` in `research`). Keep ASCII `--` strictly for CLI flags, YAML separators, or LaTeX numeric ranges (`7.1--11.7`).
 
 ### Bold-lead bullet walls and emoji lists
 Three or more consecutive `- **Label:** explanation` bullets signal template generation. Convert flat label lists into tight prose paragraphs, numbered steps, or a compact Markdown table when comparing parallel attributes. Strip decorative emojis from prose, documentation, and academic drafts.
@@ -98,7 +121,7 @@ Cut gratuitous triads (`speed, scale, and reliability`; `clear, concise, and com
 ## Layer 4: Discourse and Rhythm
 
 ### Monotone sentences and uniform paragraphs
-When sentences cluster around the same word count (`CV < 0.28` across 8+ sentences and 200+ words), prose drones. Follow a 26-word evidence sentence with a 7-word conclusion. Similarly, vary paragraph lengths (`CV >= 0.20` across 5+ paragraphs) so single-claim transitions stand apart from multi-sentence analysis.
+When sentences cluster around the same word count (`CV < 0.25` across 10+ sentences and 250+ words), prose drones. Follow a 26-word evidence sentence with a 7-word conclusion. Similarly, vary prose paragraph lengths (`CV >= 0.18` across 5+ non-list paragraphs `>= 20` words) so single-claim transitions stand apart from multi-sentence analysis.
 
-### Repeated sentence openers
-Starting three consecutive sentences, or more than 35% of a passage, with the same word (`The`, `This`, `Additionally`) flattens cadence. Alternate grammatical subjects, causal clauses, and concrete nouns while preserving terminology lock.
+### Repeated sentence openers and transition overuse
+Starting three consecutive sentences, or at least 30% of sentences (`>= 10` sentences / `>= 250` words), with the same non-article bigram flattens cadence. Opening more than 20% of sentences with transition adverbs (`Moreover`, `Furthermore`, `Additionally`, `Consequently`, `Therefore`, `Notably`) also triggers `transition-overuse`; alternate syntactic subjects and link ideas through shared nouns instead.

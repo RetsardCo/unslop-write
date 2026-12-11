@@ -146,6 +146,15 @@ RULE_OF_THREE_RE = re.compile(
     r"\b([A-Za-z][A-Za-z0-9-]{2,}),\s+([A-Za-z][A-Za-z0-9-]{2,}),\s+and\s+([A-Za-z][A-Za-z0-9-]{2,})\b"
 )
 SIGNPOST_RE = re.compile(r"(?:^|[.!?]\s+)(Moreover|Furthermore|Additionally),")
+NOVEL_RE = re.compile(r"\bnovel\b", re.IGNORECASE)
+COLON_TEASER_RE = re.compile(
+    r"^\s*(?:The\s+)?(?:result|takeaway|catch|key|truth|verdict|upshot|bottom\s+line|reality|punchline|lesson|answer|problem)\s*:",
+    re.IGNORECASE,
+)
+TRANSITION_OPENER_RE = re.compile(
+    r"^\s*[\"“'(\[]*(?:moreover|furthermore|additionally|in\s+addition|consequently|thus|hence|therefore|notably|importantly|interestingly|crucially|ultimately|overall|indeed)\b",
+    re.IGNORECASE,
+)
 
 IGNORED_SINGLE_OPENERS = {"the", "a", "an", "i", "he", "she", "it", "we", "they", "this", "in", "for"}
 ARTICLE_WORDS = {"the", "a", "an"}
@@ -252,8 +261,28 @@ def _compile_rules() -> List[PatternRule]:
         ("cornerstone", 1, "lexical", 1.8, r"\bcornerstones?\b", "Stock metaphor 'cornerstone'", None),
         ("linchpin", 1, "lexical", 1.8, r"\blinchpins?\b", "Stock metaphor 'linchpin'", None),
         ("navigate-complexities", 1, "lexical", 2.2, r"\bnavigat(?:e|es|ed|ing)\s+(?:the\s+)?complexit(?:y|ies)\b", "Stock phrase 'navigate complexities'", None),
+        ("wordy-in-order-to", 1, "lexical", 0.45, r"\bin\s+order\s+to\b", "Replace 'in order to' with 'to'.", None),
+        ("wordy-due-to-fact", 1, "lexical", 1.5, r"\b(?:due\s+to\s+the\s+fact\s+that|in\s+light\s+of\s+the\s+fact\s+that|owing\s+to\s+the\s+fact\s+that)\b", "Replace with 'because'.", None),
+        ("sheds-light-on", 1, "lexical", 1.5, r"\bshed(?:s|ding)?\s+(?:new\s+)?light\s+on\b", "State what was learned: 'shows that', 'explains why'.", None),
+        ("paves-the-way", 1, "lexical", 1.5, r"\bpav(?:e|es|ed|ing)\s+the\s+way\s+(?:for|to)\b", "State concretely what becomes possible.", None),
+        ("promotional-verbs", 1, "lexical", 1.5, r"\b(?:showcas(?:e|es|ed|ing)|boast(?:s|ed|ing)?|garner(?:s|ed|ing)?)\b", "Prefer 'show', 'have', or 'receive'.", None),
+        ("wide-range-of", 1, "lexical", 0.50, r"\b(?:a\s+)?(?:wide|broad|diverse)\s+(?:range|variety|array)\s+of\b", "Name the items or state the count.", None),
+        ("empty-intensifiers", 1, "lexical", 0.65, r"\b(?:remarkabl[ey]|incredibl[ey]|trul[ey]|undeniabl[ey])\b", "Empty intensifier; replace with measurable evidence.", ("research", "technical", "everyday")),
         # Layer 2: Syntactic frames
-        ("llm-chat-residue", 2, "syntactic", 3.0, r"\bAs\s+an\s+AI\s+language\s+model\b|\bHere\s+is\s+(?:a|the)\s+revised\s+version\b|^\s*Certainly[!.,]", "LLM conversational assistant residue", None),
+        (
+            "llm-chat-residue",
+            2,
+            "syntactic",
+            10.0,
+            r"\bAs\s+an\s+AI(?:\s+language\s+model)?\b"
+            r"|\bHere(?:['’]s|\s+is)\s+(?:a|an|the)\s+(?:revised|improved|rewritten)\s+(?:version|draft)\b"
+            r"|^\s*Certainly[!.,]"
+            r"|\bgreat\s+question\b"
+            r"|\bi\s+apologi[sz]e\b"
+            r"|\bas\s+of\s+my\s+(?:last\s+)?knowledge\s+(?:cutoff|update)\b",
+            "LLM conversational assistant residue (zero-tolerance)",
+            None,
+        ),
         ("polite-closing", 2, "syntactic", 1.8, r"\b(?:let\s+me\s+know\s+if\s+you|i\s+hope\s+this\s+helps|feel\s+free\s+to\s+reach\s+out)\b", "Assistant polite closing filler", ("research", "technical", "narrative")),
         ("throat-clearing-noting", 2, "syntactic", 2.5, r"\bIt\s+is\s+(?:important|crucial|worth|essential|vital|imperative)\s+(?:to\s+note|noting)\s+that\b", "Throat-clearing opener 'It is important/crucial/worth noting that'", None),
         ("in-todays-opener", 2, "syntactic", 2.5, r"\bIn\s+today['’]s\s+(?:fast[-\s]?paced|digital|modern|rapidly|ever[-\s]?changing|competitive|complex|interconnected|[a-z]+\s+(?:world|landscape|era|age|society))\b", "Cliche 'In today's ...' opener", None),
@@ -956,21 +985,92 @@ def audit_text(text: str, mode: str = "auto", source: str = "<text>", ext: str =
                         }
                     )
 
+    # Layer 1 (research): novel-overuse (>1 occurrence of "novel" in prose)
+    if resolved_mode == "research":
+        novel_hits: List[Tuple[int, str]] = []
+        for block in blocks:
+            if block.is_heading:
+                continue
+            _, unwrapped_masked, spans = block.unwrap(is_tex)
+            for m in NOVEL_RE.finditer(unwrapped_masked):
+                novel_hits.append((offset_to_line(m.start(), spans), m.group(0)))
+        if len(novel_hits) > 1:
+            novel_penalty = round(2.0 * min(len(novel_hits) - 1, 3), 2)
+            findings.append(
+                {
+                    "rule_id": "novel-overuse",
+                    "layer": 1,
+                    "category": "lexical",
+                    "line": novel_hits[1][0],
+                    "match": f"novel ({len(novel_hits)} occurrences)",
+                    "message": "Use 'novel' at most once; state what changed instead.",
+                    "weight": novel_penalty,
+                }
+            )
+
+    # Layer 2: colon-teaser-overuse (>=2 sentences starting with "The result:", etc.)
+    colon_teasers: List[Tuple[int, str]] = []
+    for sent, line_no in prose_sentences:
+        m = COLON_TEASER_RE.match(sent)
+        if m:
+            colon_teasers.append((line_no, m.group(0).strip()))
+    if len(colon_teasers) >= 2:
+        findings.append(
+            {
+                "rule_id": "colon-teaser-overuse",
+                "layer": 2,
+                "category": "syntactic",
+                "line": colon_teasers[0][0],
+                "match": "; ".join(t[1] for t in colon_teasers[:3]),
+                "message": "Replace repeated colon teasers ('The result: ...') with direct declarative sentences.",
+                "weight": 3.0,
+            }
+        )
+
+    # Layer 4: transition-overuse (>=10 sentences & >=250 words & >20% opening with transition adverbs)
+    if len(prose_sentences) >= 10 and total_words >= 250:
+        trans_hits: List[Tuple[int, str]] = []
+        for sent, line_no in prose_sentences:
+            m = TRANSITION_OPENER_RE.match(sent)
+            if m:
+                trans_hits.append((line_no, m.group(0).strip()))
+        if len(trans_hits) / len(prose_sentences) > 0.20:
+            findings.append(
+                {
+                    "rule_id": "transition-overuse",
+                    "layer": 4,
+                    "category": "discourse",
+                    "line": trans_hits[0][0],
+                    "match": f"{len(trans_hits)}/{len(prose_sentences)} sentences",
+                    "message": "Over 20% of sentences open with transition adverbs; let shared concepts link sentences.",
+                    "weight": 4.0,
+                }
+            )
+
     findings.sort(key=lambda f: (f["line"], f["layer"], f["rule_id"]))
 
+    flat_rule_ids = {
+        "llm-chat-residue",
+        "novel-overuse",
+        "colon-teaser-overuse",
+        "transition-overuse",
+    }
     category_counts = {"lexical": 0, "syntactic": 0, "formatting": 0, "discourse": 0}
     density_weight = 0.0
     rhythm_penalty = 0.0
+    flat_penalty = 0.0
     for f in findings:
         category_counts[f["category"]] = category_counts.get(f["category"], 0) + 1
-        if f["layer"] == 4:
+        if f["rule_id"] in flat_rule_ids:
+            flat_penalty += float(f["weight"])
+        elif f["layer"] == 4:
             rhythm_penalty += float(f["weight"])
         else:
             density_weight += float(f["weight"])
 
     bounded_rhythm = min(rhythm_penalty, 9.0)
     per_1k_score = (density_weight / max(total_words, 100)) * 1000.0 if total_words > 0 else 0.0
-    slop_index = round(per_1k_score + bounded_rhythm, 2) if total_words > 0 else 0.0
+    slop_index = round(per_1k_score + bounded_rhythm + flat_penalty, 2) if total_words > 0 else 0.0
     if slop_index < 5.0:
         band = "clean"
     elif slop_index < 15.0:

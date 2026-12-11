@@ -4,7 +4,7 @@ description: Audit and rewrite AI-sounding prose into clear, verified human writ
 license: MIT
 compatibility: Python 3.9+ standard library (100% offline, zero external dependencies)
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Richard Mampo (RetsardCo)"
   repository: "https://github.com/RetsardCo/unslop-write"
 ---

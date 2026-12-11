@@ -14,10 +14,10 @@
 [![100% Offline](https://img.shields.io/badge/Network-100%25%20Offline-009E73.svg)](SECURITY.md)
 [![Universal Agent Skill](https://img.shields.io/badge/Agent%20Skill-Universal-6f42c1.svg)](skills/unslop-write/SKILL.md)
 
-[![Version 1.1.0](https://img.shields.io/badge/Release-v1.1.0-0072B2.svg)](CHANGELOG.md)
+[![Version 1.2.0](https://img.shields.io/badge/Release-v1.2.0-0072B2.svg)](CHANGELOG.md)
 [![Verify Gate F1 1.0](https://img.shields.io/badge/Verify%20Gate-F1%201.0000-009E73.svg)](benchmarks/results/verify-gate.json)
 [![Trigger Evals 40/40](https://img.shields.io/badge/Triggers-40%2F40%20(100%25)-E69F00.svg)](benchmarks/results/trigger-evals.json)
-[![AUROC 0.9752](https://img.shields.io/badge/2024--25%20Cohort%20AUROC-0.9752-56B4E9.svg)](benchmarks/results/calibration.json)
+[![AUROC 0.97](https://img.shields.io/badge/2024--25%20Cohort%20AUROC-0.97-56B4E9.svg)](benchmarks/results/calibration.json)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-2ea44f.svg)](CONTRIBUTING.md)
 
 **Works with:** Claude Code · Antigravity · OpenAI Codex · Cursor · Windsurf · GitHub Copilot · Gemini CLI · OpenCode · Cline
@@ -47,7 +47,7 @@ Or paste this one-line setup prompt into any coding agent:
 
 ## Writing Failures This Solves
 
-AI-assisted drafts fail in predictable ways: stock vocabulary (`delve`, `tapestry`, `pivotal`), throat-clearing frames (`It is crucial to note that`), bold-lead bullet walls, uniform sentence cadences, and over-eager edits that silently alter numbers or drop citations.
+AI-assisted drafts fail in predictable ways: leaked assistant chat residue (`As an AI language model`, `Certainly!`), stock vocabulary (`delve`, `tapestry`, `pivotal`, repeated `novel`), throat-clearing frames (`It is crucial to note that`), colon teasers, `> 20%` transition-adverb overuse, bold-lead bullet walls, uniform sentence cadences, and over-eager edits that silently alter numbers or drop citations. Every `llm-chat-residue` hit applies a flat `+10.0` document penalty so even one leaked assistant phrase inside a 10,000-word manuscript fails `--max 5`.
 
 ```mermaid
 flowchart LR
@@ -163,20 +163,20 @@ All numbers below come directly from committed offline JSON outputs in [`benchma
   </picture>
 </p>
 
-Across held-out pre-LLM human corpora, `audit.py` passes `89.0%` of OpenAlex 2016–2018 research abstracts (`n=100`), `96.7%` of pre-2020 Python PEPs and IETF RFCs (`n=30`), `100.0%` of pre-2022 Python release notes (`n=30`), and `90.0%` of pre-1928 Project Gutenberg excerpts (`n=30`) under `--max 5`. On OpenAlex institutional-country proxies (`n=50` per arm), non-Anglophone abstracts scored `94.0%` clean vs `88.0%` for Anglophone (`6.0` pp gap favoring non-Anglophone). `detect_mode()` classifies plain-text research abstracts at `96.0%` (`96/100`), and separating 2024–2025 excess-vocabulary abstracts from 2012–2018 controls (`n=50` vs `n=50`) yields AUROC `0.9752` (`100.0%` sensitivity, `90.0%` specificity).
+Across held-out pre-LLM human corpora, `audit.py` passes `85.0%` of OpenAlex 2016–2018 research abstracts (`n=100`), `90.0%` of pre-2020 Python PEPs and IETF RFCs (`n=30`), `100.0%` of pre-2022 Python release notes (`n=30`), and `86.7%` of pre-1928 Project Gutenberg excerpts (`n=30`) under `--max 5`. On OpenAlex institutional-country proxies (`n=50` per arm), non-Anglophone abstracts scored `90.0%` clean vs `86.0%` for Anglophone (`4.0` pp gap favoring non-Anglophone). `detect_mode()` classifies plain-text research abstracts at `96.0%` (`96/100`), and separating 2024–2025 excess-vocabulary abstracts from 2012–2018 controls (`n=50` vs `n=50`) yields AUROC `0.97` (`100.0%` sensitivity, `88.0%` specificity).
 
 <details>
 <summary>Raw calibration numbers, ESL caveats, and head-to-head vs. slop_check.py</summary>
 
 | Metric | Split / Sample | Value | Wilson 95% CI / Notes |
 | --- | --- | ---: | --- |
-| Research clean rate | `n=100` (2016–2018 OpenAlex) | 89.0% (`89/100`) | `[0.8137, 0.9375]`, mean slop `1.54` |
-| Technical clean rate | `n=30` (pre-2020 PEPs & RFCs) | 96.7% (`29/30`) | `[0.8333, 0.9941]`, mean slop `2.22` |
+| Research clean rate | `n=100` (2016–2018 OpenAlex) | 85.0% (`85/100`) | `[0.7672, 0.9069]`, mean slop `1.98` |
+| Technical clean rate | `n=30` (pre-2020 PEPs & RFCs) | 90.0% (`27/30`) | `[0.7438, 0.9654]`, mean slop `3.12` |
 | Everyday clean rate | `n=30` (pre-2022 Python releases) | 100.0% (`30/30`) | `[0.8865, 1.0000]`, mean slop `0.00` |
-| Narrative clean rate | `n=30` (pre-1928 Gutenberg) | 90.0% (`27/30`) | `[0.7438, 0.9654]`, mean slop `1.05` |
-| ESL proxy clean rate | Anglo `n=50` vs Non-Anglo `n=50` | 88.0% vs 94.0% | `6.0` pp gap (country-code institutional proxy, not verified L1) |
+| Narrative clean rate | `n=30` (pre-1928 Gutenberg) | 86.7% (`26/30`) | `[0.7032, 0.9469]`, mean slop `1.33` |
+| ESL proxy clean rate | Anglo `n=50` vs Non-Anglo `n=50` | 86.0% vs 90.0% | `4.0` pp gap (country-code institutional proxy, not verified L1) |
 | `detect_mode(research)` | `n=100` plain-text abstracts | 96.0% (`96/100`) | `[0.9016, 0.9843]` |
-| 2024–25 Excess vs 2012–18 | `n=50` vs `n=50` | AUROC `0.9752` | Sens `100.0%` (`[0.9287, 1.0]`), Spec `90.0%` (`[0.7864, 0.9565]`) |
+| 2024–25 Excess vs 2012–18 | `n=50` vs `n=50` | AUROC `0.97` | Sens `100.0%` (`[0.9287, 1.0]`), Spec `88.0%` (`[0.7620, 0.9438]`) |
 | Head-to-head vs `slop_check.py` | Hard-wrap / Uniform-para / Clean email | `53.0` / flagged / `0.0` | `slop_check.py`: `0.0` (missed) / `0.0` (missed) / `322.6` (FP) |
 
 </details>
@@ -191,7 +191,7 @@ Across held-out pre-LLM human corpora, `audit.py` passes `89.0%` of OpenAlex 201
   </picture>
 </p>
 
-Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `40` clean rewrites), `verify_edit.py` achieves `100.0%` recall (`1.0`), `100.0%` precision (`1.0`), `F1=1.0000`, and `0.0%` false alarm rate (`0/40`), while catching `0/10` pure semantic inversions as documented. All `40/40` trigger-routing prompts (`20` positive, `20` near-miss negative) route accurately, and `audit.py` processes `2,000`-word `.md` files in `40.79` ms median (`49,372` words/sec).
+Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `40` clean rewrites), `verify_edit.py` achieves `100.0%` recall (`1.0`), `100.0%` precision (`1.0`), `F1=1.0000`, and `0.0%` false alarm rate (`0/40`), while catching `0/10` pure semantic inversions as documented. All `40/40` trigger-routing prompts (`20` positive, `20` near-miss negative) route accurately, and `audit.py` processes `2,000`-word `.md` files in `48.82` ms median (`41,252` words/sec).
 
 <details>
 <summary>Raw fixture regression table (evals/run_eval.py --strict) and throughput summary</summary>
@@ -207,7 +207,7 @@ Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `
 
 - `Summary: 6/6 evaluation cases met expectations (strict=true).`
 - Trigger routing (`evals/run_triggers.py --strict`): `40/40` (`100.0%`, `F1=1.0000`).
-- Offline speed (`benchmarks/results/perf.json`): `.md` 500w `11.73` ms / 2k `40.79` ms (`49,372` words/sec) / 10k `381.86` ms; `.tex` 2k `93.36` ms; `.docx` 2k `83.70` ms.
+- Offline speed (`benchmarks/results/perf.json`): `.md` 500w `12.54` ms / 2k `48.82` ms (`41,252` words/sec) / 10k `499.67` ms; `.tex` 2k `122.60` ms; `.docx` 2k `108.80` ms.
 
 </details>
 
@@ -248,7 +248,7 @@ python skills/unslop-write/scripts/calibrate.py ./human_samples --mode research 
 | `everyday` | Emails, memos, essays, proposals, cover letters | [`references/modes/everyday.md`](skills/unslop-write/references/modes/everyday.md) |
 | `narrative` | Case studies, profiles, stories, creative nonfiction | [`references/modes/narrative.md`](skills/unslop-write/references/modes/narrative.md) |
 
-Domain norms across eight fields (CS & ML, Biomedical & Clinical, Life Sciences, Physics & Astronomy, Chemistry & Materials, Social Sciences & Psychology, Economics, Humanities) plus non-native English (ESL) voice preservation live in [`references/discipline-voice.md`](skills/unslop-write/references/discipline-voice.md). Wrap intentional negative examples in `<!-- unslop:ignore-start -->` / `<!-- unslop:ignore-end -->` (or `% unslop:ignore-start` / `% unslop:ignore-end` in LaTeX) to audit surrounding prose strictly.
+Domain norms across eight fields (CS & ML, Biomedical & Clinical, Life Sciences, Physics & Astronomy, Chemistry & Materials, Social Sciences & Psychology, Economics, Humanities) plus non-native English (ESL) voice preservation live in [`references/discipline-voice.md`](skills/unslop-write/references/discipline-voice.md). `research` mode also enforces an evidence-strength hedging ladder and content-level academic checklist (cutting full-paragraph restatements, generic future-work closers, overclaimed designs, and textbook algorithm definitions) inside [`references/modes/research.md`](skills/unslop-write/references/modes/research.md). Wrap intentional negative examples in `<!-- unslop:ignore-start -->` / `<!-- unslop:ignore-end -->` (or `% unslop:ignore-start` / `% unslop:ignore-end` in LaTeX) to audit surrounding prose strictly.
 
 ---
 
@@ -285,7 +285,7 @@ Cite via [`CITATION.cff`](CITATION.cff):
   author  = {Mampo, Richard},
   title   = {unslop-write: Offline AI-Slop Audit, Register-Aware Tightening, and Fact-Preserving Verification},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.2.0},
   url     = {https://github.com/RetsardCo/unslop-write},
   license = {MIT}
 }

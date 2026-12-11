@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-11
+
+### Added
+
+- Added zero-tolerance `llm-chat-residue` detection (`+10.0` flat penalty per occurrence) in `skills/unslop-write/scripts/audit.py`, catching leaked assistant disclaimers and knowledge-cutoff phrases even in long manuscripts.
+- Added academic filler, verb, intensifier, and overuse rules in `audit.py`: `wordy-in-order-to`, `wordy-due-to-fact`, `sheds-light-on`, `paves-the-way`, `promotional-verbs`, `wide-range-of`, `empty-intensifiers` (non-narrative modes), `novel-overuse` (`research` mode), `colon-teaser-overuse`, and `transition-overuse` (`> 20%` transition openers).
+- Added the Evidence-Strength Hedging Ladder and Content-Level Academic Slop Checklist to `skills/unslop-write/references/modes/research.md`, and documented v1.2.0 rules in `skills/unslop-write/references/patterns.md`.
+- Acknowledged `KalarisLabs/research-agent-skills` (`unslop-academic-writing`, MIT License) in `THIRD_PARTY_NOTICES.md`.
+
+### Changed
+
+- Bumped skill, plugin manifest, and `CITATION.cff` version metadata to `1.2.0` and refreshed offline benchmark results and SVG charts against the v1.2.0 auditor.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
