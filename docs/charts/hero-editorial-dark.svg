@@ -2,7 +2,7 @@
   <title>unslop-write Editorial Proofreading Specimen and Verified Benchmarks</title>
   <desc>Editorial redline proof showing citation and statistical preservation alongside offline benchmark figures.</desc>
   <rect x="0" y="0" width="880" height="336" rx="10" fill="#0D1117" stroke="#272D36" stroke-width="1"/>
-  <text x="36" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.1" fill="#9CA0A6">UNSLOP-WRITE  &#xB7;  OFFLINE PROSE AUDIT &amp; VERIFICATION GATE</text>
+  <text x="36" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.1" fill="#9CA0A6">UNSLOP-WRITE SUITE (11 SKILLS)  &#xB7;  OFFLINE AUDIT &amp; VERIFICATION</text>
   <text x="844" y="34" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">Python 3.9+ stdlib  &#xB7;  Zero network</text>
   <line x1="36" y1="48" x2="844" y2="48" stroke="#272D36" stroke-width="1"/>
   <rect x="36" y="64" width="808" height="150" rx="6" fill="#141921" stroke="#272D36" stroke-width="1"/>
@@ -22,9 +22,9 @@
   <text x="256" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#7AA2D4">1.0000</text>
   <text x="256" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Verify Gate F1 (n = 140)</text>
   <text x="256" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">100% recall · 0% false alarms</text>
-  <text x="458" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">40 / 40</text>
-  <text x="458" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Trigger routing</text>
-  <text x="458" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">20 positive · 20 near-miss</text>
+  <text x="458" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">62 / 62</text>
+  <text x="458" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Suite trigger routing</text>
+  <text x="458" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">11 skills · 42 pos · 20 neg</text>
   <text x="660" y="274" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" letter-spacing="-0.3" fill="#F0EFEA">48.8 ms</text>
   <text x="660" y="294" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#F0EFEA">Median per 2k words</text>
   <text x="660" y="311" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9CA0A6">41,252 words/s (.md stdlib)</text>

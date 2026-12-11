@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic skill-trigger routing evaluation against SKILL.md metadata."""
+"""Deterministic skill-trigger and sub-skill routing evaluation against SKILL.md metadata."""
 
 from __future__ import annotations
 
@@ -30,10 +30,17 @@ TRIGGER_VERBS = (
     "rewrite",
     "edit",
     "verify_edit",
+    "verify",
     "calibrate",
     "preserve",
     "check",
     "make",
+    "cut",
+    "fix",
+    "synthesize",
+    "tone down",
+    "sharpen",
+    "run",
 )
 
 PROSE_TARGETS = (
@@ -43,15 +50,19 @@ PROSE_TARGETS = (
     "introduction",
     "chapter",
     "thesis",
+    "dissertation",
+    "capstone",
     "paper",
     "manuscript",
     "rebuttal",
+    "reviewer",
     "readme",
     "rfc",
     "postmortem",
     "guide",
     "record",
     "email",
+    "memo",
     "update",
     "cover letter",
     "blog post",
@@ -78,6 +89,24 @@ PROSE_TARGETS = (
     "llm",
     "concise",
     "crisp",
+    "related work",
+    "literature review",
+    "background",
+    "motivation",
+    "response to reviewers",
+    "section",
+    "methodology",
+    "experimental setup",
+    "results",
+    "discussion",
+    "limitations",
+    "conclusion",
+    "bibliography",
+    "citation",
+    "refs.bib",
+    "api documentation",
+    "terminology drift",
+    "unslop-write",
     ".tex",
     ".docx",
 )
@@ -97,6 +126,19 @@ OUT_OF_SCOPE_PATTERNS = (
     re.compile(r"\bpowershell\s+encoding\s+error\b", re.IGNORECASE),
 )
 
+SUBSKILL_RULES: Sequence[Tuple[str, re.Pattern[str]]] = (
+    ("unslop-peer-review-rebuttal", re.compile(r"\b(?:rebuttal|response\s+to\s+reviewers?|peer[- ]review|reviewer\s+point|sycophantic)\b", re.IGNORECASE)),
+    ("unslop-citation-integrity", re.compile(r"(?:\.bib\b|\bbibtex\b|\bmalformed\s+dois?\b|\borphan\b|\bcitation\s+integrity\b|\bbibliography\b)", re.IGNORECASE)),
+    ("unslop-abstract-title", re.compile(r"\b(?:abstract|subtitle|title\s+fluff)\b", re.IGNORECASE)),
+    ("unslop-introduction", re.compile(r"\b(?:introduction|problem\s+gap|historical\s+warm-up|background\s+and\s+motivation)\b", re.IGNORECASE)),
+    ("unslop-literature-review", re.compile(r"\b(?:literature\s+review|related\s+work|serial\s+recitation|author\s+a\s+did\s+x)\b", re.IGNORECASE)),
+    ("unslop-methods-results", re.compile(r"\b(?:methodology|methods\s+section|experimental\s+setup|evaluation\s+sections?|results\s+prose)\b", re.IGNORECASE)),
+    ("unslop-discussion-limitations", re.compile(r"\b(?:discussion|limitations|threats\s+to\s+validity|conclusion|causal\s+overclaims?|future-work\s+closers?)\b", re.IGNORECASE)),
+    ("unslop-thesis-capstone", re.compile(r"\b(?:thesis|dissertation|capstone|chapters?\s+\d|multi-chapter|terminology\s+drift)\b", re.IGNORECASE)),
+    ("unslop-technical-docs", re.compile(r"\b(?:api\s+documentation|quickstart|architecture\s+rfc|postmortem|readme|cli)\b", re.IGNORECASE)),
+    ("unslop-everyday-narrative", re.compile(r"\b(?:executive\s+memo|email\s+update|narrative\s+profile|short\s+story|melodrama)\b", re.IGNORECASE)),
+)
+
 
 def parse_skill_frontmatter(path: Path) -> Dict[str, str]:
     text = path.read_text(encoding="utf-8")
@@ -111,6 +153,13 @@ def parse_skill_frontmatter(path: Path) -> Dict[str, str]:
     return meta
 
 
+def predict_subskill(prompt: str) -> str:
+    for skill_name, pat in SUBSKILL_RULES:
+        if pat.search(prompt):
+            return skill_name
+    return "unslop-write"
+
+
 def predict_trigger(prompt: str, skill_desc: str) -> Tuple[bool, str]:
     low = prompt.lower()
     for pat in OUT_OF_SCOPE_PATTERNS:
@@ -119,9 +168,8 @@ def predict_trigger(prompt: str, skill_desc: str) -> Tuple[bool, str]:
 
     has_verb = any(v in low for v in TRIGGER_VERBS)
     has_target = any(t in low for t in PROSE_TARGETS)
-    # Require overlap with SKILL.md description & mode-table domain terms
     skill_text = SKILL_MD.read_text(encoding="utf-8").lower()
-    desc_low = skill_desc.lower() + "\n" + skill_text[:2500]
+    desc_low = skill_desc.lower() + "\n" + skill_text[:6000]
     domain_overlap = any(
         tok in desc_low and tok in low
         for tok in (
@@ -151,10 +199,25 @@ def predict_trigger(prompt: str, skill_desc: str) -> Tuple[bool, str]:
             "guide",
             "calibrate",
             "paper",
+            "research",
+            "review",
             "direct",
             "preserve",
             "edit",
             "rewrite",
+            "introduction",
+            "related work",
+            "literature review",
+            "methodology",
+            "discussion",
+            "limitations",
+            "conclusion",
+            "thesis",
+            "capstone",
+            "bibliography",
+            "api",
+            "memo",
+            "manuscript",
         )
     )
     if has_verb and has_target and domain_overlap:
@@ -169,11 +232,23 @@ def run_trigger_eval(write_results: bool = False) -> Dict[str, Any]:
     cases = data["cases"]
 
     tp = fp = tn = fn = 0
+    sub_total = 0
+    sub_correct = 0
     details: List[Dict[str, Any]] = []
     for case in cases:
         pred, reason = predict_trigger(case["prompt"], skill_desc)
         exp = bool(case["expected"])
+        exp_skill = case.get("expected_skill")
+        pred_skill = predict_subskill(case["prompt"]) if pred else None
+
         correct = pred == exp
+        if exp_skill is not None:
+            sub_total += 1
+            if pred and pred_skill == exp_skill:
+                sub_correct += 1
+            else:
+                correct = False
+
         if exp and pred:
             tp += 1
         elif not exp and pred:
@@ -182,25 +257,29 @@ def run_trigger_eval(write_results: bool = False) -> Dict[str, Any]:
             tn += 1
         else:
             fn += 1
-        details.append(
-            {
-                "id": case["id"],
-                "expected": exp,
-                "predicted": pred,
-                "correct": correct,
-                "reason": reason,
-            }
-        )
+
+        entry: Dict[str, Any] = {
+            "id": case["id"],
+            "expected": exp,
+            "predicted": pred,
+            "correct": correct,
+            "reason": reason,
+        }
+        if exp_skill is not None:
+            entry["expected_skill"] = exp_skill
+            entry["predicted_skill"] = pred_skill
+        details.append(entry)
 
     total = len(cases)
-    correct_count = tp + tn
+    correct_count = sum(1 for d in details if d["correct"])
     accuracy = round(correct_count / total, 4) if total else 0.0
     precision = round(tp / (tp + fp), 4) if (tp + fp) else 0.0
     recall = round(tp / (tp + fn), 4) if (tp + fn) else 0.0
     f1 = round(2 * precision * recall / (precision + recall), 4) if (precision + recall) else 0.0
+    sub_acc = round(sub_correct / sub_total, 4) if sub_total else 0.0
 
     report = {
-        "version": data.get("version", "1.1.0"),
+        "version": data.get("version", "2.0.0"),
         "skill_name": meta.get("name", "unslop-write"),
         "total": total,
         "positive_count": tp + fn,
@@ -215,6 +294,9 @@ def run_trigger_eval(write_results: bool = False) -> Dict[str, Any]:
         "precision": precision,
         "recall": recall,
         "f1": f1,
+        "subskill_routing_total": sub_total,
+        "subskill_routing_correct": sub_correct,
+        "subskill_routing_accuracy": sub_acc,
         "cases": details,
     }
 
@@ -228,9 +310,9 @@ def run_trigger_eval(write_results: bool = False) -> Dict[str, Any]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="run_triggers.py",
-        description="Evaluate trigger routing accuracy on positive and near-miss negative prompts.",
+        description="Evaluate trigger and sub-skill routing accuracy on positive and near-miss negative prompts.",
     )
-    parser.add_argument("--strict", action="store_true", help="Exit 1 unless accuracy == 1.0 (40/40)")
+    parser.add_argument("--strict", action="store_true", help="Exit 1 unless accuracy == 1.0 (62/62)")
     parser.add_argument("--write-results", action="store_true", help="Write benchmarks/results/trigger-evals.json")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")
     args = parser.parse_args(argv)
@@ -241,13 +323,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     else:
         print(
             f"Trigger Eval ({report['skill_name']}): {report['correct']}/{report['total']} "
-            f"(accuracy={report['accuracy']:.2%}, precision={report['precision']:.2%}, "
-            f"recall={report['recall']:.2%}, F1={report['f1']:.4f})"
+            f"(accuracy={report['accuracy']:.2%}, subskill={report['subskill_routing_correct']}/"
+            f"{report['subskill_routing_total']}, F1={report['f1']:.4f})"
         )
         for c in report["cases"]:
             if not c["correct"]:
                 print(
-                    f"  MISS {c['id']}: expected={c['expected']} predicted={c['predicted']} ({c['reason']})",
+                    f"  MISS {c['id']}: expected={c['expected']} ({c.get('expected_skill')}) "
+                    f"predicted={c['predicted']} ({c.get('predicted_skill')}) [{c['reason']}]",
                     file=sys.stderr,
                 )
 

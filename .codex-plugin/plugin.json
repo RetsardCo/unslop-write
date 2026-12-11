@@ -1,7 +1,7 @@
 {
   "name": "unslop-write",
-  "version": "1.2.0",
-  "description": "100% offline AI-slop audit, register-aware prose tightening, and anti-fabrication verification for research, technical, everyday, and narrative writing.",
+  "version": "2.0.0",
+  "description": "11-skill section-aware writing, bibliography integrity, and offline prose verification suite for research, technical, everyday, and narrative writing.",
   "author": {
     "name": "Richard Mampo (RetsardCo)",
     "url": "https://github.com/RetsardCo"

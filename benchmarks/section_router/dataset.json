@@ -1,0 +1,751 @@
+{
+  "version": "2.0.0",
+  "description": "60 deterministic Tier 4 benchmark cases: 48 labeled manuscript sections (10 roles + 10 structural checks + clean controls) and 12 .tex/.bib pairs.",
+  "section_cases": [
+    {
+      "id": "sec-001",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Abstract",
+      "doc_text": "\\begin{abstract}\nAdaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise.\n\\end{abstract}\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [
+        "abstract-word-budget"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-002",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Abstract",
+      "doc_text": "## Abstract\n\nAdaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise. Adaptive quantization encoders measure symbol distributions across forty-eight sensor nodes while preserving telemetry bandwidth under variable channel noise.\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [
+        "abstract-word-budget"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-003",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Abstract",
+      "doc_text": "\\begin{abstract}\nIn recent years, wireless sensor codecs have gained wide attention. We evaluate an entropy-bounded encoder across 48 nodes and observe a 12% drop in packet overhead (p < 0.01).\n\\end{abstract}\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [
+        "abstract-framing-opener"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-004",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Abstract",
+      "doc_text": "## Abstract\n\nOver the past decade, neural speech enhancement has become increasingly common. We measure perceptual latency across 24 speakers and record 18 ms median runtime.\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [
+        "abstract-framing-opener"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-005",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Abstract",
+      "doc_text": "\\begin{abstract}\nCache partitioning plays a central role in shared cloud schedulers. We benchmark three allocation policies on 16 servers and cut tail latency by 14 ms.\n\\end{abstract}\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [
+        "abstract-framing-opener"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-006",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Introduction",
+      "doc_text": "\\section{Introduction}\nIn recent years, distributed tracing systems have expanded across cloud clusters. However, sampling overhead often hides rare tail faults. We evaluate adaptive head sampling across 12 services.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [
+        "intro-historical-warmup"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-007",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Background",
+      "doc_text": "## Background\n\nSince the advent of transformer architectures, sequence models have scaled rapidly. Yet memory bandwidth limits batch decoding on single GPUs. This paper measures KV-cache quantization bounds.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [
+        "intro-historical-warmup"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-008",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Motivation",
+      "doc_text": "\\section{Motivation}\nOver the past decade, automated grading tools have spread across computer science departments. Still, rubric calibration remains slow across large sections. This study tests structured error clustering.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [
+        "intro-historical-warmup"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-009",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Introduction",
+      "doc_text": "\\section{Introduction}\nUniversity chemistry laboratories teach titration protocols to incoming freshmen every autumn semester. Students measure burette volumes carefully and record color shifts across thirty bench stations during morning sessions. Teaching assistants distribute glass flasks, standardized acid solutions, and laminated safety sheets before lab doors open. Department staff inspect digital scales weekly and calibrate pH meters inside the central preparation room after classes finish.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [
+        "intro-missing-gap"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-010",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Problem Statement",
+      "doc_text": "## Problem Statement\n\nUniversity chemistry laboratories teach titration protocols to incoming freshmen every autumn semester. Students measure burette volumes carefully and record color shifts across thirty bench stations during morning sessions. Teaching assistants distribute glass flasks, standardized acid solutions, and laminated safety sheets before lab doors open. Department staff inspect digital scales weekly and calibrate pH meters inside the central preparation room after classes finish.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [
+        "intro-missing-gap"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-011",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Related Work",
+      "doc_text": "\\section{Related Work}\nSmith (2020) measured packet loss across six indoor corridors. Jones et al. (2021) evaluated channel hopping on low-power radios. Patel (2022) compared beacon intervals under battery constraints. None of these studies tested adaptive duty cycling during temperature swings.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [
+        "lit-serial-recitation"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-012",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Literature Review",
+      "doc_text": "## Literature Review\n\nGarcia [1] audited hospital triage queues in urban clinics. Tanaka [2] modeled ambulance dispatch delays across twelve districts. Novak [3] compared shift handoff checklists across surgical wards. Existing evaluations group these delays separately rather than modeling shared bottlenecks.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [
+        "lit-serial-recitation"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-013",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Prior Work",
+      "doc_text": "## Prior Work\n\nChen (2019) trained linear probes on syntax trees. Lee et al. (2021) measured attention head sparsity in bilingual encoders. Brown (2023) tested pruning schedules across small checkpoints. Across these studies, structural retention under quantization stays unmeasured.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [
+        "lit-serial-recitation"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-014",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Methodology",
+      "doc_text": "\\section{Methodology}\nRandom forest is a widely used algorithm for tabular classification across noisy features. We trained 200 trees with max depth 8 on 1,200 soil spectra using stratified five-fold validation.\n",
+      "expected_role": "methods",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [
+        "methods-textbook-padding"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-015",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Experimental Setup",
+      "doc_text": "## Experimental Setup\n\nLogistic regression is a statistical technique used to model binary outcomes from linear predictors. We fit L2-regularized weights across 480 patient records with learning rate 0.01.\n",
+      "expected_role": "methods",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [
+        "methods-textbook-padding"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-016",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Discussion",
+      "doc_text": "\\section{Discussion}\nOur sensor calibration offset drifted after 90 days of salt spray exposure. Future work should explore larger datasets to confirm long-term stability.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [
+        "discussion-generic-future-work"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-017",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Conclusion",
+      "doc_text": "## Conclusion\n\nQueue latency fell by 18 ms under steady traffic across three test racks. Future studies should investigate more diverse populations across production clusters.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [
+        "discussion-generic-future-work"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-018",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Discussion",
+      "doc_text": "\\section{Discussion}\nIn this observational cohort, higher daily step counts were associated with lower resting heart rate. This result proves that walking causes lower cardiac risk across adults.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [
+        "discussion-causal-overclaim"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-019",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Results",
+      "doc_text": "## Results\n\nAcross cross-sectional survey responses, sleep duration correlated with exam scores (r = 0.34). Our model definitively demonstrates that extra sleep causes higher test scores.\n",
+      "expected_role": "results",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [
+        "discussion-causal-overclaim"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-020",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Threats to Validity",
+      "doc_text": "## Threats to Validity\n\nBecause our retrospective audit tracked voluntary clinic visits, screening frequency was associated with earlier diagnosis. This pattern establishes causality between reminders and outcomes.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [
+        "discussion-causal-overclaim"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-021",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Response to Reviewers",
+      "doc_text": "## Response to Reviewers\n\nReviewer 1: Thank you for this insightful comment regarding baseline hyper-parameters. We added Table 3 with grid-search bounds.\n\nReviewer 2: Thank you for your excellent suggestion on memory profiling. We measured peak RSS at 128 MB.\n",
+      "expected_role": "rebuttal",
+      "expected_subskill": "unslop-peer-review-rebuttal",
+      "expected_checks": [
+        "rebuttal-sycophancy"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-022",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Rebuttal",
+      "doc_text": "\\section{Rebuttal}\nThank you for this thought-provoking feedback on dataset splits. We re-ran stratified evaluation across all five folds. Thank you for your valuable question about runtime overhead; median latency is 14 ms.\n",
+      "expected_role": "rebuttal",
+      "expected_subskill": "unslop-peer-review-rebuttal",
+      "expected_checks": [
+        "rebuttal-sycophancy"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-023",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Introduction",
+      "doc_text": "## Introduction\n\nWe recruited 60 participants from three community clinics. However, adherence tracking across remote visits remains inconsistent.\n\n## Methodology\n\nEach cohort of subjects completed weekly blood pressure logs over 12 weeks using calibrated cuffs.\n\n## Discussion\n\nRetention among respondents stayed above 88%, while learners requested shorter survey forms.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_all_roles": [
+        [
+          "introduction",
+          "unslop-introduction"
+        ],
+        [
+          "methods",
+          "unslop-methods-results"
+        ],
+        [
+          "discussion",
+          "unslop-discussion-limitations"
+        ]
+      ],
+      "expected_checks": [
+        "terminology-drift"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-024",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Introduction",
+      "doc_text": "\\section{Introduction}\nWe track how university students debug syntax errors in introductory labs, yet automated hints rarely explain logic faults.\n\n\\section{Methods}\nAcross twelve lab weeks, pupils submitted Python modules through our offline test runner.\n\n\\section{Results}\nOverall, learners resolved 74% of unit failures within two resubmissions.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_all_roles": [
+        [
+          "introduction",
+          "unslop-introduction"
+        ],
+        [
+          "methods",
+          "unslop-methods-results"
+        ],
+        [
+          "results",
+          "unslop-methods-results"
+        ]
+      ],
+      "expected_checks": [
+        "terminology-drift"
+      ],
+      "is_positive_check": true
+    },
+    {
+      "id": "sec-025",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Abstract",
+      "doc_text": "\\begin{abstract}\nAdaptive quantization encoders bound symbol-rate variance across 48 edge nodes. We evaluate an entropy-bounded codec using Shannon entropy across packet loads and reduce overhead by 14% (p < 0.01).\n\\end{abstract}\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-026",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Abstract",
+      "doc_text": "## Abstract\n\nStatic linters flag syntax errors quickly, yet fail to explain recurring logic faults. Across 320 student submissions, structured hint clustering cut average debugging time by 18 minutes.\n",
+      "expected_role": "abstract",
+      "expected_subskill": "unslop-abstract-title",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-027",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Introduction",
+      "doc_text": "\\section{Introduction}\nAutomated grading tools check unit tests rapidly across large programming courses. However, instructors still spend hours writing partial-credit notes on logic errors. This study evaluates structured fault clustering across 320 submissions.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-028",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Background",
+      "doc_text": "## Background\n\nEdge telemetry sensors operate under tight battery budgets in rural watersheds. Existing compression codecs assume stationary symbol rates, which fail during storm surges. We propose an adaptive window coder to keep packet loss below 1%.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-029",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Overview",
+      "doc_text": "## Overview\n\nCloud schedulers isolate latency-sensitive tenants with strict CPU quotas. Yet shared last-level caches still suffer burst interference during batch jobs. Our objective is to measure page-coloring isolation overhead under mixed workloads.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-030",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Related Work",
+      "doc_text": "\\section{Related Work}\nPrior queue-scheduling studies fall into two groups: fixed-priority schedulers that bound worst-case delay and fair-share allocators that optimize average throughput. While fixed-priority designs prevent starvation, they waste idle bandwidth under bursty arrivals.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-031",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Literature Review",
+      "doc_text": "## Literature Review\n\nEarly rubric-assistance tools relied on string matching, whereas recent systems cluster abstract syntax trees by edit distance. Across both lines of work, evaluations focus on exact match accuracy rather than revision latency across drafts.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-032",
+      "kind": "section",
+      "ext": ".md",
+      "title": "State of the Art",
+      "doc_text": "## State of the Art\n\nSmith (2021) compared three buffer sizes under synthetic traces, and Patel (2022) measured flash wear in field nodes. Both evaluations assumed fixed sampling rates rather than event-triggered wakes.\n",
+      "expected_role": "literature_review",
+      "expected_subskill": "unslop-literature-review",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-033",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Methods",
+      "doc_text": "\\section{Methods}\nWe trained a gradient-boosted classifier (200 trees, depth 6) on 1,400 labeled acoustic frames split 80/20 by recording site. Peak memory remained under 256 MB on a single CPU core.\n",
+      "expected_role": "methods",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-034",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Experimental Design",
+      "doc_text": "## Experimental Design\n\nAll 24 participants completed two 30-minute sessions spaced one week apart in a sound-attenuated booth. Audio prompts played at 65 dB SPL through calibrated headphones.\n",
+      "expected_role": "methods",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-035",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Materials",
+      "doc_text": "\\section{Materials}\nSoil cores (5 cm diameter, 15 cm depth) were collected from four terraced plots and dried at 105 C for 24 hours before gravimetric moisture analysis.\n",
+      "expected_role": "methods",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-036",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Results",
+      "doc_text": "\\section{Results}\nAdaptive quantization lowered mean packet overhead from 18.4% to 11.2% (p < 0.01, 95% CI 5.1--9.3%). Median encode latency stayed at 12.4 ms across all 48 sensor nodes.\n",
+      "expected_role": "results",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-037",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Evaluation",
+      "doc_text": "## Evaluation\n\nAcross 500 concurrent requests, p95 tail latency dropped from 94 ms to 41 ms without raising error rates above 0.1%. Memory overhead stayed flat at 64 MB per worker.\n",
+      "expected_role": "results",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-038",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Findings",
+      "doc_text": "## Findings\n\nIn the randomized crossover trial, intervention blocks yielded 14% fewer transcription errors than control blocks (t(38) = 2.84, p = 0.007).\n",
+      "expected_role": "results",
+      "expected_subskill": "unslop-methods-results",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-039",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Discussion",
+      "doc_text": "\\section{Discussion}\nAdaptive windowing cut packet overhead across indoor nodes, though outdoor deployments under rapid frost cycles were not tested. Next steps should test whether 8-bit quantization holds accuracy below -10 C.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-040",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Limitations",
+      "doc_text": "## Limitations\n\nBecause our retrospective hospital dataset spans a single urban network, observed wait-time reductions were associated with triage staffing rather than proven causal across rural clinics.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-041",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Conclusion",
+      "doc_text": "## Conclusion\n\nLocal histogram tracking cuts edge link overhead by 7.2 percentage points without extra RAM. Extending the codec to multi-hop mesh relays requires testing collision recovery under burst traffic.\n",
+      "expected_role": "discussion",
+      "expected_subskill": "unslop-discussion-limitations",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-042",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Response to Reviewers",
+      "doc_text": "## Response to Reviewers\n\nReviewer 1 asks how we chose the window size W = 64. Section 3.2 now reports sensitivity across W in {32, 64, 128} in Table 2.\n\nReviewer 2 notes missing CI bounds in Figure 3. We added 95% bootstrap intervals to every bar.\n",
+      "expected_role": "rebuttal",
+      "expected_subskill": "unslop-peer-review-rebuttal",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-043",
+      "kind": "section",
+      "ext": ".tex",
+      "title": "Rebuttal",
+      "doc_text": "\\section{Rebuttal}\nComment 1 requested ablation without entropy smoothing. Table 4 shows unsmoothed coding raises packet drops from 1.1% to 3.8%. Comment 2 noted a typo in Eq. (3), which is now corrected.\n",
+      "expected_role": "rebuttal",
+      "expected_subskill": "unslop-peer-review-rebuttal",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-044",
+      "kind": "section",
+      "ext": ".md",
+      "title": "References",
+      "doc_text": "## References\n\n[1] Smith, A. (2024). Bounded Telemetry Codecs. Journal of Sensor Systems, 12(3), 44-59.\n[2] Lee, B. (2025). Adaptive Quantization on Edge Nodes. IEEE IoT Letters, 8(1), 10-18.\n",
+      "expected_role": "references",
+      "expected_subskill": "unslop-citation-integrity",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-045",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Installation",
+      "doc_text": "## Installation\n\nInstall the skill offline using the bundled script:\n\n```bash\nbash install/install.sh --suite --target claude\n```\n\nVerify `python skills/unslop-write/scripts/audit.py --help` exits 0.\n",
+      "expected_role": "technical_doc",
+      "expected_subskill": "unslop-technical-docs",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-046",
+      "kind": "section",
+      "ext": ".md",
+      "title": "CLI Configuration",
+      "doc_text": "## CLI Configuration\n\nPass `--max 5` to fail CI builds when slop density reaches 5.0 or higher. Use `--json` to emit machine-readable per-finding offsets and category counts.\n",
+      "expected_role": "technical_doc",
+      "expected_subskill": "unslop-technical-docs",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-047",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Project Notes",
+      "doc_text": "## Project Notes\n\nBefore the March 14 cutoff, the engineering group closed 12 bugs in the worker scheduler and cut nightly build duration to 45 min on the main runner.\n",
+      "expected_role": "general",
+      "expected_subskill": "unslop-write",
+      "expected_checks": [],
+      "is_positive_check": false
+    },
+    {
+      "id": "sec-048",
+      "kind": "section",
+      "ext": ".md",
+      "title": "Introduction",
+      "doc_text": "## Introduction\n\nWe recruited 60 participants from three clinics. However, adherence across remote check-ins remains unmeasured.\n\n## Methodology\n\nAll 60 participants logged weekly readings over 12 weeks with calibrated home cuffs.\n\n## Discussion\n\nRetention among participants reached 92% across all three clinics.\n",
+      "expected_role": "introduction",
+      "expected_subskill": "unslop-introduction",
+      "expected_all_roles": [
+        [
+          "introduction",
+          "unslop-introduction"
+        ],
+        [
+          "methods",
+          "unslop-methods-results"
+        ],
+        [
+          "discussion",
+          "unslop-discussion-limitations"
+        ]
+      ],
+      "expected_checks": [],
+      "is_positive_check": false
+    }
+  ],
+  "bib_cases": [
+    {
+      "id": "bib-001",
+      "kind": "bib",
+      "tex": "Adaptive bounds follow \\cite{smith2024, lee2025}.",
+      "bib": "@article{smith2024,\n  author = {Smith, Alice},\n  title = {Adaptive Bounds},\n  year = {2024},\n  doi = {10.1145/1234567}\n}\n@inproceedings{lee2025,\n  author = {Lee, Bob},\n  title = {Edge Telemetry},\n  year = {2025},\n  doi = {https://doi.org/10.1109/9876543}\n}\n",
+      "strict_orphans": true,
+      "expected_exit": 0,
+      "expected_issues": []
+    },
+    {
+      "id": "bib-002",
+      "kind": "bib",
+      "tex": "% \\cite{commented_out_key}\nReal citation \\parencite{knuth1984} with nested {TeX} braces.",
+      "bib": "@string{AW = \"Addison-Wesley\"}\n@preamble{\"\\newcommand{\\noop}[1]{}\"}\n@comment{Ignored block}\n@book{knuth1984,\n  author = {Donald E. Knuth},\n  title = {The {TeX}book},\n  publisher = AW,\n  year = {1984}\n}\n",
+      "strict_orphans": true,
+      "expected_exit": 0,
+      "expected_issues": []
+    },
+    {
+      "id": "bib-003",
+      "kind": "bib",
+      "tex": "Standard repository mirror \\cite{rfc7230}.",
+      "bib": "@misc{rfc7230,\n  title = {Hypertext Transfer Protocol (HTTP/1.1)},\n  howpublished = {\\url{https://www.rfc-editor.org/rfc/rfc7230}},\n  year = {2014}\n}\n",
+      "strict_orphans": true,
+      "expected_exit": 0,
+      "expected_issues": []
+    },
+    {
+      "id": "bib-004",
+      "kind": "bib",
+      "tex": "Primary survey \\cite{creswell2018}.",
+      "bib": "@book{creswell2018,\n  editor = {Creswell, John W. and Creswell, J. David},\n  title = {Research Design},\n  year = {2018}\n}\n@article{unused_ref,\n  author = {Doe, Jane},\n  title = {Optional Background},\n  year = {2020}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 0,
+      "expected_issues": []
+    },
+    {
+      "id": "bib-005",
+      "kind": "bib",
+      "tex": "See \\cite{smith2024, missing2025} for details.",
+      "bib": "@article{smith2024,\n  author = {Smith, Alice},\n  title = {Adaptive Bounds},\n  year = {2024}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "undefined_keys"
+      ]
+    },
+    {
+      "id": "bib-006",
+      "kind": "bib",
+      "tex": "Duplicate test \\cite{dup2023}.",
+      "bib": "@article{dup2023,\n  author = {A},\n  title = {First},\n  year = {2023}\n}\n@article{dup2023,\n  author = {B},\n  title = {Second},\n  year = {2023}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "duplicate_keys"
+      ]
+    },
+    {
+      "id": "bib-007",
+      "kind": "bib",
+      "tex": "Missing title \\cite{notitle2022}.",
+      "bib": "@article{notitle2022,\n  author = {Patel, R.},\n  year = {2022}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "missing_required_fields"
+      ]
+    },
+    {
+      "id": "bib-008",
+      "kind": "bib",
+      "tex": "Missing year \\cite{noyear2021}.",
+      "bib": "@article{noyear2021,\n  author = {Patel, R.},\n  title = {Undated Study}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "missing_required_fields"
+      ]
+    },
+    {
+      "id": "bib-009",
+      "kind": "bib",
+      "tex": "Missing author \\cite{noauthor2020}.",
+      "bib": "@article{noauthor2020,\n  title = {Anonymous Methods},\n  year = {2020}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "missing_required_fields"
+      ]
+    },
+    {
+      "id": "bib-010",
+      "kind": "bib",
+      "tex": "Bad DOI format \\cite{baddoi2024}.",
+      "bib": "@article{baddoi2024,\n  author = {Kim, S.},\n  title = {Broken DOI},\n  year = {2024},\n  doi = {not-a-valid-doi}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "malformed_dois"
+      ]
+    },
+    {
+      "id": "bib-011",
+      "kind": "bib",
+      "tex": "Strict orphan fail \\cite{cited2024}.",
+      "bib": "@article{cited2024,\n  author = {Lee, C.},\n  title = {Cited Paper},\n  year = {2024}\n}\n@article{orphan2024,\n  author = {Lee, C.},\n  title = {Uncited Paper},\n  year = {2024}\n}\n",
+      "strict_orphans": true,
+      "expected_exit": 1,
+      "expected_issues": [
+        "uncited_keys"
+      ]
+    },
+    {
+      "id": "bib-012",
+      "kind": "bib",
+      "tex": "Multiple issues \\cite{ghost2025, bad2024}.",
+      "bib": "@article{bad2024,\n  author = {Ng, T.},\n  title = {Incomplete Entry},\n  year = {2024},\n  doi = {10.12/short}\n}\n",
+      "strict_orphans": false,
+      "expected_exit": 1,
+      "expected_issues": [
+        "undefined_keys",
+        "malformed_dois"
+      ]
+    }
+  ]
+}

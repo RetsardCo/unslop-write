@@ -11,7 +11,7 @@
 [![CI](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155.svg?style=flat-square&labelColor=1e293b)](LICENSE)
 [![Python 3.9+ stdlib](https://img.shields.io/badge/Python-3.9%2B%20stdlib-1e3a5f.svg?style=flat-square&labelColor=1e293b)](skills/unslop-write/scripts/audit.py)
-[![Version 1.2.0](https://img.shields.io/badge/Release-v1.2.0-334155.svg?style=flat-square&labelColor=1e293b)](CHANGELOG.md)
+[![Version 2.0.0](https://img.shields.io/badge/Release-v2.0.0-334155.svg?style=flat-square&labelColor=1e293b)](CHANGELOG.md)
 
 **Works with:** Claude Code · Antigravity · OpenAI Codex · Cursor · Windsurf · GitHub Copilot · Gemini CLI · OpenCode · Cline
 
@@ -27,6 +27,7 @@ Or paste this one-line setup prompt into any coding agent:
 
 <p>
   <a href="#writing-failures-this-solves">What It Solves</a> ·
+  <a href="#11-skill-section-aware-suite">11-Skill Suite</a> ·
   <a href="#proof-before-you-install">Live Proofs</a> ·
   <a href="#benchmark-evidence">Benchmarks</a> ·
   <a href="#install-in-10-seconds">Install</a> ·
@@ -57,6 +58,26 @@ flowchart LR
 1. No AI-detector evasion: `unslop-write` improves prose clarity and conciseness rather than randomizing tokens or optimizing against commercial detectors.
 2. No pure semantic-inversion checks: `verify_edit.py` flags dropped or invented citations, numbers, units, code/math spans, and fabricated dates/entities/emotions; if an edit flips `"A increased B"` to `"A decreased B"` while keeping every number identical (`0/10` caught on our out-of-scope semantic probe set), human review must catch that polarity flip.
 3. No blind from-scratch drafting: the scripts audit and tighten existing drafts rather than inventing missing evidence, so missing numbers require explicit `[VERIFY]`, `[N = ?]`, `[X%]`, or `[CITATION NEEDED]` markers under `--allow-placeholders`.
+
+---
+
+## 11-Skill Section-Aware Suite
+
+`unslop-write` anchors a modular 11-skill suite: `section_audit.py` classifies `.tex` and `.md` headings into manuscript roles, runs 10 structural/terminology checks, and routes each part to a focused sub-skill, while `bib_check.py` audits `\cite*` keys against `.bib` files offline.
+
+| Skill | Role / Target | Primary Offline Checks |
+| --- | --- | --- |
+| [`unslop-write`](skills/unslop-write/SKILL.md) | Canonical hub & full-draft workflow | 4-layer slop audit, verify gate, calibration |
+| [`unslop-abstract-title`](skills/unslop-abstract-title/SKILL.md) | Paper titles and abstracts | `abstract-word-budget`, `abstract-framing-opener` |
+| [`unslop-introduction`](skills/unslop-introduction/SKILL.md) | Introductions, backgrounds, problem gaps | `intro-historical-warmup`, `intro-missing-gap` |
+| [`unslop-literature-review`](skills/unslop-literature-review/SKILL.md) | Related work and literature reviews | `lit-serial-recitation`, thematic synthesis |
+| [`unslop-methods-results`](skills/unslop-methods-results/SKILL.md) | Methods, setup, evaluation, results | `methods-textbook-padding`, exact statistics |
+| [`unslop-discussion-limitations`](skills/unslop-discussion-limitations/SKILL.md) | Discussion, limitations, conclusion | `discussion-generic-future-work`, `discussion-causal-overclaim` |
+| [`unslop-peer-review-rebuttal`](skills/unslop-peer-review-rebuttal/SKILL.md) | Reviewer responses and rebuttal letters | `rebuttal-sycophancy`, evidence-backed replies |
+| [`unslop-thesis-capstone`](skills/unslop-thesis-capstone/SKILL.md) | Multi-chapter theses and capstones | `terminology-drift` across chapters |
+| [`unslop-citation-integrity`](skills/unslop-citation-integrity/SKILL.md) | `.bib` entries, DOIs, and `\cite*` keys | Undefined, duplicate, or orphan keys, malformed DOIs |
+| [`unslop-technical-docs`](skills/unslop-technical-docs/SKILL.md) | READMEs, RFCs, ADRs, API docs, postmortems | Mechanism-first prose, verbatim flags and code |
+| [`unslop-everyday-narrative`](skills/unslop-everyday-narrative/SKILL.md) | Emails, memos, essays, proposals, stories | Direct ask, zero fake warmth or moralizing endings |
 
 ---
 
@@ -184,10 +205,12 @@ Across held-out pre-LLM human corpora, `audit.py` passes `85.0%` of OpenAlex 201
   </picture>
 </p>
 
-Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `40` clean rewrites), `verify_edit.py` achieves `100.0%` recall (`1.0`), `100.0%` precision (`1.0`), `F1=1.0000`, and `0.0%` false alarm rate (`0/40`), while catching `0/10` pure semantic inversions as documented. All `40/40` trigger-routing prompts (`20` positive, `20` near-miss negative) route accurately, and `audit.py` processes `2,000`-word `.md` files in `48.82` ms median (`41,252` words/sec).
+Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `40` clean rewrites), `verify_edit.py` achieves `100.0%` recall (`1.0`), `100.0%` precision (`1.0`), `F1=1.0000`, and `0.0%` false alarm rate (`0/40`), while catching `0/10` pure semantic inversions as documented. All `62/62` trigger-routing prompts (`20` core positive, `20` near-miss negative, `22` sub-skill routing across all `11` skills) route accurately, and `audit.py` processes `2,000`-word `.md` files in `48.82` ms median (`41,252` words/sec).
+
+On **Tier 4 (`benchmarks/results/section-router.json`, `n=60`)**, `section_audit.py` routes `48/48` manuscript sections (`100.0%` accuracy, 95% CI `[0.9259, 1.0000]`) and detects all 10 structural/terminology checks at `1.0000` F1 (`TP=24, FP=0, TN=24, FN=0`, `0.0%` FAR), while `bib_check.py` scores `12/12` (`100.0%` accuracy, 95% CI `[0.7575, 1.0000]`) across `.tex`/`.bib` validation pairs.
 
 <details>
-<summary>Raw fixture regression table (evals/run_eval.py --strict) and throughput summary</summary>
+<summary>Raw fixture regression table (evals/run_eval.py --strict), Tier 4 summary, and throughput</summary>
 
 | Case | Mode | Before Slop | After Slop | Reduction | Verify Gate | Expected | Outcome | Notes |
 | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- |
@@ -199,7 +222,8 @@ Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `
 | `fabricated_negative` | `research` | 50.00 | 0.00 | 100.0% | `FAIL` (exit 1) | `FAIL (guard)` | **OK** | dropped `\cite{smith2024}`; invented `38%`; temporal `yesterday` |
 
 - `Summary: 6/6 evaluation cases met expectations (strict=true).`
-- Trigger routing (`evals/run_triggers.py --strict`): `40/40` (`100.0%`, `F1=1.0000`).
+- Trigger routing (`evals/run_triggers.py --strict`): `62/62` (`100.0%`, `22/22` sub-skill routing, `F1=1.0000`).
+- Tier 4 Section Router & Bib Check (`benchmarks/section_router/run.py --strict`): `48/48` routing (`100.0%`), `24/24` section checks (`F1=1.0000`, `FAR=0.0%`), `12/12` `.tex`/`.bib` checks (`100.0%`).
 - Offline speed (`benchmarks/results/perf.json`): `.md` 500w `12.54` ms / 2k `48.82` ms (`41,252` words/sec) / 10k `499.67` ms; `.tex` 2k `122.60` ms; `.docx` 2k `108.80` ms.
 
 </details>
@@ -213,8 +237,8 @@ Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `
 | One-Prompt Setup | Paste the prompt at the top of this README into any agent | Works in Claude Code, Antigravity, Codex, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, Cline |
 | Universal CLI | `npx skills add RetsardCo/unslop-write` | Uses the open Agent Skills CLI (`skills.sh`) |
 | Claude Code Marketplace | `/plugin marketplace add RetsardCo/unslop-write` then `/plugin install unslop-write` | Installs plugin + skill directly |
-| Windows PowerShell 5.1+ | `.\install\install.ps1` (or `-Target claude -Alias unslop`) | Installs to `.agents`, `.claude`, `.codex`, `.gemini`, `.cursor`, `.codeium/windsurf`, `.config/opencode`, `.cline` |
-| macOS / Linux Bash | `bash install/install.sh` (or `--target codex --alias unslop`) | Rewrites local `SKILL.md` frontmatter `name:` when `--alias` is set |
+| Windows PowerShell 5.1+ | `.\install\install.ps1 -Suite` (or `-Target claude -Alias unslop`) | Installs all 11 suite skills (`-Suite`) or core skill (`unslop-write`) |
+| macOS / Linux Bash | `bash install/install.sh --suite` (or `--target codex --alias unslop`) | Installs all 11 suite skills (`--suite`) or rewrites `name:` via `--alias` |
 | Standalone Python CLI | `python skills/unslop-write/scripts/audit.py <file> --max 5` | Python 3.9+ stdlib only; zero packages or network calls |
 
 ### Standalone CLI Examples
@@ -222,6 +246,12 @@ Across `140` in-scope pairs (`100` adversarial mutations across `14` classes + `
 ```bash
 # Audit one or more drafts (.md, .tex, .docx, .txt) or pipe via --stdin
 python skills/unslop-write/scripts/audit.py paper.tex --mode research --max 5
+
+# Route manuscript sections, audit structure, and check cross-chapter terminology drift
+python skills/unslop-write/scripts/section_audit.py paper.tex --strict-sections --check-terminology --max 5
+
+# Validate LaTeX \cite* keys against .bib entries, required fields, DOIs, and orphans
+python skills/unslop-write/scripts/bib_check.py paper.tex --bib refs.bib --strict-orphans
 
 # Verify an edited draft against the original before delivery
 python skills/unslop-write/scripts/verify_edit.py before.tex after.tex --mode research --max-after 5
@@ -278,7 +308,7 @@ Cite via [`CITATION.cff`](CITATION.cff):
   author  = {Mampo, Richard},
   title   = {unslop-write: Offline AI-Slop Audit, Register-Aware Tightening, and Fact-Preserving Verification},
   year    = {2026},
-  version = {1.2.0},
+  version = {2.0.0},
   url     = {https://github.com/RetsardCo/unslop-write},
   license = {MIT}
 }

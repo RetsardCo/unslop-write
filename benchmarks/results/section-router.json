@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "total_cases": 60,
+  "section_cases": 48,
+  "bib_cases": 12,
+  "routing_accuracy": 1.0,
+  "routing_correct": 48,
+  "routing_ci_95": [
+    0.9259,
+    1.0
+  ],
+  "section_check_confusion_matrix": {
+    "tp": 24,
+    "fp": 0,
+    "tn": 24,
+    "fn": 0
+  },
+  "section_check_recall": 1.0,
+  "section_check_recall_ci_95": [
+    0.862,
+    1.0
+  ],
+  "section_check_precision": 1.0,
+  "section_check_precision_ci_95": [
+    0.862,
+    1.0
+  ],
+  "section_check_f1": 1.0,
+  "section_check_far": 0.0,
+  "section_check_far_ci_95": [
+    0.0,
+    0.138
+  ],
+  "bib_check_correct": 12,
+  "bib_check_accuracy": 1.0,
+  "bib_check_ci_95": [
+    0.7575,
+    1.0
+  ],
+  "errors": []
+}

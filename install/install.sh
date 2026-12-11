@@ -6,19 +6,22 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 TARGET="all"
 ALIAS=""
-SOURCE_DIR="${REPO_ROOT}/skills/unslop-write"
+SOURCE_DIR=""
+SUITE=0
 
 usage() {
   cat <<'EOF'
 Usage: install.sh [OPTIONS]
 
-Install the unslop-write skill into one or more local agent skill directories.
+Install the unslop-write skill (or the full 11-skill suite) into one or more
+local agent skill directories.
 
 Options:
   --target <name>       Target agent: all, agents, claude, codex, antigravity,
                         cursor, windsurf, opencode, or cline (default: all)
   --alias <name>        Optional local skill folder & frontmatter name (e.g., unslop)
-  --source-dir <path>   Source skill directory (default: <repo>/skills/unslop-write)
+  --suite               Install all 11 unslop-* skills (cannot combine with --alias)
+  --source-dir <path>   Source skill directory (or skills root when --suite is set)
   -h, --help            Show this help message and exit
 EOF
 }
@@ -41,6 +44,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --alias=*)
       ALIAS="${1#*=}"
+      shift
+      ;;
+    --suite)
+      SUITE=1
       shift
       ;;
     --source-dir)
@@ -72,29 +79,10 @@ case "${TARGET}" in
     ;;
 esac
 
-if [ ! -d "${SOURCE_DIR}" ]; then
-  echo "Error: Source skill directory not found: ${SOURCE_DIR}" >&2
+if [ "${SUITE}" -eq 1 ] && [ -n "${ALIAS}" ]; then
+  echo "Error: Cannot combine --suite with --alias." >&2
   exit 1
 fi
-
-SOURCE_DIR="$(cd "${SOURCE_DIR}" && pwd)"
-if [ ! -f "${SOURCE_DIR}/SKILL.md" ] || [ ! -f "${SOURCE_DIR}/scripts/audit.py" ]; then
-  echo "Error: SourceDir must contain SKILL.md and scripts/audit.py: ${SOURCE_DIR}" >&2
-  exit 1
-fi
-
-if [ -n "${ALIAS}" ]; then
-  INSTALL_NAME="${ALIAS}"
-else
-  INSTALL_NAME="$(basename "${SOURCE_DIR}")"
-fi
-
-case "${INSTALL_NAME}" in
-  ''|[-_.]*|*[!A-Za-z0-9._-]*)
-    echo "Error: Invalid install/alias name '${INSTALL_NAME}'." >&2
-    exit 1
-    ;;
-esac
 
 resolve_python() {
   for cand in python3 python; do
@@ -168,6 +156,29 @@ target_root_for() {
   esac
 }
 
+copy_skill_clean() {
+  local src="$1"
+  local dest="$2"
+  rm -rf "${dest}"
+  cp -R "${src}" "${dest}"
+  find "${dest}" -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
+  find "${dest}" -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete 2>/dev/null || true
+}
+
+verify_installed_scripts() {
+  local skill_dir="$1"
+  local py_bin="$2"
+  local verified="audit.py"
+  "${py_bin}" "${skill_dir}/scripts/audit.py" --help >/dev/null
+  for extra in verify_edit.py section_audit.py bib_check.py; do
+    if [ -f "${skill_dir}/scripts/${extra}" ]; then
+      "${py_bin}" "${skill_dir}/scripts/${extra}" --help >/dev/null
+      verified="${verified}, ${extra}"
+    fi
+  done
+  printf '%s\n' "${verified}"
+}
+
 PYTHON_BIN="$(resolve_python)"
 
 if [ "${TARGET}" = "all" ]; then
@@ -176,26 +187,87 @@ else
   TARGETS="${TARGET}"
 fi
 
-for target_key in ${TARGETS}; do
-  root_path="$(target_root_for "${target_key}")"
-  mkdir -p "${root_path}"
+if [ "${SUITE}" -eq 1 ]; then
+  if [ -z "${SOURCE_DIR}" ]; then
+    SKILLS_ROOT="${REPO_ROOT}/skills"
+  else
+    [ -d "${SOURCE_DIR}" ] || { echo "Error: Source directory not found: ${SOURCE_DIR}" >&2; exit 1; }
+    SOURCE_DIR="$(cd "${SOURCE_DIR}" && pwd)"
+    if [ -f "${SOURCE_DIR}/SKILL.md" ]; then
+      SKILLS_ROOT="$(dirname "${SOURCE_DIR}")"
+    else
+      SKILLS_ROOT="${SOURCE_DIR}"
+    fi
+  fi
 
-  dest_dir="${root_path}/${INSTALL_NAME}"
-  rm -rf "${dest_dir}"
-  cp -R "${SOURCE_DIR}" "${dest_dir}"
+  [ -d "${SKILLS_ROOT}" ] || { echo "Error: Skills suite root not found: ${SKILLS_ROOT}" >&2; exit 1; }
 
-  find "${dest_dir}" -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
-  find "${dest_dir}" -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete 2>/dev/null || true
+  SUITE_COUNT=0
+  for candidate in "${SKILLS_ROOT}"/unslop-*; do
+    if [ -d "${candidate}" ] && [ -f "${candidate}/SKILL.md" ]; then
+      SUITE_COUNT=$((SUITE_COUNT + 1))
+    fi
+  done
+
+  if [ "${SUITE_COUNT}" -eq 0 ]; then
+    echo "Error: No unslop-* skill directories with SKILL.md found under: ${SKILLS_ROOT}" >&2
+    exit 1
+  fi
+  if [ ! -f "${SKILLS_ROOT}/unslop-write/SKILL.md" ] || [ ! -f "${SKILLS_ROOT}/unslop-write/scripts/audit.py" ]; then
+    echo "Error: Core skill 'unslop-write' with scripts/audit.py missing under: ${SKILLS_ROOT}" >&2
+    exit 1
+  fi
+
+  for target_key in ${TARGETS}; do
+    root_path="$(target_root_for "${target_key}")"
+    mkdir -p "${root_path}"
+    for candidate in "${SKILLS_ROOT}"/unslop-*; do
+      if [ -d "${candidate}" ] && [ -f "${candidate}/SKILL.md" ]; then
+        skill_name="$(basename "${candidate}")"
+        copy_skill_clean "${candidate}" "${root_path}/${skill_name}"
+      fi
+    done
+    verified_list="$(verify_installed_scripts "${root_path}/unslop-write" "${PYTHON_BIN}")"
+    echo "[OK] ${target_key} -> ${root_path} (${SUITE_COUNT} skills; verified --help: ${verified_list})"
+  done
+else
+  if [ -z "${SOURCE_DIR}" ]; then
+    SOURCE_DIR="${REPO_ROOT}/skills/unslop-write"
+  fi
+  if [ ! -d "${SOURCE_DIR}" ]; then
+    echo "Error: Source skill directory not found: ${SOURCE_DIR}" >&2
+    exit 1
+  fi
+  SOURCE_DIR="$(cd "${SOURCE_DIR}" && pwd)"
+  if [ ! -f "${SOURCE_DIR}/SKILL.md" ] || [ ! -f "${SOURCE_DIR}/scripts/audit.py" ]; then
+    echo "Error: SourceDir must contain SKILL.md and scripts/audit.py: ${SOURCE_DIR}" >&2
+    exit 1
+  fi
 
   if [ -n "${ALIAS}" ]; then
-    rewrite_frontmatter_name "${dest_dir}/SKILL.md" "${INSTALL_NAME}"
+    INSTALL_NAME="${ALIAS}"
+  else
+    INSTALL_NAME="$(basename "${SOURCE_DIR}")"
   fi
 
-  "${PYTHON_BIN}" "${dest_dir}/scripts/audit.py" --help >/dev/null
-  if [ -f "${dest_dir}/scripts/verify_edit.py" ]; then
-    "${PYTHON_BIN}" "${dest_dir}/scripts/verify_edit.py" --help >/dev/null
-    echo "[OK] ${target_key} -> ${dest_dir} (verified scripts/audit.py & scripts/verify_edit.py --help)"
-  else
-    echo "[OK] ${target_key} -> ${dest_dir} (verified scripts/audit.py --help)"
-  fi
-done
+  case "${INSTALL_NAME}" in
+    ''|[-_.]*|*[!A-Za-z0-9._-]*)
+      echo "Error: Invalid install/alias name '${INSTALL_NAME}'." >&2
+      exit 1
+      ;;
+  esac
+
+  for target_key in ${TARGETS}; do
+    root_path="$(target_root_for "${target_key}")"
+    mkdir -p "${root_path}"
+    dest_dir="${root_path}/${INSTALL_NAME}"
+    copy_skill_clean "${SOURCE_DIR}" "${dest_dir}"
+
+    if [ -n "${ALIAS}" ]; then
+      rewrite_frontmatter_name "${dest_dir}/SKILL.md" "${INSTALL_NAME}"
+    fi
+
+    verified_list="$(verify_installed_scripts "${dest_dir}" "${PYTHON_BIN}")"
+    echo "[OK] ${target_key} -> ${dest_dir} (verified --help: ${verified_list})"
+  done
+fi

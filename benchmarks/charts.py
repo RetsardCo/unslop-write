@@ -98,7 +98,7 @@ def _render_hero(
     lines.append(
         f'  <text x="36" y="34" font-family="{SANS_STACK}" font-size="10" font-weight="600" '
         f'letter-spacing="1.1" fill="{t["ink_muted"]}">'
-        f"UNSLOP-WRITE  &#xB7;  OFFLINE PROSE AUDIT &amp; VERIFICATION GATE</text>"
+        f"UNSLOP-WRITE SUITE (11 SKILLS)  &#xB7;  OFFLINE AUDIT &amp; VERIFICATION</text>"
     )
     lines.append(
         f'  <text x="844" y="34" text-anchor="end" font-family="{SANS_STACK}" font-size="10.5" '
@@ -169,8 +169,8 @@ def _render_hero(
         (
             458,
             f"{trig['passed']} / {trig['total']}",
-            "Trigger routing",
-            f"{trig['positive_count']} positive \u00b7 {trig['negative_count']} near-miss",
+            "Suite trigger routing",
+            f"11 skills \u00b7 {trig['positive_count']} pos \u00b7 {trig['negative_count']} neg",
             t["ink"],
         ),
         (

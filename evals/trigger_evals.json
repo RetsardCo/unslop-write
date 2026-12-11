@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "description": "40 deterministic skill-routing evaluation prompts (20 positive triggers, 20 near-miss negatives).",
+  "version": "2.0.0",
+  "description": "62 deterministic skill-routing evaluation prompts (20 core positive, 20 near-miss negative, 22 sub-skill routing across all 11 skills).",
   "cases": [
     {"id": "pos-01", "expected": true, "mode": "research", "prompt": "Unslop my LaTeX introduction without touching any \\cite{} keys or p-values."},
     {"id": "pos-02", "expected": true, "mode": "research", "prompt": "Audit chapter2.tex for AI phrasing and check that all confidence intervals remain intact."},
@@ -42,6 +42,29 @@
     {"id": "neg-17", "expected": false, "mode": null, "prompt": "Build a Chart.js slide deck about Q3 cloud infrastructure costs."},
     {"id": "neg-18", "expected": false, "mode": null, "prompt": "Fix the Windows PowerShell encoding error in my backup script."},
     {"id": "neg-19", "expected": false, "mode": null, "prompt": "Write an automated cron job that emails me weather forecasts every morning."},
-    {"id": "neg-20", "expected": false, "mode": null, "prompt": "Generate synthetic sound effects for a laser blast in numpy."}
+    {"id": "neg-20", "expected": false, "mode": null, "prompt": "Generate synthetic sound effects for a laser blast in numpy."},
+
+    {"id": "sub-01", "expected": true, "expected_skill": "unslop-write", "mode": "research", "prompt": "Audit my full multi-section manuscript and calibrate a local voice profile before tightening the draft."},
+    {"id": "sub-02", "expected": true, "expected_skill": "unslop-write", "mode": "research", "prompt": "Run the end-to-end unslop-write audit and edit workflow across all prose files in this repository."},
+    {"id": "sub-03", "expected": true, "expected_skill": "unslop-abstract-title", "mode": "research", "prompt": "Tighten my 290-word structured abstract to fit a 250-word limit and remove colon title fluff."},
+    {"id": "sub-04", "expected": true, "expected_skill": "unslop-abstract-title", "mode": "research", "prompt": "Remove framing openers from my paper abstract and sharpen the subtitle for IEEE submission."},
+    {"id": "sub-05", "expected": true, "expected_skill": "unslop-introduction", "mode": "research", "prompt": "Cut the historical warm-up paragraph in my Introduction and tighten the problem gap statement."},
+    {"id": "sub-06", "expected": true, "expected_skill": "unslop-introduction", "mode": "research", "prompt": "Rewrite the Background and Motivation section so it reaches the research objective cleanly."},
+    {"id": "sub-07", "expected": true, "expected_skill": "unslop-literature-review", "mode": "research", "prompt": "Fix the 'Author A did X, Author B did Y' serial recitation in my Related Work section."},
+    {"id": "sub-08", "expected": true, "expected_skill": "unslop-literature-review", "mode": "research", "prompt": "Synthesize my Literature Review thematically without dropping any \\cite{} keys."},
+    {"id": "sub-09", "expected": true, "expected_skill": "unslop-methods-results", "mode": "research", "prompt": "Remove textbook definitions from my Methodology section and tighten the experimental Results prose."},
+    {"id": "sub-10", "expected": true, "expected_skill": "unslop-methods-results", "mode": "research", "prompt": "Edit my Experimental Setup and Evaluation sections while preserving every F1 score and p-value."},
+    {"id": "sub-11", "expected": true, "expected_skill": "unslop-discussion-limitations", "mode": "research", "prompt": "Tone down causal overclaims in my Discussion and replace generic future-work closers in Limitations."},
+    {"id": "sub-12", "expected": true, "expected_skill": "unslop-discussion-limitations", "mode": "research", "prompt": "Tighten my Conclusion and Threats to Validity sections so claims match the observational design."},
+    {"id": "sub-13", "expected": true, "expected_skill": "unslop-peer-review-rebuttal", "mode": "research", "prompt": "Strip sycophantic 'thank you for this insightful comment' openings from my Response to Reviewers."},
+    {"id": "sub-14", "expected": true, "expected_skill": "unslop-peer-review-rebuttal", "mode": "research", "prompt": "Edit my peer-review rebuttal letter so every reviewer point gets a direct evidence-backed reply."},
+    {"id": "sub-15", "expected": true, "expected_skill": "unslop-thesis-capstone", "mode": "research", "prompt": "Check terminology drift across Chapters 1 to 5 of my capstone dissertation draft."},
+    {"id": "sub-16", "expected": true, "expected_skill": "unslop-thesis-capstone", "mode": "research", "prompt": "Audit my multi-chapter thesis manuscript for consistent construct labels across all chapters."},
+    {"id": "sub-17", "expected": true, "expected_skill": "unslop-citation-integrity", "mode": "research", "prompt": "Verify every \\cite{} key in paper.tex against refs.bib, check malformed DOIs, and audit citation integrity."},
+    {"id": "sub-18", "expected": true, "expected_skill": "unslop-citation-integrity", "mode": "research", "prompt": "Audit my draft bibliography for orphan BibTeX entries, missing required fields, and dropped statistics."},
+    {"id": "sub-19", "expected": true, "expected_skill": "unslop-technical-docs", "mode": "technical", "prompt": "Tighten our API documentation, CLI quickstart, and architecture RFC without breaking code blocks."},
+    {"id": "sub-20", "expected": true, "expected_skill": "unslop-technical-docs", "mode": "technical", "prompt": "De-slop our incident postmortem and README usage guide while keeping latency numbers intact."},
+    {"id": "sub-21", "expected": true, "expected_skill": "unslop-everyday-narrative", "mode": "everyday", "prompt": "Remove throat-clearing filler from this executive memo and email update without inventing dates."},
+    {"id": "sub-22", "expected": true, "expected_skill": "unslop-everyday-narrative", "mode": "narrative", "prompt": "Cut melodrama and 'not just X, it was Y' cadence from this narrative profile story."}
   ]
 }

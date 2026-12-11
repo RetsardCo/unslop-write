@@ -27,7 +27,7 @@ FORBIDDEN_NETWORK_MODULES = {
 
 def test_scripts_have_zero_network_imports_and_py39_compat() -> None:
     py_files = sorted(SCRIPTS_DIR.glob("*.py"))
-    assert len(py_files) == 3
+    assert len(py_files) == 5
 
     for py_path in py_files:
         source = py_path.read_text(encoding="utf-8")

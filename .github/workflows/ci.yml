@@ -40,6 +40,8 @@ jobs:
         run: python evals/run_triggers.py --strict
       - name: Run verify-gate benchmark
         run: python benchmarks/verify_gate/run.py --strict
+      - name: Run section-router benchmark
+        run: python benchmarks/section_router/run.py --strict
       - name: Audit repository claims and versions
         run: python tools/claim_audit.py
       - name: Lint prompt injections, Unicode controls, and network imports
@@ -67,7 +69,7 @@ jobs:
             CODE_OF_CONDUCT.md \
             THIRD_PARTY_NOTICES.md \
             benchmarks/README.md \
-            skills/unslop-write/SKILL.md \
+            skills/unslop-*/SKILL.md \
             skills/unslop-write/references/*.md \
             skills/unslop-write/references/modes/*.md \
             --max 5
@@ -92,11 +94,18 @@ jobs:
           trap 'rm -rf "$TMP_HOME"' EXIT
           HOME="$TMP_HOME" bash install/install.sh --target claude
           HOME="$TMP_HOME" bash install/install.sh --target antigravity --alias unslop
+          HOME="$TMP_HOME" bash install/install.sh --target codex --suite
           python "$TMP_HOME/.claude/skills/unslop-write/scripts/audit.py" --help >/dev/null
           python "$TMP_HOME/.claude/skills/unslop-write/scripts/verify_edit.py" --help >/dev/null
+          python "$TMP_HOME/.claude/skills/unslop-write/scripts/section_audit.py" --help >/dev/null
+          python "$TMP_HOME/.claude/skills/unslop-write/scripts/bib_check.py" --help >/dev/null
           python "$TMP_HOME/.gemini/config/skills/unslop/scripts/audit.py" --help >/dev/null
           python "$TMP_HOME/.gemini/config/skills/unslop/scripts/verify_edit.py" --help >/dev/null
           grep -q '^name: unslop$' "$TMP_HOME/.gemini/config/skills/unslop/SKILL.md"
+          python "$TMP_HOME/.codex/skills/unslop-write/scripts/section_audit.py" --help >/dev/null
+          python "$TMP_HOME/.codex/skills/unslop-write/scripts/bib_check.py" --help >/dev/null
+          SUITE_COUNT=$(find "$TMP_HOME/.codex/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)
+          test "$SUITE_COUNT" -eq 11
       - name: Smoke test install.ps1 on Windows
         if: runner.os == 'Windows'
         shell: powershell
@@ -111,13 +120,17 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               powershell.exe -NoProfile -ExecutionPolicy Bypass -File install/install.ps1 -Target antigravity -Alias unslop
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              powershell.exe -NoProfile -ExecutionPolicy Bypass -File install/install.ps1 -Target codex -Suite
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
               $env:USERPROFILE = $origUserProfile
           }
-          python (Join-Path $tmpHome '.claude\skills\unslop-write\scripts\audit.py') --help | Out-Null
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python (Join-Path $tmpHome '.claude\skills\unslop-write\scripts\verify_edit.py') --help | Out-Null
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($s in @('audit.py', 'verify_edit.py', 'section_audit.py', 'bib_check.py')) {
+              python (Join-Path $tmpHome ".claude\skills\unslop-write\scripts\$s") --help | Out-Null
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              python (Join-Path $tmpHome ".codex\skills\unslop-write\scripts\$s") --help | Out-Null
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           python (Join-Path $tmpHome '.gemini\config\skills\unslop\scripts\audit.py') --help | Out-Null
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python (Join-Path $tmpHome '.gemini\config\skills\unslop\scripts\verify_edit.py') --help | Out-Null
@@ -125,5 +138,9 @@ jobs:
           $aliasSkill = Get-Content (Join-Path $tmpHome '.gemini\config\skills\unslop\SKILL.md') -Raw
           if ($aliasSkill -notmatch '(?m)^name:\s*unslop\r?$') {
               throw 'Alias SKILL.md frontmatter name was not rewritten to unslop.'
+          }
+          $suiteSkills = @(Get-ChildItem -Path (Join-Path $tmpHome '.codex\skills') -Directory -Filter 'unslop-*' | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') })
+          if ($suiteSkills.Count -ne 11) {
+              throw "Expected 11 suite skills in codex target, found $($suiteSkills.Count)."
           }
           Remove-Item -Path $tmpHome -Recurse -Force

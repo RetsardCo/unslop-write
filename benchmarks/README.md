@@ -17,8 +17,11 @@ python benchmarks/verify_gate/run.py --strict --write-results
 # Tier 3: Measure parser and audit throughput across .md, .tex, and .docx
 python benchmarks/perf/run.py
 
-# Trigger routing accuracy (20 positive + 20 near-miss negative prompts)
+# Trigger routing accuracy (20 core positive + 20 near-miss negative + 22 sub-skill routing prompts)
 python evals/run_triggers.py --strict --write-results
+
+# Tier 4: Evaluate 60 section-router and BibTeX check pairs (48 sections + 12 .tex/.bib pairs)
+python benchmarks/section_router/run.py --strict --write-results
 
 # Fixture regression suite
 python evals/run_eval.py --strict
@@ -130,4 +133,18 @@ Measured on Python `3.13.16` (`win32`), `15` timed iterations per cell after `3`
 
 ### Trigger Routing (`benchmarks/results/trigger-evals.json`)
 
-All `40` routing prompts (`20` positive prose-editing requests and `20` near-miss negative coding, BibTeX-sorting, detector-evasion, or fabrication prompts) pass (`40/40`, `100.0%` accuracy, `100.0%` precision, `100.0%` recall, `F1=1.0000`).
+All `62` routing prompts (`20` core positive prose-editing requests, `20` near-miss negative coding/BibTeX-sorting/evasion/fabrication prompts, and `22` sub-skill routing prompts covering all `11` skills) pass (`62/62`, `100.0%` overall accuracy, `22/22` sub-skill accuracy, `100.0%` precision, `100.0%` recall, `F1=1.0000`).
+
+---
+
+## Tier 4: Section Router & BibTeX Integrity (`n=60`)
+
+Evaluated offline via [`benchmarks/section_router/run.py`](section_router/run.py) against [`benchmarks/section_router/dataset.json`](section_router/dataset.json) (`48` labeled `.tex`/`.md` manuscript sections spanning all `10` roles and `10` structural/terminology checks + `12` `.tex`/`.bib` bibliography pairs):
+
+| Metric | Sample | Value | Wilson 95% CI | Notes |
+| --- | --- | ---: | --- | --- |
+| Section Role & Sub-Skill Routing | `n=48` sections | `100.0%` (`48/48`) | `[0.9259, 1.0000]` | Covers all 10 roles (`abstract`..`general`) |
+| Section Structural Check Recall | `n=24` positive | `1.0000` (`100.0%`) | `[0.8620, 1.0000]` | All 10 structural & terminology checks |
+| Section Structural Check Precision / F1 | `n=48` sections | `1.0000` / `1.0000` | `[0.8620, 1.0000]` | `TP=24, FP=0, TN=24, FN=0` |
+| Section Structural Check FAR | `n=24` clean controls | `0.0000` (`0.0%`) | `[0.0000, 0.1380]` | Zero false alarms on clean controls |
+| Bibliography Check Accuracy | `n=12` `.tex`/`.bib` pairs | `100.0%` (`12/12`) | `[0.7575, 1.0000]` | Undefined/duplicate/orphan keys, missing fields, bad DOIs |

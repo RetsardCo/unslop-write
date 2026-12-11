@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use unslop-write in academic or technical workflows, please cite it using the metadata below."
 title: "unslop-write"
-version: "1.2.0"
+version: "2.0.0"
 date-released: "2026-12-11"
 license: MIT
 repository-code: "https://github.com/RetsardCo/unslop-write"

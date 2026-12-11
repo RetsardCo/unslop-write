@@ -1,19 +1,22 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "skill_name": "unslop-write",
-  "total": 40,
-  "positive_count": 20,
+  "total": 62,
+  "positive_count": 42,
   "negative_count": 20,
-  "tp": 20,
+  "tp": 42,
   "fp": 0,
   "tn": 20,
   "fn": 0,
-  "passed": 40,
-  "correct": 40,
+  "passed": 62,
+  "correct": 62,
   "accuracy": 1.0,
   "precision": 1.0,
   "recall": 1.0,
   "f1": 1.0,
+  "subskill_routing_total": 22,
+  "subskill_routing_correct": 22,
+  "subskill_routing_accuracy": 1.0,
   "cases": [
     {
       "id": "pos-01",
@@ -294,6 +297,204 @@
       "predicted": false,
       "correct": true,
       "reason": "excluded:\\b(?:pytest|sql|blender|tailwind"
+    },
+    {
+      "id": "sub-01",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-write",
+      "predicted_skill": "unslop-write"
+    },
+    {
+      "id": "sub-02",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-write",
+      "predicted_skill": "unslop-write"
+    },
+    {
+      "id": "sub-03",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-abstract-title",
+      "predicted_skill": "unslop-abstract-title"
+    },
+    {
+      "id": "sub-04",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-abstract-title",
+      "predicted_skill": "unslop-abstract-title"
+    },
+    {
+      "id": "sub-05",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-introduction",
+      "predicted_skill": "unslop-introduction"
+    },
+    {
+      "id": "sub-06",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-introduction",
+      "predicted_skill": "unslop-introduction"
+    },
+    {
+      "id": "sub-07",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-literature-review",
+      "predicted_skill": "unslop-literature-review"
+    },
+    {
+      "id": "sub-08",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-literature-review",
+      "predicted_skill": "unslop-literature-review"
+    },
+    {
+      "id": "sub-09",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-methods-results",
+      "predicted_skill": "unslop-methods-results"
+    },
+    {
+      "id": "sub-10",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-methods-results",
+      "predicted_skill": "unslop-methods-results"
+    },
+    {
+      "id": "sub-11",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-discussion-limitations",
+      "predicted_skill": "unslop-discussion-limitations"
+    },
+    {
+      "id": "sub-12",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-discussion-limitations",
+      "predicted_skill": "unslop-discussion-limitations"
+    },
+    {
+      "id": "sub-13",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-peer-review-rebuttal",
+      "predicted_skill": "unslop-peer-review-rebuttal"
+    },
+    {
+      "id": "sub-14",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-peer-review-rebuttal",
+      "predicted_skill": "unslop-peer-review-rebuttal"
+    },
+    {
+      "id": "sub-15",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-thesis-capstone",
+      "predicted_skill": "unslop-thesis-capstone"
+    },
+    {
+      "id": "sub-16",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-thesis-capstone",
+      "predicted_skill": "unslop-thesis-capstone"
+    },
+    {
+      "id": "sub-17",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-citation-integrity",
+      "predicted_skill": "unslop-citation-integrity"
+    },
+    {
+      "id": "sub-18",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-citation-integrity",
+      "predicted_skill": "unslop-citation-integrity"
+    },
+    {
+      "id": "sub-19",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-technical-docs",
+      "predicted_skill": "unslop-technical-docs"
+    },
+    {
+      "id": "sub-20",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-technical-docs",
+      "predicted_skill": "unslop-technical-docs"
+    },
+    {
+      "id": "sub-21",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-everyday-narrative",
+      "predicted_skill": "unslop-everyday-narrative"
+    },
+    {
+      "id": "sub-22",
+      "expected": true,
+      "predicted": true,
+      "correct": true,
+      "reason": "matched_intent_and_target",
+      "expected_skill": "unslop-everyday-narrative",
+      "predicted_skill": "unslop-everyday-narrative"
     }
   ]
 }

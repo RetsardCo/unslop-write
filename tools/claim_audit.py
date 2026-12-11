@@ -47,29 +47,53 @@ PLUGIN_JSON_FILES = [
     ".agents/plugins/marketplace.json",
 ]
 
+CANONICAL_SKILLS = [
+    "unslop-write",
+    "unslop-abstract-title",
+    "unslop-introduction",
+    "unslop-literature-review",
+    "unslop-methods-results",
+    "unslop-discussion-limitations",
+    "unslop-peer-review-rebuttal",
+    "unslop-thesis-capstone",
+    "unslop-citation-integrity",
+    "unslop-technical-docs",
+    "unslop-everyday-narrative",
+]
+
 BENCHMARK_JSON_FILES = [
     "benchmarks/results/calibration.json",
     "benchmarks/results/verify-gate.json",
     "benchmarks/results/perf.json",
     "benchmarks/results/trigger-evals.json",
+    "benchmarks/results/section-router.json",
 ]
 
 
-def _extract_skill_frontmatter_version(skill_md: Path) -> str | None:
+def _extract_skill_frontmatter_fields(skill_md: Path) -> tuple[str | None, str | None]:
     text = skill_md.read_text(encoding="utf-8")
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
-        return None
+        return None, None
     end_idx = -1
     for i in range(1, len(lines)):
         if lines[i].strip() == "---":
             end_idx = i
             break
     if end_idx < 0:
-        return None
+        return None, None
     frontmatter = "\n".join(lines[1:end_idx])
-    match = re.search(r'(?m)^\s*version:\s*["\']?([0-9]+\.[0-9]+\.[0-9]+)["\']?\s*$', frontmatter)
-    return match.group(1) if match else None
+    name_match = re.search(r'(?m)^name:\s*["\']?([A-Za-z0-9._-]+)["\']?\s*$', frontmatter)
+    ver_match = re.search(r'(?m)^\s*version:\s*["\']?([0-9]+\.[0-9]+\.[0-9]+)["\']?\s*$', frontmatter)
+    return (
+        name_match.group(1) if name_match else None,
+        ver_match.group(1) if ver_match else None,
+    )
+
+
+def _extract_skill_frontmatter_version(skill_md: Path) -> str | None:
+    _, ver = _extract_skill_frontmatter_fields(skill_md)
+    return ver
 
 
 def _extract_cff_version(cff_path: Path) -> str | None:
@@ -237,6 +261,8 @@ def check_cli_docs_parity(root: Path) -> list[str]:
         "scripts/audit.py",
         "scripts/verify_edit.py",
         "scripts/calibrate.py",
+        "scripts/section_audit.py",
+        "scripts/bib_check.py",
     ]
     for rel_script in expected_scripts:
         if rel_script not in rows:
@@ -291,10 +317,18 @@ def check_cli_docs_parity(root: Path) -> list[str]:
     return errors
 
 
-def check_single_skill_md(root: Path) -> list[str]:
+def check_skill_suite(root: Path) -> list[str]:
     errors: list[str] = []
     if (root / "SKILL.md").exists():
-        errors.append("Forbidden root SKILL.md exists; only skills/unslop-write/SKILL.md is allowed")
+        errors.append("Forbidden root SKILL.md exists; canonical skills live under skills/unslop-*/SKILL.md")
+
+    canonical_version: str | None = None
+    plugin_path = root / "plugin.json"
+    if plugin_path.exists():
+        try:
+            canonical_version = str(json.loads(plugin_path.read_text(encoding="utf-8")).get("version", "")).strip() or None
+        except json.JSONDecodeError:
+            canonical_version = None
 
     found: list[str] = []
     for path in root.rglob("*"):
@@ -303,9 +337,31 @@ def check_single_skill_md(root: Path) -> list[str]:
         if path.is_file() and path.name.lower() == "skill.md":
             found.append(path.relative_to(root).as_posix())
 
+    expected = sorted(f"skills/{name}/SKILL.md" for name in CANONICAL_SKILLS)
     found.sort()
-    if found != ["skills/unslop-write/SKILL.md"]:
-        errors.append(f"Expected only ['skills/unslop-write/SKILL.md'], found: {found}")
+    if found != expected:
+        missing = sorted(set(expected) - set(found))
+        extra = sorted(set(found) - set(expected))
+        if missing:
+            errors.append(f"Missing canonical SKILL.md files: {missing}")
+        if extra:
+            errors.append(f"Unexpected SKILL.md files: {extra}")
+
+    for skill_name in CANONICAL_SKILLS:
+        skill_md = root / "skills" / skill_name / "SKILL.md"
+        if not skill_md.exists():
+            continue
+        fm_name, fm_ver = _extract_skill_frontmatter_fields(skill_md)
+        if fm_name != skill_name:
+            errors.append(
+                f"skills/{skill_name}/SKILL.md frontmatter name {fm_name!r} != directory name {skill_name!r}"
+            )
+        if fm_ver is None:
+            errors.append(f"skills/{skill_name}/SKILL.md missing metadata.version")
+        elif canonical_version is not None and fm_ver != canonical_version:
+            errors.append(
+                f"skills/{skill_name}/SKILL.md version {fm_ver!r} != {canonical_version!r}"
+            )
     return errors
 
 
@@ -447,6 +503,30 @@ def check_benchmark_readme_parity(root: Path) -> list[str]:
                         f"README.md missing perf.json 2000-word .md median_ms (expected one of {ms_cands})"
                     )
 
+    section_router = loaded.get("benchmarks/results/section-router.json")
+    if isinstance(section_router, dict):
+        numeric_pairs = _walk_numeric_claims(section_router)
+        routing_vals = [
+            v for k, v in numeric_pairs
+            if any(tok in k.lower() for tok in ("routing_accuracy", "section_routing.accuracy", "routing.accuracy"))
+        ]
+        if routing_vals:
+            cands = _format_candidates(routing_vals[0])
+            if not any(c in readme_text for c in cands):
+                errors.append(
+                    f"README.md missing section-router routing accuracy (expected one of {cands})"
+                )
+        bib_vals = [
+            v for k, v in numeric_pairs
+            if any(tok in k.lower() for tok in ("bib_check_accuracy", "bib_accuracy", "bibliography_accuracy", "bib_check.accuracy", "bib.accuracy"))
+        ]
+        if bib_vals:
+            cands = _format_candidates(bib_vals[0])
+            if not any(c in readme_text for c in cands):
+                errors.append(
+                    f"README.md missing section-router bib-check accuracy (expected one of {cands})"
+                )
+
     return errors
 
 
@@ -454,7 +534,7 @@ def run_audit(root: Path, skip_benchmarks: bool = False) -> dict[str, Any]:
     checks = {
         "versions": check_versions(root),
         "cli_docs_parity": check_cli_docs_parity(root),
-        "single_skill_md": check_single_skill_md(root),
+        "skill_suite": check_skill_suite(root),
         "license": check_license(root),
     }
     if not skip_benchmarks:

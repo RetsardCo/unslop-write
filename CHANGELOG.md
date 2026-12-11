@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-12
+
+### Added
+
+- **Section-aware 11-skill suite (`skills/unslop-*/SKILL.md`):** Kept `unslop-write` as the canonical hub and added ten targeted sub-skills (`unslop-abstract-title`, `unslop-introduction`, `unslop-literature-review`, `unslop-methods-results`, `unslop-discussion-limitations`, `unslop-peer-review-rebuttal`, `unslop-thesis-capstone`, `unslop-citation-integrity`, `unslop-technical-docs`, `unslop-everyday-narrative`).
+- **Section auditor (`skills/unslop-write/scripts/section_audit.py`):** Parses `.tex` and `.md` headings into ordered sections, classifies section roles to sub-skills, and enforces 10 structural and cross-section terminology checks (`abstract-word-budget`, `abstract-framing-opener`, `intro-historical-warmup`, `intro-missing-gap`, `lit-serial-recitation`, `methods-textbook-padding`, `discussion-generic-future-work`, `discussion-causal-overclaim`, `rebuttal-sycophancy`, `terminology-drift`).
+- **Offline BibTeX checker (`skills/unslop-write/scripts/bib_check.py`):** Brace-balanced `.bib` parser and `\cite*` validator reporting undefined keys, duplicate keys, missing required fields, malformed DOIs, and uncited orphan entries (`--strict-orphans`).
+- **Tier 4 section-router benchmark (`benchmarks/section_router/`):** Added 60 deterministic section routing, structural check, and `.tex`/`.bib` validation cases (`benchmarks/results/section-router.json`) and expanded `evals/trigger_evals.json` to 62 routing prompts across all 11 skills.
+
+### Changed
+
+- Updated `skills/unslop-write/SKILL.md`, `AGENTS.md`, plugin manifests, `CITATION.cff`, `tools/claim_audit.py`, `install/install.{ps1,sh}` (`-Suite` / `--suite`), and `.github/workflows/ci.yml` for the 11-skill v2.0.0 release.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added
