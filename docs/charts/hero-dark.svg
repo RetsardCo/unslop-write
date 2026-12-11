@@ -26,17 +26,17 @@
   <rect x="28" y="196" width="194" height="118" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
   <text x="42" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8B949E">Pre-LLM Clean Rate</text>
   <text x="42" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#56B4E9">85%–100%</text>
-  <text x="42" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#8B949E">4 held-out modes | AUROC 0.9700</text>
+  <text x="42" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8B949E">4 held-out modes | AUROC 0.9700</text>
   <rect x="238" y="196" width="194" height="118" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
   <text x="252" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8B949E">Verify Gate (n=140)</text>
-  <text x="252" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#1ABC9C">R=100.0% / P=100.0%</text>
-  <text x="252" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#8B949E">F1=1.0000 | FAR=0.0%</text>
+  <text x="252" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#1ABC9C">F1 = 1.0000</text>
+  <text x="252" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8B949E">R=100% | P=100% | FAR=0%</text>
   <rect x="448" y="196" width="194" height="118" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
   <text x="462" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8B949E">Trigger Routing</text>
   <text x="462" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#E69F00">40/40 (100%)</text>
-  <text x="462" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#8B949E">20 positive + 20 near-miss negatives</text>
+  <text x="462" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8B949E">20 positive + 20 near-miss neg</text>
   <rect x="658" y="196" width="194" height="118" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
   <text x="672" y="222" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8B949E">Offline Throughput</text>
   <text x="672" y="258" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#CC79A7">48.8 ms / 2k w</text>
-  <text x="672" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#8B949E">41252 words/sec (.md stdlib)</text>
+  <text x="672" y="290" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8B949E">41252 words/sec (.md stdlib)</text>
 </svg>

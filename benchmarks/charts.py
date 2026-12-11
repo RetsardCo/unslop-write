@@ -146,14 +146,14 @@ def _render_hero(
         ),
         (
             "Verify Gate (n=140)",
-            f"R={overall_gate['recall']*100:.1f}% / P={overall_gate['precision']*100:.1f}%",
-            f"F1={overall_gate['f1']:.4f} | FAR={overall_gate['far']*100:.1f}%",
+            f"F1 = {overall_gate['f1']:.4f}",
+            f"R={overall_gate['recall']*100:.0f}% | P={overall_gate['precision']*100:.0f}% | FAR={overall_gate['far']*100:.0f}%",
             t["green"],
         ),
         (
             "Trigger Routing",
             f"{trig['passed']}/{trig['total']} ({trig['accuracy']*100:.0f}%)",
-            f"20 positive + 20 near-miss negatives",
+            "20 positive + 20 near-miss neg",
             t["amber"],
         ),
         (
@@ -178,7 +178,7 @@ def _render_hero(
             f'  <text x="{cx + 14}" y="{cy + 62}" font-family="{FONT_STACK}" font-size="18.5" font-weight="700" fill="{accent}">{_esc(big_val)}</text>'
         )
         lines.append(
-            f'  <text x="{cx + 14}" y="{cy + 94}" font-family="{FONT_STACK}" font-size="11" fill="{t["muted"]}">{_esc(sub)}</text>'
+            f'  <text x="{cx + 14}" y="{cy + 94}" font-family="{FONT_STACK}" font-size="10.5" fill="{t["muted"]}">{_esc(sub)}</text>'
         )
 
     lines.append("</svg>")
