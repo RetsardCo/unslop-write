@@ -2,9 +2,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/charts/hero-light.svg">
-    <img alt="unslop-write offline prose audit, mode rewrite, and factual verification pipeline" src="docs/charts/hero-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/hero-dark.svg?v=2">
+    <source media="(prefers-color-scheme: light)" srcset="docs/charts/hero-light.svg?v=2">
+    <img alt="unslop-write offline prose audit, mode rewrite, and factual verification pipeline" src="docs/charts/hero-light.svg?v=2">
   </picture>
 </p>
 
