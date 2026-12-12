@@ -31,6 +31,7 @@ Or paste this one-line setup prompt into any coding agent:
   <a href="#proof-before-you-install">Live Proofs</a> ·
   <a href="#benchmark-evidence">Benchmarks</a> ·
   <a href="#install-in-10-seconds">Install</a> ·
+  <a href="#collaborating-with-research-agent-skills">Pair with Research Skills</a> ·
   <a href="#modes--8-field-voice-guide">Modes &amp; Voice</a> ·
   <a href="#scholarly-foundations">Research</a> ·
   <a href="#security-boundary">Security</a> ·
@@ -262,14 +263,69 @@ python skills/unslop-write/scripts/calibrate.py ./human_samples --mode research 
 
 ---
 
-## Pairing with Research Skill Suites
+## Collaborating with `research-agent-skills`
 
-`unslop-write` pairs cleanly as a second quality-control layer alongside research workflows such as [`KalarisLabs/research-agent-skills`](https://github.com/KalarisLabs/research-agent-skills):
+`unslop-write` works as the Layer 2 prose-quality and integrity gate alongside [`KalarisLabs/research-agent-skills`](https://github.com/KalarisLabs/research-agent-skills) (Layer 1). Each suite holds distinct duties so two writing skills never double-edit the same manuscript text.
 
-1. **Layer 1 (`research-agent-skills`):** Literature discovery, experimental design, statistical analysis, provenance-bound drafting (`scientific-writing`), online DOI lookup (`citation-verification`), read-only BibTeX hygiene (`bibtex-hygiene`), and epistemic review (`ara-rigor-reviewer`).
-2. **Layer 2 (`unslop-write`):** Offline slop auditing (`audit.py`), hierarchy-aware section checks (`section_audit.py`), `.bib`/`.tex`/`.md` synchronization (`bib_check.py --follow-inputs`), and invariant gating (`verify_edit.py --fail-on-placeholders`).
+| Layer | Repository | What It Handles |
+| --- | --- | --- |
+| **Layer 1: Research & Drafting** | `KalarisLabs/research-agent-skills` | Literature search, study design, statistics, provenance manifests (`scientific-writing`), venue templates, online DOI verification (`citation-verification`), epistemic review (`ara-rigor-reviewer`) |
+| **Layer 2: Prose QA & Invariant Gate** | `RetsardCo/unslop-write` | Offline 4-layer slop audit (`audit.py`), hierarchy-aware section checks (`section_audit.py`), `.tex`/`.md`/`.bib` sync (`bib_check.py`), fact/citation/provenance gate (`verify_edit.py`) |
 
-See [`skills/unslop-write/references/research-workflow.md`](skills/unslop-write/references/research-workflow.md) for the four-stage citation pipeline, same-line `[claim:C###]`/`[evidence:E###]` preservation rules, and task-based skill pairing, or copy [`integrations/research-agent-skills/AGENTS.md`](integrations/research-agent-skills/AGENTS.md) directly into a workspace.
+```mermaid
+flowchart LR
+  A["1. Research & Stats\n(research-agent-skills)"] --> B["2. Provenance Draft\n(scientific-writing / venue)"]
+  B --> C["3. Epistemic Review\n(ara-rigor-reviewer)"]
+  C --> D["4. Audit & Tightening\n(section_audit.py + unslop-*)"]
+  D --> E["5. Offline Verify Gate\n(verify_edit.py + bib_check.py)"]
+  E -->|"exit 1"| D
+  E -->|"exit 0"| F["6. Re-Verify Provenance\n(audit_claims.py + verify_citations.py)"]
+  F --> G["7. Human Review"]
+```
+
+### How to Set Up Both Together
+
+**1. Install both skill suites:**
+
+```bash
+npx skills add KalarisLabs/research-agent-skills
+npx skills add RetsardCo/unslop-write
+```
+
+**2. Connect them in your agent rules (one-line prompt or manual copy):**
+
+Paste this into Antigravity, Claude Code, Codex, Cursor, Windsurf, Copilot, or Gemini CLI:
+
+> Install both `KalarisLabs/research-agent-skills` and `RetsardCo/unslop-write`, then copy `integrations/research-agent-skills/AGENTS.md` from `unslop-write` into my workspace rules (or append its coordination rules to `GEMINI.md` / `CLAUDE.md` / `.cursor/rules/`) without modifying the installed `research-agent-skills` plugin files, so `unslop-write` supersedes `unslop-academic-writing` for all prose audits and edit verification.
+
+Or copy [`integrations/research-agent-skills/AGENTS.md`](integrations/research-agent-skills/AGENTS.md) directly into the root of any research repository:
+
+```bash
+cp integrations/research-agent-skills/AGENTS.md /path/to/your-paper/AGENTS.md
+```
+
+### Task-to-Skill Pairing (Load 1 to 3 Skills per Task)
+
+| Task | Layer 1 (`research-agent-skills`) | Layer 2 (`unslop-write`) |
+| --- | --- | --- |
+| Literature review | `literature-review` / `systematic-review-prisma` + `paper-lookup` | `unslop-literature-review` + `section_audit.py` + `verify_edit.py` |
+| Title & abstract | `abstract-and-title` + venue skill | `unslop-abstract-title` (`--abstract-max-words`) + `verify_edit.py` |
+| Introduction / Ch. 1 | `scientific-writing` / `ml-paper-writing` / `systems-paper-writing` | `unslop-introduction` + `verify_edit.py` |
+| Methods & Results / Ch. 3–4 | `experimental-design` + `statistical-analysis` + `scientific-writing` | `unslop-methods-results` + `verify_edit.py` -> re-run `audit_claims.py` |
+| Discussion & Limitations | `scientific-writing` + `ara-rigor-reviewer` / `scientific-critical-thinking` | `unslop-discussion-limitations` + `verify_edit.py` |
+| Full thesis / capstone | `scientific-writing` + `apa7` / `venue-templates` | `unslop-thesis-capstone` (`section_audit.py --check-terminology --strict-sections`) |
+| Citations & bibliography | `citation-verification` (online) -> `bibtex-hygiene` (`bib_lint.py` read-only) | `unslop-citation-integrity` (`bib_check.py --strict-orphans --follow-inputs`) |
+| Peer-review rebuttal | `rebuttal-and-response-to-reviewers` + `cover-letter-to-editor` | `unslop-peer-review-rebuttal` + `verify_edit.py` |
+| Final submission gate | `ara-rigor-reviewer` + `audit_claims.py` + `lint_manuscript.py` | `audit.py --max 5` + `verify_edit.py --fail-on-placeholders` |
+
+### Interoperability Guarantees & Safety Notes
+
+1. Provenance & Pandoc protection (`v2.1.0+`): `verify_edit.py`, `audit.py`, and `bib_check.py` guard `scientific-writing` tags (`[claim:C###]`, `[evidence:E###]`), bracketed Pandoc citations (`[@key]`, `[-@key]`, `[@smith:2024]`), ICML/ACL macros (`\yrcite`, `\citeyearpar`, `\citeposs`), and recursive LaTeX `\input{}` / `\include{}` (`--follow-inputs`).
+2. Same-line claim rule: Keep `[claim:C###]` and `[evidence:E###]` on the exact same physical line as every reported metric or policy declaration so `audit_claims.py` and `lint_manuscript.py` remain valid after prose edits.
+3. Pre-existing placeholder gate: Pass `--fail-on-placeholders` to `verify_edit.py` on final checks so pre-existing `[VERIFY]` or `[[TODO]]` markers cannot slip into submission.
+4. BibTeX hygiene safety: Run `bibtex-hygiene`'s `bib_lint.py` read-only when `.bib` files contain `@string` macros, BibLaTeX `date` fields, or `% UNVERIFIED` markers, and strip commented `% @article{...}` stubs before running `verify_citations.py`.
+
+Full runbook and copy-paste workspace rules: [`skills/unslop-write/references/research-workflow.md`](skills/unslop-write/references/research-workflow.md) · [`integrations/research-agent-skills/AGENTS.md`](integrations/research-agent-skills/AGENTS.md)
 
 ---
 
@@ -299,7 +355,7 @@ Domain norms across eight fields (CS & ML, Biomedical & Clinical, Life Sciences,
 ## Security Boundary
 
 1. Untrusted input data: target drafts and calibration corpora are parsed strictly as untrusted data, so embedded prompt-like instructions inside prose are never executed.
-2. Zero network imports: `audit.py`, `verify_edit.py`, and `calibrate.py` contain zero network modules (`urllib`, `http`, `socket`, `requests`, `httpx`, `aiohttp`, `ftplib`, `smtplib`), enforced in CI by [`tests/test_offline_safety.py`](tests/test_offline_safety.py) and [`tools/lint_injection.py`](tools/lint_injection.py).
+2. Zero network imports: `audit.py`, `verify_edit.py`, `calibrate.py`, `section_audit.py`, and `bib_check.py` contain zero network modules (`urllib`, `http`, `socket`, `requests`, `httpx`, `aiohttp`, `ftplib`, `smtplib`), enforced in CI by [`tests/test_offline_safety.py`](tests/test_offline_safety.py) and [`tools/lint_injection.py`](tools/lint_injection.py).
 3. Hidden Unicode & injection lint: CI scans committed files for zero-width and bidi override characters. See [`SECURITY.md`](SECURITY.md) for reporting vulnerabilities and verifying `SHA256SUMS` release artifacts.
 
 ---
