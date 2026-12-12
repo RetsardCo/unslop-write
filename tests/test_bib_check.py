@@ -149,3 +149,69 @@ def test_bib_check_strict_orphans_nocite_and_cli_exit_codes(tmp_path: Path) -> N
         check=False,
     )
     assert proc_missing.returncode == 2
+
+
+def test_v210_pandoc_icml_acl_macros_and_recursive_follow_inputs(tmp_path: Path) -> None:
+    bib_p = tmp_path / "refs.bib"
+    bib_p.write_text(
+        "@article{smith2024,\n  author = {Ada Smith},\n  title = {Entropy Bounds},\n  year = {2024}\n}\n"
+        "@inproceedings{lee2025,\n  author = {Bo Lee},\n  title = {Fast Codecs},\n  year = {2025}\n}\n"
+        "@article{patel2023,\n  author = {Dev Patel},\n  title = {Buffer Limits},\n  year = {2023}\n}\n",
+        encoding="utf-8",
+    )
+
+    # Markdown with Pandoc citations, ICML/ACL cite macros, code blocks, and provenance tags
+    md_p = tmp_path / "paper.md"
+    md_p.write_text(
+        "Prior results [@smith2024; -@lee2025] and \\yrcite{patel2023} [claim:C001].\n"
+        "`[@ignored_in_code]` [user@example.com]\n",
+        encoding="utf-8",
+    )
+    res_md = bib_check.check_bibliography([str(bib_p)], [str(md_p)], strict_orphans=True)
+    assert res_md["status"] == "PASS"
+    assert res_md["cited_keys_count"] == 3
+    assert res_md["undefined_keys"] == []
+    assert res_md["uncited_keys"] == []
+
+    # Recursive LaTeX \input and \include with cycle + % comment guard
+    ch_dir = tmp_path / "chapters"
+    ch_dir.mkdir()
+    main_tex = tmp_path / "main.tex"
+    intro_tex = ch_dir / "intro.tex"
+    methods_tex = ch_dir / "methods.tex"
+    intro_tex.write_text(
+        "Smith \\yrcite{smith2024} and Lee \\citeyearpar{lee2025}.\n"
+        "\\input{methods}\n"
+        "\\input{intro}\n",  # cycle test
+        encoding="utf-8",
+    )
+    methods_tex.write_text("Patel \\citeposs{patel2023}.\n", encoding="utf-8")
+    main_tex.write_text(
+        "% \\input{chapters/commented_out}\n"
+        "\\input{chapters/intro}\n"
+        "\\include{chapters/missing_opt}\n",
+        encoding="utf-8",
+    )
+
+    proc_inputs = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "bib_check.py"),
+            str(main_tex),
+            "--bib",
+            str(bib_p),
+            "--follow-inputs",
+            "--strict-orphans",
+            "--json",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc_inputs.returncode == 0
+    data_inputs = json.loads(proc_inputs.stdout)
+    assert data_inputs["status"] == "PASS"
+    assert data_inputs["cited_keys_count"] == 3
+    assert len(data_inputs["expanded_files"]) == 2
+    assert len(data_inputs["missing_inputs"]) == 1
+    assert data_inputs["missing_inputs"][0]["target"] == "chapters/missing_opt"

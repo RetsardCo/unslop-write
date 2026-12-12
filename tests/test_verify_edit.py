@@ -264,3 +264,92 @@ def test_verify_profile_drift_warnings_and_cli_exit_codes(tmp_path: Path) -> Non
         check=False,
     )
     assert proc_bad.returncode == 2
+
+
+def test_v210_pandoc_colon_keys_icml_acl_macros_and_provenance_tags() -> None:
+    before = (
+        "Prior codecs reduced jitter by 12% across 48 nodes [claim:C001] [evidence:E001,E002]. "
+        "Earlier work [@smith:2024; @lee-2025; -@jones2023] and \\yrcite{patel2022} "
+        "plus \\citeyearpar{wu2021} and \\citeposs{kim2020} confirm this bound."
+    )
+    # Identical citations and provenance kept with cleaner phrasing -> PASS
+    after_ok = (
+        "Earlier codecs reduced jitter by 12% on 48 nodes [claim:C001] [evidence:E001,E002]. "
+        "Work by [@smith:2024; @lee-2025; -@jones2023], \\yrcite{patel2022}, "
+        "\\citeyearpar{wu2021}, and \\citeposs{kim2020} supports this bound."
+    )
+    res_ok = verify_edit.verify_texts(before, after_ok, mode="research", ext=".md")
+    assert res_ok["status"] == "PASS"
+    assert res_ok["dropped_citations"] == []
+    assert res_ok["dropped_provenance_tags"] == []
+
+    # Deleting [@smith:2024], [claim:C001], [evidence:E002], and \yrcite{patel2022} fails cleanly (no 2024 number leak)
+    after_drop = (
+        "Prior codecs reduced jitter by 12% across 48 nodes [evidence:E001]. "
+        "Earlier work [@lee-2025; -@jones2023] "
+        "plus \\citeyearpar{wu2021} and \\citeposs{kim2020} confirm this bound."
+    )
+    res_drop = verify_edit.verify_texts(before, after_drop, mode="research", ext=".md")
+    assert res_drop["status"] == "FAIL"
+    assert "[@smith:2024]" in res_drop["dropped_citations"]
+    assert "\\cite{patel2022}" in res_drop["dropped_citations"]
+    assert "[claim:C001]" in res_drop["dropped_provenance_tags"]
+    assert "[evidence:E002]" in res_drop["dropped_provenance_tags"]
+    assert res_drop["dropped_numbers"] == []
+
+    # Inventing [claim:C999] fails
+    after_inv = after_ok + " Extra note [claim:C999]."
+    res_inv = verify_edit.verify_texts(before, after_inv, mode="research", ext=".md")
+    assert res_inv["status"] == "FAIL"
+    assert "[claim:C999]" in res_inv["invented_provenance_tags"]
+
+
+def test_v210_fail_on_placeholders_and_todo_markers(tmp_path: Path) -> None:
+    before = "Latency dropped cleanly in this build [VERIFY]."
+    after = "Latency dropped in this build [VERIFY]."
+
+    # Pre-existing placeholder passes default diff check when unchanged
+    res_default = verify_edit.verify_texts(before, after, mode="research")
+    assert res_default["status"] == "PASS"
+    assert res_default["placeholders_found"] == ["[VERIFY]"]
+    assert res_default["disallowed_placeholders"] == []
+
+    # --fail-on-placeholders rejects any pre-existing placeholder
+    before_p = tmp_path / "b.md"
+    after_p = tmp_path / "a.md"
+    before_p.write_text(before, encoding="utf-8")
+    after_p.write_text(after, encoding="utf-8")
+    proc_strict = subprocess.run(
+        [sys.executable, str(SCRIPTS_DIR / "verify_edit.py"), str(before_p), str(after_p), "--fail-on-placeholders", "--json"],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc_strict.returncode == 1
+    data_strict = json.loads(proc_strict.stdout)
+    assert data_strict["disallowed_placeholders"] == ["[VERIFY]"]
+
+    # Combining --allow-placeholders and --fail-on-placeholders exits 2
+    proc_conflict = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "verify_edit.py"),
+            str(before_p),
+            str(after_p),
+            "--allow-placeholders",
+            "--fail-on-placeholders",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc_conflict.returncode == 2
+
+    # Newly added [[TODO: insert stat]] or [PLACEHOLDER] fails under disallowed_placeholders
+    res_todo = verify_edit.verify_texts(
+        "Baseline latency stayed flat at 10 ms.",
+        "Baseline latency stayed flat at 10 ms [[TODO: add p-value]].",
+        mode="research",
+    )
+    assert res_todo["status"] == "FAIL"
+    assert "[[TODO: add p-value]]" in res_todo["disallowed_placeholders"]

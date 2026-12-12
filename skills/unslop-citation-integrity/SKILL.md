@@ -4,7 +4,7 @@ description: Validate BibTeX databases and manuscript citation integrity to dete
 license: MIT
 compatibility: Python 3.9+ standard library (100% offline, zero external dependencies)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: "Richard Mampo (RetsardCo)"
   repository: "https://github.com/RetsardCo/unslop-write"
 ---

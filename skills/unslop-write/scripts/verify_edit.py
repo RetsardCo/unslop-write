@@ -18,16 +18,32 @@ if _SCRIPT_DIR not in sys.path:
 import audit  # noqa: E402
 
 PLACEHOLDER_RE = re.compile(
-    r"\[(?:VERIFY|N\s*=\s*\?|X%|CITATION\s+NEEDED)\]",
+    r"\[\[TODO(?::[^\]]*)?\]\]|\[(?:VERIFY|N\s*=\s*\?|X%|CITATION\s+NEEDED|PLACEHOLDER(?::[^\]]*)?)\]",
     re.IGNORECASE,
 )
 
-# Citations: BibTeX, natbib, BibLaTeX (including multi-group \cites{a}{b})
+# Citations: BibTeX, natbib, BibLaTeX (including multi-group \cites{a}{b}, ICML \yrcite, ACL \citeyearpar/\citeposs)
 TEX_CITE_RE = re.compile(
-    r"\\(?:cite|citep|citet|citeauthor|citeyear|autocite|textcite|parencite|citealp|citealt|footcite|fullcite|cites)\*?"
+    r"\\(?:[Cc]ite|[Cc]itep|[Cc]itet|[Cc]iteauthor|[Cc]iteyear|[Cc]iteyearpar|[Cc]iteposs|[Cc]itenum"
+    r"|[Aa]utocite|[Tt]extcite|[Pp]arencite|[Cc]itealp|[Cc]itealt|[Ff]ootcite|[Ff]ullcite|[Cc]ites"
+    r"|[Ss]martcite|[Ss]upercite|yrcite)\*?"
     r"(?:\[[^\]]*\])*(?:\{[^}]+\})+"
 )
 TEX_BRACED_GROUP_RE = re.compile(r"\{([^}]+)\}")
+
+# Bracketed Pandoc/Quarto citations ([@key], [@a; @b], [-@key], [see @key, p. 4])
+PANDOC_CITE_BLOCK_RE = re.compile(
+    r"(?<!\!)\[(?!\^)(?:[^\[\]\n]*?(?<![A-Za-z0-9._%+-])-?@[A-Za-z][A-Za-z0-9_:.#$%&\-+?<>~/]*[^\[\]\n]*)\](?![\(\[:])"
+)
+PANDOC_CITE_KEY_RE = re.compile(r"(?<![A-Za-z0-9._%+-])-?@([A-Za-z][A-Za-z0-9_:.#$%&\-+?<>~/]*)")
+
+# scientific-writing provenance tags ([claim:C001], [evidence:E001,E002])
+PROVENANCE_CLAIM_RE = re.compile(r"\[claim:([A-Za-z0-9_-]+)\]", re.IGNORECASE)
+PROVENANCE_EVIDENCE_RE = re.compile(r"\[evidence:([A-Za-z0-9_,\s-]+)\]", re.IGNORECASE)
+PROVENANCE_TAG_RE = re.compile(
+    r"\[(?:claim:[A-Za-z0-9_-]+|evidence:[A-Za-z0-9_,\s-]+)\]",
+    re.IGNORECASE,
+)
 
 # Markdown footnotes [^1] (excluding definitions [^1]: ...)
 MD_FOOTNOTE_RE = re.compile(r"\[\^([A-Za-z0-9_-]+)\](?!:)")
@@ -315,9 +331,28 @@ def extract_protected_spans(text: str) -> Dict[str, Set[str]]:
     }
 
 
+def extract_provenance_tags(text: str) -> Dict[str, str]:
+    """Extract scientific-writing provenance markers ([claim:C###], [evidence:E###,...])."""
+    clean_text = _mask_spans(text, [FENCED_CODE_RE, INLINE_CODE_RE, URL_RE])
+    tags: Dict[str, str] = {}
+    for m in PROVENANCE_CLAIM_RE.finditer(clean_text):
+        cid = m.group(1).strip()
+        if cid:
+            tags[f"claim:{cid}"] = f"[claim:{cid}]"
+    for m in PROVENANCE_EVIDENCE_RE.finditer(clean_text):
+        for part in m.group(1).split(","):
+            eid = part.strip()
+            if eid:
+                tags[f"evidence:{eid}"] = f"[evidence:{eid}]"
+    return tags
+
+
 def extract_citations(text: str) -> Dict[str, str]:
     """Return mapping canonical_key -> display_label for all citations."""
-    clean_text = _mask_spans(text, [FENCED_CODE_RE, INLINE_CODE_RE, URL_RE, PLACEHOLDER_RE])
+    clean_text = _mask_spans(
+        text,
+        [FENCED_CODE_RE, INLINE_CODE_RE, URL_RE, PLACEHOLDER_RE, PROVENANCE_TAG_RE],
+    )
     citations: Dict[str, str] = {}
 
     for m in TEX_CITE_RE.finditer(clean_text):
@@ -326,6 +361,15 @@ def extract_citations(text: str) -> Dict[str, str]:
                 k = key.strip()
                 if k:
                     citations[f"tex:{k}"] = f"\\cite{{{k}}}"
+
+    for m in PANDOC_CITE_BLOCK_RE.finditer(clean_text):
+        for km in PANDOC_CITE_KEY_RE.finditer(m.group(0)):
+            k = km.group(1).rstrip(".,;:!?)")
+            if k:
+                citations[f"pandoc:{k}"] = f"[@{k}]"
+
+    # Mask Pandoc citation blocks before bracket author-year / numeric patterns
+    clean_text = _mask_spans(clean_text, [PANDOC_CITE_BLOCK_RE])
 
     for m in MD_FOOTNOTE_RE.finditer(clean_text):
         fn = m.group(1)
@@ -418,6 +462,8 @@ def extract_numbers_and_stats(text: str, mode: str = "research") -> Tuple[Counte
             URL_RE,
             PLACEHOLDER_RE,
             TEX_CITE_RE,
+            PANDOC_CITE_BLOCK_RE,
+            PROVENANCE_TAG_RE,
             MD_FOOTNOTE_RE,
             BRACKET_AY_CITE_RE,
             NUMERIC_BRACKET_CITE_RE,
@@ -504,11 +550,11 @@ def extract_fabrications(before_text: str, after_text: str) -> Dict[str, List[st
     """Detect newly introduced temporal markers, proper-noun entities/acronyms, and emotions."""
     before_prose = _mask_spans(
         before_text,
-        [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE],
+        [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE, PANDOC_CITE_BLOCK_RE, PROVENANCE_TAG_RE],
     )
     after_prose = _mask_spans(
         after_text,
-        [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE, PLACEHOLDER_RE],
+        [FENCED_CODE_RE, INLINE_CODE_RE, LATEX_MATH_RE, URL_RE, TEX_CITE_RE, PANDOC_CITE_BLOCK_RE, PROVENANCE_TAG_RE, PLACEHOLDER_RE],
     )
     before_lower = before_prose.lower()
     before_words_lower = set(re.findall(r"[a-z]+", before_lower))
@@ -622,6 +668,7 @@ def verify_texts(
     ext: str = ".txt",
     max_after: Optional[float] = None,
     allow_placeholders: bool = False,
+    fail_on_placeholders: bool = False,
     ignore_word_ratio: bool = False,
     profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -643,6 +690,11 @@ def verify_texts(
     after_cites = extract_citations(after_clean)
     dropped_citations = sorted(before_cites[k] for k in before_cites if k not in after_cites)
     invented_citations = sorted(after_cites[k] for k in after_cites if k not in before_cites)
+
+    before_prov = extract_provenance_tags(before_clean)
+    after_prov = extract_provenance_tags(after_clean)
+    dropped_provenance_tags = sorted(before_prov[k] for k in before_prov if k not in after_prov)
+    invented_provenance_tags = sorted(after_prov[k] for k in after_prov if k not in before_prov)
 
     before_nums, before_num_labels = extract_numbers_and_stats(before_clean, mode=resolved_mode)
     after_nums, after_num_labels = extract_numbers_and_stats(after_clean, mode=resolved_mode)
@@ -674,7 +726,12 @@ def verify_texts(
     after_ph = Counter(m.group(0) for m in PLACEHOLDER_RE.finditer(after_clean))
     placeholders_found = sorted(after_ph.keys())
     new_placeholders = sorted((after_ph - before_ph).elements())
-    disallowed_placeholders = [] if allow_placeholders else new_placeholders
+    if allow_placeholders:
+        disallowed_placeholders = []
+    elif fail_on_placeholders:
+        disallowed_placeholders = sorted(after_ph.elements())
+    else:
+        disallowed_placeholders = new_placeholders
 
     before_words = before_audit["words"]
     after_words = after_audit["words"]
@@ -695,6 +752,8 @@ def verify_texts(
         [
             dropped_citations,
             invented_citations,
+            dropped_provenance_tags,
+            invented_provenance_tags,
             dropped_numbers,
             invented_numbers,
             dropped_code_or_math,
@@ -723,6 +782,8 @@ def verify_texts(
         "word_ratio_violation": word_ratio_violation,
         "dropped_citations": dropped_citations,
         "invented_citations": invented_citations,
+        "dropped_provenance_tags": dropped_provenance_tags,
+        "invented_provenance_tags": invented_provenance_tags,
         "dropped_numbers": dropped_numbers,
         "invented_numbers": invented_numbers,
         "dropped_code_or_math": dropped_code_or_math,
@@ -734,6 +795,7 @@ def verify_texts(
         "placeholders_found": placeholders_found,
         "disallowed_placeholders": disallowed_placeholders,
         "allow_placeholders": allow_placeholders,
+        "fail_on_placeholders": fail_on_placeholders,
         "ignore_word_ratio": ignore_word_ratio,
         "max_after": max_after,
         "max_after_exceeded": max_after_exceeded,
@@ -766,6 +828,8 @@ def format_human_summary(res: Dict[str, Any]) -> str:
     for label, key in (
         ("Dropped citations", "dropped_citations"),
         ("Invented citations", "invented_citations"),
+        ("Dropped provenance tags", "dropped_provenance_tags"),
+        ("Invented provenance tags", "invented_provenance_tags"),
         ("Dropped numbers", "dropped_numbers"),
         ("Invented numbers", "invented_numbers"),
         ("Dropped code/math", "dropped_code_or_math"),
@@ -794,10 +858,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     parser.add_argument("--max-after", type=float, default=None, help="Fail if after_index > FLOAT")
     parser.add_argument("--allow-placeholders", action="store_true", help="Allow newly inserted verification placeholders")
+    parser.add_argument(
+        "--fail-on-placeholders",
+        action="store_true",
+        help="Fail if any placeholder remains in the edited file (including pre-existing ones)",
+    )
     parser.add_argument("--ignore-word-ratio", action="store_true", help="Do not fail on word_ratio outside [0.35, 1.25]")
     parser.add_argument("--profile", default=None, help="Optional voice-profile.json path for cadence drift warnings")
 
     args = parser.parse_args(argv)
+    if args.allow_placeholders and args.fail_on_placeholders:
+        print("Error: --allow-placeholders cannot be combined with --fail-on-placeholders.", file=sys.stderr)
+        return 2
     for p in (args.before_file, args.after_file):
         if not os.path.isfile(p):
             print(f"Error: file not found: {p}", file=sys.stderr)
@@ -829,6 +901,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ext=before_ext,
         max_after=args.max_after,
         allow_placeholders=args.allow_placeholders,
+        fail_on_placeholders=args.fail_on_placeholders,
         ignore_word_ratio=args.ignore_word_ratio,
         profile=profile_data,
     )

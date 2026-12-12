@@ -177,3 +177,65 @@ def test_section_audit_clean_manuscript_and_cli_exit_codes(tmp_path: Path) -> No
         check=False,
     )
     assert proc_err.returncode == 2
+
+
+def test_v210_hierarchy_subsection_routing_and_h1_title_guard() -> None:
+    tex = (
+        "\\documentclass{article}\n"
+        "\\begin{document}\n"
+        "\\section{Introduction}\n"
+        "We evaluate queue latency.\n"
+        "\\subsection{Experimental Setup}\n"
+        "Twenty trials ran cleanly.\n"
+        "\\section{Methods}\n"
+        "We instrumented four nodes.\n"
+        "\\subsection{Data analysis}\n"
+        "Welch tests compared groups.\n"
+        "\\section{Results}\n"
+        "Tail latency fell 18\\%.\n"
+        "\\subsection{Ablation Study}\n"
+        "Removing batching raised jitter.\n"
+        "\\section{Discussion}\n"
+        "Bounds hold on fixed clocks.\n"
+        "\\subsection{Main findings and interpretation}\n"
+        "Measurements agree across runs.\n"
+        "\\section{Supplementary Materials}\n"
+        "Extra logs sit in archive.\n"
+        "\\end{document}\n"
+    )
+    tex_secs = section_audit.parse_sections(tex, ".tex")
+    roles_by_title = {s.title: s.role for s in tex_secs}
+    assert roles_by_title["Experimental Setup"] == "methods"  # strong override preserved
+    assert roles_by_title["Data analysis"] == "methods"  # weak 'analysis' inherits 'methods'
+    assert roles_by_title["Ablation Study"] == "results"  # unmatched subsection inherits 'results'
+    assert roles_by_title["Main findings and interpretation"] == "discussion"  # weak 'findings' inherits 'discussion'
+    assert roles_by_title["Supplementary Materials"] == "general"  # explicit back-matter guard
+
+    # Single Markdown H1 document title must not poison Declarations/Appendices
+    md = (
+        "# [Literature Review Title]\n\n"
+        "## 3. Results\n\n"
+        "### 3.2 Bibliometric Overview\n\n"
+        "Annual counts rose from 12 to 48.\n\n"
+        "## 4. Discussion\n\n"
+        "### 4.1 Main Findings\n\n"
+        "Theme convergence was stable.\n\n"
+        "#### 4.5 Future Research\n\n"
+        "Replication across cohorts.\n\n"
+        "## 6. Declarations\n\n"
+        "No competing interests.\n\n"
+        "## 9. Supplementary Materials\n\n"
+        "Protocol checklist attached.\n"
+    )
+    md_secs = section_audit.parse_sections(md, ".md")
+    md_roles = {s.title: s.role for s in md_secs}
+    assert md_roles["3.2 Bibliometric Overview"] == "results"
+    assert md_roles["4.1 Main Findings"] == "discussion"
+    assert md_roles["4.5 Future Research"] == "discussion"
+    assert md_roles["6. Declarations"] == "general"
+    assert md_roles["9. Supplementary Materials"] == "general"
+
+    # Single-chapter Markdown H1 should inherit into unmatched H2 subsections
+    chapter_md = "# Chapter 3: Methodology\n\n## Sample Preparation\n\nCleaned 20 samples.\n"
+    ch_secs = section_audit.parse_sections(chapter_md, ".md")
+    assert [s.role for s in ch_secs] == ["methods", "methods"]

@@ -11,7 +11,7 @@
 [![CI](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/RetsardCo/unslop-write/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155.svg?style=flat-square&labelColor=1e293b)](LICENSE)
 [![Python 3.9+ stdlib](https://img.shields.io/badge/Python-3.9%2B%20stdlib-1e3a5f.svg?style=flat-square&labelColor=1e293b)](skills/unslop-write/scripts/audit.py)
-[![Version 2.0.0](https://img.shields.io/badge/Release-v2.0.0-334155.svg?style=flat-square&labelColor=1e293b)](CHANGELOG.md)
+[![Version 2.1.0](https://img.shields.io/badge/Release-v2.1.0-334155.svg?style=flat-square&labelColor=1e293b)](CHANGELOG.md)
 
 **Works with:** Claude Code · Antigravity · OpenAI Codex · Cursor · Windsurf · GitHub Copilot · Gemini CLI · OpenCode · Cline
 
@@ -250,15 +250,26 @@ python skills/unslop-write/scripts/audit.py paper.tex --mode research --max 5
 # Route manuscript sections, audit structure, and check cross-chapter terminology drift
 python skills/unslop-write/scripts/section_audit.py paper.tex --strict-sections --check-terminology --max 5
 
-# Validate LaTeX \cite* keys against .bib entries, required fields, DOIs, and orphans
-python skills/unslop-write/scripts/bib_check.py paper.tex --bib refs.bib --strict-orphans
+# Validate LaTeX \cite* or Pandoc [@key] citations against .bib entries (follow \input/\include)
+python skills/unslop-write/scripts/bib_check.py paper.tex --bib refs.bib --strict-orphans --follow-inputs
 
-# Verify an edited draft against the original before delivery
-python skills/unslop-write/scripts/verify_edit.py before.tex after.tex --mode research --max-after 5
+# Verify an edited draft against the original (pass --fail-on-placeholders before submission)
+python skills/unslop-write/scripts/verify_edit.py before.tex after.tex --mode research --max-after 5 --fail-on-placeholders
 
 # Calibrate cadence targets from strictly human-authored pre-AI samples
 python skills/unslop-write/scripts/calibrate.py ./human_samples --mode research --out voice-profile.json
 ```
+
+---
+
+## Pairing with Research Skill Suites
+
+`unslop-write` pairs cleanly as a second quality-control layer alongside research workflows such as [`KalarisLabs/research-agent-skills`](https://github.com/KalarisLabs/research-agent-skills):
+
+1. **Layer 1 (`research-agent-skills`):** Literature discovery, experimental design, statistical analysis, provenance-bound drafting (`scientific-writing`), online DOI lookup (`citation-verification`), read-only BibTeX hygiene (`bibtex-hygiene`), and epistemic review (`ara-rigor-reviewer`).
+2. **Layer 2 (`unslop-write`):** Offline slop auditing (`audit.py`), hierarchy-aware section checks (`section_audit.py`), `.bib`/`.tex`/`.md` synchronization (`bib_check.py --follow-inputs`), and invariant gating (`verify_edit.py --fail-on-placeholders`).
+
+See [`skills/unslop-write/references/research-workflow.md`](skills/unslop-write/references/research-workflow.md) for the four-stage citation pipeline, same-line `[claim:C###]`/`[evidence:E###]` preservation rules, and task-based skill pairing, or copy [`integrations/research-agent-skills/AGENTS.md`](integrations/research-agent-skills/AGENTS.md) directly into a workspace.
 
 ---
 
@@ -308,7 +319,7 @@ Cite via [`CITATION.cff`](CITATION.cff):
   author  = {Mampo, Richard},
   title   = {unslop-write: Offline AI-Slop Audit, Register-Aware Tightening, and Fact-Preserving Verification},
   year    = {2026},
-  version = {2.0.0},
+  version = {2.1.0},
   url     = {https://github.com/RetsardCo/unslop-write},
   license = {MIT}
 }

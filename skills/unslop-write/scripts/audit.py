@@ -62,6 +62,16 @@ SKIP_TEX_ENVS = {
     "lstlisting",
     "minted",
     "tikzpicture",
+    "thebibliography",
+    "algorithm",
+    "algorithmic",
+    "algorithm2e",
+    "listing",
+    "tikzfigure",
+    "tabularx",
+    "tabulary",
+    "filecontents",
+    "filecontents*",
 }
 
 ABBREVIATIONS = (
@@ -141,6 +151,18 @@ INLINE_MATH_DOLLAR_RE = re.compile(r"(?<!\\)\$\$(.+?)(?<!\\)\$\$|(?<!\\)\$(?!\s)
 INLINE_MATH_PAREN_RE = re.compile(r"\\\((.+?)\\\)|\\\[(.+?)\\\]")
 CLI_FLAG_RE = re.compile(r"(?<![A-Za-z0-9_\-])--[A-Za-z0-9][A-Za-z0-9_-]*")
 URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
+TEX_CITE_INLINE_RE = re.compile(
+    r"\\(?:[Cc]ite|[Cc]itep|[Cc]itet|[Cc]iteauthor|[Cc]iteyear|[Cc]iteyearpar|[Cc]iteposs|[Cc]itenum"
+    r"|[Aa]utocite|[Tt]extcite|[Pp]arencite|[Cc]itealp|[Cc]itealt|[Ff]ootcite|[Ff]ullcite|[Cc]ites"
+    r"|[Ss]martcite|[Ss]upercite|yrcite|nocite)\*?(?:\[[^\]]*\])*(?:\{[^}]+\})+"
+)
+PROVENANCE_TAG_RE = re.compile(
+    r"\[(?:claim:[A-Za-z0-9_-]+|evidence:[A-Za-z0-9_,\s-]+)\]",
+    re.IGNORECASE,
+)
+PANDOC_CITE_BLOCK_RE = re.compile(
+    r"(?<!\!)\[(?!\^)(?:[^\[\]\n]*?(?<![A-Za-z0-9._%+-])-?@[A-Za-z][A-Za-z0-9_:.#$%&\-+?<>~/]*[^\[\]\n]*)\](?![\(\[:])"
+)
 
 RULE_OF_THREE_RE = re.compile(
     r"\b([A-Za-z][A-Za-z0-9-]{2,}),\s+([A-Za-z][A-Za-z0-9-]{2,}),\s+and\s+([A-Za-z][A-Za-z0-9-]{2,})\b"
@@ -349,6 +371,12 @@ def _mask_inline_non_prose(text: str, is_tex: bool) -> str:
         blank(m.start(), m.end())
     for m in CLI_FLAG_RE.finditer(text):
         blank(m.start(), m.end())
+    for m in PROVENANCE_TAG_RE.finditer(text):
+        blank(m.start(), m.end())
+    for m in TEX_CITE_INLINE_RE.finditer(text):
+        blank(m.start(), m.end())
+    for m in PANDOC_CITE_BLOCK_RE.finditer(text):
+        blank(m.start(), m.end())
     for m in INLINE_MATH_DOLLAR_RE.finditer(text):
         blank(m.start(), m.end())
     if is_tex:
@@ -368,7 +396,8 @@ def _count_em_dashes(masked_text: str, is_tex: bool) -> int:
 
 def _neutralize_inline_for_words(text: str, is_tex: bool) -> str:
     """Replace inline code/math/URLs with single neutral word tokens for word counting."""
-    out = INLINE_CODE_RE.sub(" codetoken ", text)
+    out = PROVENANCE_TAG_RE.sub(" ", text)
+    out = INLINE_CODE_RE.sub(" codetoken ", out)
     out = URL_RE.sub(" urltoken ", out)
     out = INLINE_MATH_DOLLAR_RE.sub(" mathtoken ", out)
     if is_tex:

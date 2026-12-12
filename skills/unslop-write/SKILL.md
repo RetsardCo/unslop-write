@@ -4,7 +4,7 @@ description: Audit and rewrite AI-sounding prose into clear, verified human writ
 license: MIT
 compatibility: Python 3.9+ standard library (100% offline, zero external dependencies)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: "Richard Mampo (RetsardCo)"
   repository: "https://github.com/RetsardCo/unslop-write"
 ---
@@ -66,9 +66,11 @@ Save the original and revised text, then run:
 python scripts/verify_edit.py <before> <after> --mode <mode> --max-after 5
 ```
 
-Never deliver an edit that fails `verify_edit.py`. For `.tex` + `.bib` edits, also run `python scripts/bib_check.py <manuscript.tex> --bib <refs.bib>`. Fix any reported error and re-run until all checks exit `0`.
+Never deliver an edit that fails `verify_edit.py`. Pass `--fail-on-placeholders` before final submission to reject any pre-existing `[VERIFY]` or `[[TODO]]` markers. For `.tex`, `.md`, and `.bib` edits, run `python scripts/bib_check.py <manuscript> --bib <refs.bib>` (pass `--follow-inputs` to trace LaTeX `\input{}` and `\include{}`). Re-run until all checks exit `0`.
 
-### 5. Optional local voice calibration
+### 5. Optional partner workflow and local voice calibration
+
+When pairing with domain research suites such as `KalarisLabs/research-agent-skills`, follow [the partner coordination workflow](references/research-workflow.md) so Layer 1 research/drafting and Layer 2 prose/verification gates stay separate and `[claim:C###]`/`[evidence:E###]` markers stay on the same line as reported numbers.
 
 When the user supplies strictly human-authored pre-AI writing samples, build a local profile:
 
@@ -89,17 +91,17 @@ Run commands from the `unslop-write` skill directory (`skills/unslop-write` in t
 | Script | Purpose | Key flags | Exit codes |
 | --- | --- | --- | --- |
 | `scripts/audit.py` | Measure slop index and rhythm | `--mode`, `--stdin`, `--json`, `--max`, `--quiet` | `0` under threshold; `1` if `--max` exceeded; `2` bad input or CLI error |
-| `scripts/verify_edit.py` | Guard facts, citations, and math | `--mode`, `--json`, `--max-after`, `--allow-placeholders`, `--ignore-word-ratio`, `--profile` | `0` on `PASS`; `1` on `FAIL`; `2` bad input or CLI error |
+| `scripts/verify_edit.py` | Guard facts, citations, and math | `--mode`, `--json`, `--max-after`, `--allow-placeholders`, `--fail-on-placeholders`, `--ignore-word-ratio`, `--profile` | `0` on `PASS`; `1` on `FAIL`; `2` bad input or CLI error |
 | `scripts/calibrate.py` | Profile human baseline samples | `--out`, `--mode`, `--max-slop`, `--max-em-dash`, `--dedupe-threshold`, `--json` | `0` on success (`docs_used >= 1`); `1` zero usable docs; `2` bad input or CLI error |
 | `scripts/section_audit.py` | Audit sections and terminology | `--json`, `--max`, `--abstract-max-words`, `--strict-sections`, `--check-terminology` | `0` pass; `1` `--max` or `--strict-sections` failed; `2` bad input or CLI error |
-| `scripts/bib_check.py` | Validate `.bib` and `\cite*` keys | `--bib`, `--json`, `--strict-orphans` | `0` pass; `1` errors found; `2` bad input or CLI error |
+| `scripts/bib_check.py` | Validate `.bib` and cite keys | `--bib`, `--json`, `--strict-orphans`, `--follow-inputs` | `0` pass; `1` errors found; `2` bad input or CLI error |
 
 ### Verification Rules and Limits
 
 `verify_edit.py` fails an edit (exit `1`) when it detects drift across five checks:
-1. Dropped or invented citations (`\cite`, `\parencite`, `\citealp`, numeric ranges, author-year, Markdown footnotes).
+1. Dropped or invented citations (`\cite`, `\parencite`, `\citealp`, `\yrcite`, `\citeyearpar`, `\citeposs`, Pandoc `[@key]`, numeric ranges, author-year, Markdown footnotes) and `[claim:C###]` / `[evidence:E###]` provenance tags.
 2. Altered numbers, signed values, scientific notation, units, or statistical expressions (`research` and `technical` preserve trailing zeros like `0.50` vs `0.5`; `everyday` and `narrative` normalize equal floats).
-3. Newly inserted placeholders (`[VERIFY]`, `[N = ?]`, `[X%]`, `[CITATION NEEDED]`) fail under `disallowed_placeholders` unless `--allow-placeholders` is passed.
+3. Newly inserted placeholders (`[VERIFY]`, `[N = ?]`, `[X%]`, `[CITATION NEEDED]`, `[[TODO]]`, `[PLACEHOLDER]`) fail under `disallowed_placeholders` unless `--allow-placeholders` is passed, while `--fail-on-placeholders` rejects any remaining placeholder including pre-existing markers.
 4. Dropped LaTeX math, inline code spans, URLs, or newly invented temporal phrases, entities, acronyms, or interior emotions.
 5. Word-count ratio outside `[0.35, 1.25]` when `before_words >= 30` (`word_ratio_violation`), unless `--ignore-word-ratio` is passed.
 

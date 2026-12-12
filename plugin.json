@@ -1,7 +1,7 @@
 {
   "name": "unslop-write",
   "displayName": "Unslop Write",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "11-skill section-aware writing, bibliography integrity, and offline prose verification suite for research, technical, everyday, and narrative writing.",
   "author": {
     "name": "Richard Mampo (RetsardCo)",

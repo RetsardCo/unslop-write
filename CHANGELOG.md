@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-12
+
+### Added
+
+- **Research partner integration (`skills/unslop-write/references/research-workflow.md` and `integrations/research-agent-skills/AGENTS.md`):** Documented the non-overlapping two-layer coordination protocol pairing `KalarisLabs/research-agent-skills` (literature discovery, provenance drafting, venue templates, online DOI verification, epistemic review) with `unslop-write` (prose auditing, section routing, offline bibliography checks, invariant verification).
+- **Pre-existing placeholder submission gate (`verify_edit.py --fail-on-placeholders`):** Added an explicit submission gate (mutually exclusive with `--allow-placeholders`) that fails if any `[VERIFY]`, `[N = ?]`, `[X%]`, `[CITATION NEEDED]`, `[[TODO]]`, or `[PLACEHOLDER]` marker remains from before the edit.
+- **Provenance and Pandoc protection (`verify_edit.py`, `bib_check.py`, `audit.py`):** Guarded `[claim:C###]` and `[evidence:E###]` tags plus bracketed Pandoc/Quarto citations (`[@key]`, `[-@key]`, colon-containing keys such as `[@smith:2024]`) against silent deletion, slop false positives, word-count inflation, and numeric year leakage.
+- **Recursive LaTeX include resolution (`bib_check.py --follow-inputs`):** Added opt-in recursive `\input{}` and `\include{}` expansion with cycle protection and missing-include reporting, plus ICML (`\yrcite`) and ACL (`\citeyearpar`, `\citeposs`) macro coverage across `bib_check.py`, `verify_edit.py`, and `audit.py`.
+
+### Changed
+
+- **Hierarchy-aware manuscript section routing (`section_audit.py`):** Expanded Markdown heading parsing to `#{1,4}`, added `future research` / `future directions` under `discussion`, and added parent-role inheritance for nested unmatched or contextual subsections (`Overview`, `Findings`, `Analysis`, `Materials`) while skipping single Markdown H1 document titles and keeping back-matter sections (`Declarations`, `Appendices`, `Supplementary Materials`) isolated.
+- **Expanded LaTeX non-prose skip list (`audit.py`):** Added `thebibliography`, `algorithm`, `algorithmic`, `algorithm2e`, `listing`, `tikzfigure`, `tabularx`, `tabulary`, `filecontents`, and `filecontents*` to `SKIP_TEX_ENVS`.
+
 ## [2.0.0] - 2026-12-12
 
 ### Added

@@ -18,10 +18,25 @@ import audit  # noqa: E402
 
 DOI_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.IGNORECASE)
 TEX_CITE_CMD_RE = re.compile(
-    r"\\(?:cite|citep|citet|citeauthor|citeyear|autocite|textcite|parencite|citealp|citealt|footcite|fullcite|cites|nocite)\*?"
+    r"\\(?:[Cc]ite|[Cc]itep|[Cc]itet|[Cc]iteauthor|[Cc]iteyear|[Cc]iteyearpar|[Cc]iteposs|[Cc]itenum"
+    r"|[Aa]utocite|[Tt]extcite|[Pp]arencite|[Cc]itealp|[Cc]itealt|[Ff]ootcite|[Ff]ullcite|[Cc]ites"
+    r"|[Ss]martcite|[Ss]upercite|yrcite|nocite)\*?"
     r"(?:\[[^\]]*\])*(?:\{[^}]+\})+"
 )
 TEX_BRACED_GROUP_RE = re.compile(r"\{([^}]+)\}")
+TEX_INPUT_RE = re.compile(r"\\(?:input|include)\s*\{([^}\s]+)\}")
+
+FENCED_CODE_RE = re.compile(r"(?ms)^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$")
+INLINE_CODE_RE = re.compile(r"(`+)([^`]+?)\1")
+URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
+PROVENANCE_TAG_RE = re.compile(
+    r"\[(?:claim:[A-Za-z0-9_-]+|evidence:[A-Za-z0-9_,\s-]+)\]",
+    re.IGNORECASE,
+)
+PANDOC_CITE_BLOCK_RE = re.compile(
+    r"(?<!\!)\[(?!\^)(?:[^\[\]\n]*?(?<![A-Za-z0-9._%+-])-?@[A-Za-z][A-Za-z0-9_:.#$%&\-+?<>~/]*[^\[\]\n]*)\](?![\(\[:])"
+)
+PANDOC_CITE_KEY_RE = re.compile(r"(?<![A-Za-z0-9._%+-])-?@([A-Za-z][A-Za-z0-9_:.#$%&\-+?<>~/]*)")
 
 
 def _line_at(text: str, pos: int) -> int:
@@ -240,10 +255,13 @@ def parse_bib_file(path: str) -> List[Dict[str, Any]]:
     return entries
 
 
-def extract_tex_cite_keys(text: str) -> Tuple[List[str], bool]:
-    """Extract ordered cited keys from LaTeX text (ignoring unescaped % comments)."""
-    cleaned_lines = [audit._strip_tex_comment(ln) for ln in text.splitlines()]
-    cleaned = "\n".join(cleaned_lines)
+def extract_tex_cite_keys(text: str, strip_tex_comments: bool = True) -> Tuple[List[str], bool]:
+    """Extract ordered cited keys from LaTeX text (ignoring unescaped % comments when enabled)."""
+    if strip_tex_comments:
+        cleaned_lines = [audit._strip_tex_comment(ln) for ln in text.splitlines()]
+        cleaned = "\n".join(cleaned_lines)
+    else:
+        cleaned = text
     keys: List[str] = []
     seen: Set[str] = set()
     has_nocite_all = False
@@ -263,12 +281,116 @@ def extract_tex_cite_keys(text: str) -> Tuple[List[str], bool]:
     return keys, has_nocite_all
 
 
+def _strip_frontmatter_md(text: str) -> str:
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        for j in range(1, min(len(lines), 80)):
+            if lines[j].strip() in ("---", "..."):
+                return "\n".join(lines[j + 1 :])
+    return text
+
+
+def _mask_spans_regex(text: str, patterns: Sequence[re.Pattern[str]]) -> str:
+    chars = list(text)
+    for pat in patterns:
+        for m in pat.finditer(text):
+            for idx in range(m.start(), m.end()):
+                if chars[idx] != "\n":
+                    chars[idx] = " "
+    return "".join(chars)
+
+
+def extract_pandoc_cite_keys(text: str) -> List[str]:
+    """Extract ordered Pandoc/Quarto citation keys ([@key]) from Markdown text."""
+    body = _strip_frontmatter_md(text)
+    cleaned = _mask_spans_regex(
+        body,
+        [FENCED_CODE_RE, INLINE_CODE_RE, URL_RE, PROVENANCE_TAG_RE],
+    )
+    keys: List[str] = []
+    seen: Set[str] = set()
+    for block_m in PANDOC_CITE_BLOCK_RE.finditer(cleaned):
+        for km in PANDOC_CITE_KEY_RE.finditer(block_m.group(0)):
+            k = km.group(1).rstrip(".,;:!?)")
+            if k and k not in seen:
+                seen.add(k)
+                keys.append(k)
+    return keys
+
+
+def extract_manuscript_cite_keys(path: str, text: str) -> Tuple[List[str], bool]:
+    """Extract citation keys from either .tex or Markdown/Quarto manuscripts."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".md", ".qmd", ".rmd", ".txt"):
+        body = _strip_frontmatter_md(text)
+        md_clean = _mask_spans_regex(body, [FENCED_CODE_RE, INLINE_CODE_RE, URL_RE])
+        tex_keys, has_nocite_all = extract_tex_cite_keys(md_clean, strip_tex_comments=False)
+        pandoc_keys = extract_pandoc_cite_keys(text)
+        merged: List[str] = []
+        seen: Set[str] = set()
+        for k in pandoc_keys + tex_keys:
+            if k not in seen:
+                seen.add(k)
+                merged.append(k)
+        return merged, has_nocite_all
+    return extract_tex_cite_keys(text, strip_tex_comments=True)
+
+
+def expand_tex_inputs(tex_paths: Sequence[str]) -> Tuple[List[str], List[Dict[str, Any]]]:
+    """Recursively expand LaTeX \\input{...} and \\include{...} targets with cycle protection."""
+    ordered_paths: List[str] = []
+    missing_inputs: List[Dict[str, Any]] = []
+    visited: Set[str] = set()
+
+    def visit(file_path: str) -> None:
+        real = os.path.realpath(file_path)
+        if real in visited or not os.path.isfile(file_path):
+            return
+        visited.add(real)
+        ordered_paths.append(file_path)
+
+        ext = os.path.splitext(file_path)[1].lower()
+        if ext in (".md", ".qmd", ".rmd", ".txt"):
+            return
+
+        with open(file_path, "r", encoding="utf-8", errors="replace") as f:
+            raw = f.read()
+
+        base_dir = os.path.dirname(os.path.abspath(file_path))
+        for line_no, raw_line in enumerate(raw.splitlines(), start=1):
+            cleaned_line = audit._strip_tex_comment(raw_line)
+            for m in TEX_INPUT_RE.finditer(cleaned_line):
+                rel_target = m.group(1).strip()
+                if not rel_target:
+                    continue
+                cand = os.path.normpath(os.path.join(base_dir, rel_target))
+                if not os.path.isfile(cand) and not os.path.splitext(cand)[1]:
+                    cand_tex = cand + ".tex"
+                    if os.path.isfile(cand_tex):
+                        cand = cand_tex
+                if os.path.isfile(cand):
+                    visit(cand)
+                else:
+                    missing_inputs.append(
+                        {
+                            "source": file_path,
+                            "target": rel_target,
+                            "line": line_no,
+                        }
+                    )
+
+    for tp in tex_paths:
+        visit(tp)
+    return ordered_paths, missing_inputs
+
+
 def check_bibliography(
     bib_paths: Sequence[str],
     tex_paths: Sequence[str] = (),
     strict_orphans: bool = False,
+    follow_inputs: bool = False,
 ) -> Dict[str, Any]:
-    """Validate .bib entries and cross-check citations against optional .tex files."""
+    """Validate .bib entries and cross-check citations against optional .tex/.md files."""
     all_entries: List[Dict[str, Any]] = []
     for bp in bib_paths:
         all_entries.extend(parse_bib_file(bp))
@@ -332,13 +454,20 @@ def check_bibliography(
                 }
             )
 
+    effective_tex_paths: List[str]
+    missing_inputs: List[Dict[str, Any]] = []
+    if follow_inputs and tex_paths:
+        effective_tex_paths, missing_inputs = expand_tex_inputs(tex_paths)
+    else:
+        effective_tex_paths = list(tex_paths)
+
     cited_keys: List[str] = []
     cited_set: Set[str] = set()
     has_nocite_all = False
-    for tp in tex_paths:
+    for tp in effective_tex_paths:
         with open(tp, "r", encoding="utf-8", errors="replace") as f:
             tex_text = f.read()
-        t_keys, nocite_all = extract_tex_cite_keys(tex_text)
+        t_keys, nocite_all = extract_manuscript_cite_keys(tp, tex_text)
         if nocite_all:
             has_nocite_all = True
         for k in t_keys:
@@ -347,10 +476,10 @@ def check_bibliography(
                 cited_keys.append(k)
 
     defined_keys = set(key_occurrences.keys())
-    undefined_keys = sorted(k for k in cited_set if k not in defined_keys) if tex_paths else []
+    undefined_keys = sorted(k for k in cited_set if k not in defined_keys) if effective_tex_paths else []
     uncited_keys = (
         sorted(k for k in defined_keys if k not in cited_set)
-        if (tex_paths and not has_nocite_all)
+        if (effective_tex_paths and not has_nocite_all)
         else []
     )
 
@@ -368,7 +497,10 @@ def check_bibliography(
     return {
         "status": status,
         "bib_files": list(bib_paths),
-        "tex_files": list(tex_paths),
+        "tex_files": list(effective_tex_paths),
+        "follow_inputs": follow_inputs,
+        "expanded_files": [p for p in effective_tex_paths if p not in list(tex_paths)],
+        "missing_inputs": missing_inputs,
         "total_entries": len(all_entries),
         "unique_keys": len(defined_keys),
         "cited_keys_count": len(cited_keys),
@@ -403,6 +535,9 @@ def format_human_report(res: Dict[str, Any]) -> str:
     if res["uncited_keys"]:
         prefix = "  Uncited keys (strict error)" if res["strict_orphans"] else "  Warning - uncited keys"
         lines.append(f"{prefix}: {', '.join(res['uncited_keys'])}")
+    if res.get("missing_inputs"):
+        missing_str = ", ".join(f"{m['target']} (L{m['line']})" for m in res["missing_inputs"])
+        lines.append(f"  Warning - missing \\input/\\include files: {missing_str}")
     return "\n".join(lines)
 
 
@@ -411,10 +546,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         prog="bib_check.py",
         description="Validate BibTeX entries and cross-check LaTeX citations offline.",
     )
-    parser.add_argument("tex_files", nargs="*", help="Optional LaTeX manuscript path(s)")
+    parser.add_argument("tex_files", nargs="*", help="Optional LaTeX or Markdown manuscript path(s)")
     parser.add_argument("--bib", nargs="+", required=True, help="BibTeX file path(s)")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     parser.add_argument("--strict-orphans", action="store_true", help="Fail (exit 1) if any .bib key is uncited")
+    parser.add_argument(
+        "--follow-inputs",
+        action="store_true",
+        help="Recursively follow relative LaTeX \\input{} and \\include{} files",
+    )
 
     args = parser.parse_args(argv)
     for p in list(args.tex_files) + list(args.bib):
@@ -427,6 +567,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             bib_paths=args.bib,
             tex_paths=args.tex_files,
             strict_orphans=args.strict_orphans,
+            follow_inputs=args.follow_inputs,
         )
     except Exception as exc:
         print(f"Error checking bibliography: {exc}", file=sys.stderr)

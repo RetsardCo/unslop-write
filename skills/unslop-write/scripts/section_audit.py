@@ -44,7 +44,7 @@ SCHOLARLY_ROLES = {
 TEX_HEADING_CMD_RE = re.compile(r"^\s*\\(chapter|section|subsection|subsubsection)\*?(?:\[[^\]]*\])?\{")
 TEX_BEGIN_ABSTRACT_RE = re.compile(r"^\s*\\begin\{abstract\}")
 TEX_END_ABSTRACT_RE = re.compile(r"\\end\{abstract\}")
-MD_HEADING_RE = re.compile(r"^\s{0,3}(#{1,3})\s+(.+?)\s*#*\s*$")
+MD_HEADING_RE = re.compile(r"^\s{0,3}(#{1,4})\s+(.+?)\s*#*\s*$")
 FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 # Structural check patterns
@@ -118,45 +118,117 @@ def _clean_heading_title(title: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
-def classify_section(title: str, text: str) -> Tuple[str, str]:
-    """Deterministically map a section title/text to (role, subskill)."""
+BACKMATTER_GENERAL_RE = re.compile(
+    r"\b(?:supplementary\s+materials?|supporting\s+information|declarations?|appendi(?:x|ces)"
+    r"|acknowledg(?:e)?ments?|competing\s+interests?|conflicts?\s+of\s+interest"
+    r"|author\s+contributions?|funding|ethics(?:\s+statement)?|data\s+availability|code\s+availability)\b",
+    re.IGNORECASE,
+)
+
+
+def classify_section_with_strength(title: str, text: str) -> Tuple[str, str, str]:
+    """Deterministically map a section title/text to (role, subskill, strength)."""
     t = _clean_heading_title(title).lower()
     _ = text  # signature preserved for deterministic classification
 
     if re.search(r"\babstract\b", t):
-        return ("abstract", ROLE_TO_SUBSKILL["abstract"])
+        return ("abstract", ROLE_TO_SUBSKILL["abstract"], "strong")
 
     if re.search(r"\b(?:response\s+to\s+reviewers?|rebuttal|cover\s+letter|peer\s+review|reviewer)\b", t):
-        return ("rebuttal", ROLE_TO_SUBSKILL["rebuttal"])
+        return ("rebuttal", ROLE_TO_SUBSKILL["rebuttal"], "strong")
 
     if re.search(r"\b(?:references|bibliography|works\s+cited)\b", t):
-        return ("references", ROLE_TO_SUBSKILL["references"])
+        return ("references", ROLE_TO_SUBSKILL["references"], "strong")
+
+    if BACKMATTER_GENERAL_RE.search(t):
+        return ("general", ROLE_TO_SUBSKILL["general"], "strong")
 
     if re.search(r"\b(?:related\s+work|literature\s+review|prior\s+work|state\s+of\s+the\s+art|chapter\s+2)\b", t):
-        return ("literature_review", ROLE_TO_SUBSKILL["literature_review"])
+        return ("literature_review", ROLE_TO_SUBSKILL["literature_review"], "strong")
 
-    if re.search(r"\b(?:introduction|background|problem\s+statement|overview|motivation|chapter\s+1)\b", t):
-        return ("introduction", ROLE_TO_SUBSKILL["introduction"])
+    if re.search(r"\b(?:introduction|background|problem\s+statement|motivation|chapter\s+1)\b", t):
+        return ("introduction", ROLE_TO_SUBSKILL["introduction"], "strong")
 
     if re.search(
         r"\b(?:installation|usage|quickstart|api|architecture|configuration|rfc|adr|postmortem|cli)\b",
         t,
     ):
-        return ("technical_doc", ROLE_TO_SUBSKILL["technical_doc"])
+        return ("technical_doc", ROLE_TO_SUBSKILL["technical_doc"], "strong")
 
     if re.search(
-        r"\b(?:experimental\s+setup|method|methods|methodology|materials|implementation|design|chapter\s+3)\b",
+        r"\b(?:experimental\s+setup|materials\s+and\s+methods|method|methods|methodology|implementation|design|chapter\s+3)\b",
         t,
     ):
-        return ("methods", ROLE_TO_SUBSKILL["methods"])
+        return ("methods", ROLE_TO_SUBSKILL["methods"], "strong")
 
-    if re.search(r"\b(?:result|results|evaluation|experiment|experiments|findings|benchmark|analysis|chapter\s+4)\b", t):
-        return ("results", ROLE_TO_SUBSKILL["results"])
+    if re.search(r"\b(?:result|results|evaluation|experiment|experiments|benchmark|chapter\s+4)\b", t):
+        return ("results", ROLE_TO_SUBSKILL["results"], "strong")
 
-    if re.search(r"\b(?:discussion|limitation|limitations|threats\s+to\s+validity|conclusion|conclusions|future\s+work|chapter\s+5)\b", t):
-        return ("discussion", ROLE_TO_SUBSKILL["discussion"])
+    if re.search(
+        r"\b(?:discussion|limitation|limitations|threats\s+to\s+validity|conclusion|conclusions"
+        r"|future\s+(?:work|research|directions)|chapter\s+5)\b",
+        t,
+    ):
+        return ("discussion", ROLE_TO_SUBSKILL["discussion"], "strong")
 
-    return ("general", ROLE_TO_SUBSKILL["general"])
+    # Contextual weak matches: yield to an enclosing non-general parent section when nested
+    if re.search(r"\boverview\b", t):
+        return ("introduction", ROLE_TO_SUBSKILL["introduction"], "weak")
+
+    if re.search(r"\bmaterials\b", t):
+        return ("methods", ROLE_TO_SUBSKILL["methods"], "weak")
+
+    if re.search(r"\b(?:findings|analysis)\b", t):
+        return ("results", ROLE_TO_SUBSKILL["results"], "weak")
+
+    return ("general", ROLE_TO_SUBSKILL["general"], "none")
+
+
+def classify_section(title: str, text: str) -> Tuple[str, str]:
+    """Deterministically map a section title/text to (role, subskill)."""
+    role, subskill, _ = classify_section_with_strength(title, text)
+    return role, subskill
+
+
+def _apply_hierarchy_roles(sections: List[Section], is_md: bool) -> None:
+    """Inherit non-general parent roles for unmatched or weak subsections without H1 title leakage."""
+    if not sections:
+        return
+
+    skip_first_h1 = False
+    if is_md and sections[0].level == 1 and sum(1 for s in sections if s.level == 1) == 1:
+        l2_strong_roles: Set[str] = set()
+        strong_count = 0
+        for s in sections:
+            if s.level == 2:
+                r, _, st = classify_section_with_strength(s.title, s.text)
+                if st == "strong" and r != "general":
+                    l2_strong_roles.add(r)
+                    strong_count += 1
+        if len(l2_strong_roles) >= 2 and strong_count >= 2:
+            skip_first_h1 = True
+
+    parent_stack: List[Tuple[int, str]] = []
+    for idx, sec in enumerate(sections):
+        role, subskill, strength = classify_section_with_strength(sec.title, sec.text)
+        while parent_stack and parent_stack[-1][0] >= sec.level:
+            parent_stack.pop()
+
+        parent_role: Optional[str] = None
+        for _, p_role in reversed(parent_stack):
+            if p_role != "general":
+                parent_role = p_role
+                break
+
+        if parent_role is not None and strength in ("none", "weak"):
+            sec.role = parent_role
+            sec.subskill = ROLE_TO_SUBSKILL[parent_role]
+        else:
+            sec.role = role
+            sec.subskill = subskill
+
+        if not (skip_first_h1 and idx == 0):
+            parent_stack.append((sec.level, sec.role))
 
 
 def _extract_braced_arg(line: str, open_brace_idx: int) -> str:
@@ -298,6 +370,7 @@ def parse_tex_sections(text: str) -> List[Section]:
                 subskill=subskill,
             )
         )
+    _apply_hierarchy_roles(sections, is_md=False)
     return sections
 
 
@@ -393,6 +466,7 @@ def parse_md_sections(text: str) -> List[Section]:
                 subskill=subskill,
             )
         )
+    _apply_hierarchy_roles(sections, is_md=True)
     return sections
 
 

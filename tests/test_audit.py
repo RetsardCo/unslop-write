@@ -531,3 +531,41 @@ def test_v120_transition_overuse_threshold() -> None:
     )
     res_ok = audit.audit_text(" ".join(ok_sents), mode="research", source="r.md")
     assert not any(f["rule_id"] == "transition-overuse" for f in res_ok["findings"])
+
+
+def test_v210_skips_tex_bib_algorithm_and_masks_cites_and_provenance() -> None:
+    tex = (
+        "\\section{Methods}\n"
+        "We measured throughput across 12 nodes \\cite{smith-pivotal-2024, jones-seamless-2025}.\n"
+        "\\begin{algorithm}\n"
+        "Delve into pivotal tapestry seamlessly inside pseudocode comments.\n"
+        "\\end{algorithm}\n"
+        "\\begin{tabularx}{\\linewidth}{ll}\n"
+        "Groundbreaking & Showcase \\\\\n"
+        "\\end{tabularx}\n"
+        "\\begin{filecontents*}{refs.bib}\n"
+        "@article{k1, title={Comprehensive Tapestry of Pivotal Models}}\n"
+        "\\end{filecontents*}\n"
+        "\\begin{thebibliography}{9}\n"
+        "\\bibitem{smith-pivotal-2024} Smith, A groundbreaking tapestry in 2024.\n"
+        "\\end{thebibliography}\n"
+    )
+    res_tex = audit.audit_text(tex, mode="research", source="paper.tex", ext=".tex")
+    assert res_tex["slop_index"] == 0.0
+    assert res_tex["findings"] == []
+
+    md_with_tags = (
+        "Prior benchmarks [@smith-delve-2024; @lee-tapestry-2025] lowered tail latency by 18 ms "
+        "[claim:C001] [evidence:E001,E002].\n"
+    )
+    res_md = audit.audit_text(md_with_tags, mode="research", source="draft.md", ext=".md")
+    assert res_md["slop_index"] == 0.0
+    assert res_md["findings"] == []
+    # Provenance tags are excluded from prose word counting
+    plain_md = "Prior benchmarks [@smith-delve-2024; @lee-tapestry-2025] lowered tail latency by 18 ms.\n"
+    assert res_md["words"] == audit.audit_text(plain_md, mode="research", source="plain.md", ext=".md")["words"]
+
+    # Bracketed emails must not be masked away as Pandoc citations
+    email_slop = "Contact [user@example.com] to delve into pivotal synergy."
+    res_email = audit.audit_text(email_slop, mode="everyday", source="mail.md", ext=".md")
+    assert any(f["rule_id"] == "delve" for f in res_email["findings"])
